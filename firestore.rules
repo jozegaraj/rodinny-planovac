@@ -1,0 +1,57 @@
+rules_version = '2';
+
+// Bezpečnostné pravidlá: každá rodina vidí iba svoje údaje.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function userPath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function hasProfile() { return signedIn() && exists(userPath()); }
+    function profile() { return get(userPath()).data; }
+    function isMember(fid) { return hasProfile() && profile().familyId == fid; }
+    function myMember(fid) { return get(/databases/$(database)/documents/families/$(fid)/members/$(profile().memberId)).data; }
+    function isParent(fid) { return isMember(fid) && myMember(fid).role == 'parent'; }
+    function family(fid) { return get(/databases/$(database)/documents/families/$(fid)).data; }
+
+    // Profil používateľa: do ktorej rodiny patrí a ktorý člen je.
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['familyId', 'memberId', 'displayName'])
+        && get(/databases/$(database)/documents/families/$(request.resource.data.familyId)/members/$(request.resource.data.memberId)).data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /families/{fid} {
+      allow read: if isMember(fid);
+      allow create: if signedIn() && !hasProfile()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'createdBy', 'inviteCode', 'createdAt']);
+      allow update: if isParent(fid) && request.resource.data.createdBy == resource.data.createdBy;
+      allow delete: if false;
+
+      match /members/{mid} {
+        allow read: if isMember(fid);
+        allow create: if
+          // zakladateľ rodiny sa pridá ako prvý rodič
+          (signedIn() && !hasProfile() && family(fid).createdBy == request.auth.uid
+            && request.resource.data.uid == request.auth.uid && request.resource.data.role == 'parent')
+          // druhý rodič sa pripojí kódom rodiny
+          || (signedIn() && !hasProfile() && request.resource.data.uid == request.auth.uid
+            && request.resource.data.role == 'parent' && request.resource.data.joinCode == family(fid).inviteCode)
+          // rodič pridá dieťa
+          || (isParent(fid) && request.resource.data.role == 'child' && request.resource.data.uid == null);
+        allow update: if isParent(fid) && request.resource.data.role == resource.data.role;
+        allow delete: if isParent(fid) && resource.data.role == 'child';
+      }
+    }
+
+    // Pozvánky: kód rodiny -> id rodiny. Dá sa prečítať iba so znalosťou kódu.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if isParent(request.resource.data.familyId);
+      allow delete: if isParent(resource.data.familyId);
+    }
+  }
+}
