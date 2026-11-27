@@ -1,0 +1,51 @@
+import { useState } from 'react';
+import { signOut } from 'firebase/auth';
+import { auth } from '../firebase';
+import { createFamily, joinFamily } from '../data';
+import { Segmented, errorText } from '../ui.jsx';
+
+export default function Onboarding({ user }) {
+  const [mode, setMode] = useState('create');
+  const [name, setName] = useState((user.displayName || '').split(' ')[0]);
+  const [familyName, setFamilyName] = useState('');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const submit = async (ev) => {
+    ev.preventDefault();
+    setBusy(true); setErr('');
+    try {
+      if (mode === 'create') await createFamily(user, familyName.trim(), name.trim());
+      else await joinFamily(user, code, name.trim());
+    } catch (e) {
+      setErr(errorText(e));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="center-screen">
+      <form className="card narrow stack" onSubmit={submit}>
+        <h1>Vitajte!</h1>
+        <p className="muted">Založte novú rodinu, alebo sa pripojte k rodine, ktorú už založil druhý rodič.</p>
+        <Segmented value={mode} onChange={(v) => { setMode(v); setErr(''); }} options={[['create', 'Založiť rodinu'], ['join', 'Pripojiť sa']]} />
+        <label className="field">Vaše meno
+          <input required maxLength={30} value={name} onChange={(e) => setName(e.target.value)} placeholder="napr. Jana" />
+        </label>
+        {mode === 'create' ? (
+          <label className="field">Názov rodiny
+            <input required maxLength={40} value={familyName} onChange={(e) => setFamilyName(e.target.value)} placeholder="napr. Novákovci" />
+          </label>
+        ) : (
+          <label className="field">Kód rodiny
+            <input required maxLength={6} autoCapitalize="characters" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="6 znakov, nájdete ho v časti Rodina" />
+          </label>
+        )}
+        {err && <p className="error" role="alert">{err}</p>}
+        <button className="btn primary" disabled={busy}>{mode === 'create' ? 'Založiť rodinu' : 'Pripojiť sa k rodine'}</button>
+        <button type="button" className="link" onClick={() => signOut(auth)}>Odhlásiť sa ({user.email})</button>
+      </form>
+    </div>
+  );
+}
