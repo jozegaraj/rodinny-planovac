@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
-import { watchFamily, watchMembers } from '../data';
+import { watchFamily, watchMembers, watchTasks, watchEvents, setTaskDone } from '../data';
+import { todayKey } from '../dates';
+import { MemberChips, errorText } from '../ui.jsx';
 import Family from './Family.jsx';
+import Calendar from './Calendar.jsx';
+import Tasks from './Tasks.jsx';
+import AddSheet from './AddSheet.jsx';
+import EventSheet from './EventSheet.jsx';
 
 const TABS = [
   ['cal', 'Kalendár', <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>],
@@ -9,34 +15,64 @@ const TABS = [
 ];
 
 export default function Home({ user, profile }) {
-  const [tab, setTab] = useState('family');
+  const fid = profile.familyId;
+  const [tab, setTab] = useState('cal');
   const [family, setFamily] = useState(null);
   const [members, setMembers] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [hidden, setHidden] = useState([]); // členovia vypnutí vo filtri
+  const [view, setView] = useState('day');
+  const [day, setDay] = useState(todayKey());
+  const [adding, setAdding] = useState(false);
+  const [openEvent, setOpenEvent] = useState(null);
+  const [toast, setToast] = useState('');
 
-  useEffect(() => watchFamily(profile.familyId, setFamily), [profile.familyId]);
-  useEffect(() => watchMembers(profile.familyId, setMembers), [profile.familyId]);
+  useEffect(() => watchFamily(fid, setFamily), [fid]);
+  useEffect(() => watchMembers(fid, setMembers), [fid]);
+  useEffect(() => watchTasks(fid, setTasks), [fid]);
+  useEffect(() => watchEvents(fid, setEvents), [fid]);
 
   const me = members.find((m) => m.id === profile.memberId);
-  const title = TABS.find((t) => t[0] === tab)[1];
+  const isParent = me?.role === 'parent';
+  const canCreate = isParent || Boolean(me?.canCreateTasks);
+  const selected = members.map((m) => m.id).filter((id) => !hidden.includes(id));
+
+  const flash = (t) => { setToast(t); clearTimeout(flash.t); flash.t = setTimeout(() => setToast(''), 2600); };
+  const canToggle = (t) => isParent || (t.assignees || []).includes(profile.memberId);
+  const toggleTask = (t, date, value) =>
+    setTaskDone(fid, t.id, date, value).then(() => value && flash(`Splnené: ${t.title}`)).catch((e) => flash(errorText(e)));
+  const toggleFilter = (id) => setHidden(hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id]);
+
+  const title = tab === 'cal' ? 'Rodinný kalendár' : TABS.find((t) => t[0] === tab)[1];
 
   return (
     <div className="app">
       <header className="app-head">
-        <div>
-          <span className="muted small">{family?.name ? `Rodina ${family.name}` : ' '}</span>
-          <h1>{tab === 'cal' ? 'Rodinný kalendár' : title}</h1>
-        </div>
+        <span className="muted small">{family?.name ? `Rodina ${family.name}` : ' '}</span>
+        <h1>{title}</h1>
       </header>
 
+      {tab !== 'family' && members.length > 1 && (
+        <div className="filter-bar"><MemberChips members={members} selected={selected} onToggle={toggleFilter} /></div>
+      )}
+
       <main className="app-main">
-        {tab === 'family' && <Family user={user} profile={profile} family={family} members={members} me={me} />}
-        {tab !== 'family' && (
-          <div className="card empty">
-            <h2>{title} pribudnú v ďalšej časti</h2>
-            <p className="muted">Toto je prvá časť aplikácie: prihlásenie a rodina. Pridajte si členov rodiny v záložke Rodina.</p>
-          </div>
+        {tab === 'cal' && (
+          <Calendar events={events} tasks={tasks} members={members} selected={selected} view={view} setView={setView}
+            day={day} setDay={setDay} onOpenEvent={setOpenEvent} onToggleTask={toggleTask} canToggle={canToggle} />
         )}
+        {tab === 'tasks' && me && (
+          <Tasks familyId={fid} tasks={tasks} members={members} selected={selected} me={me} canToggle={canToggle} onToggle={toggleTask} flash={flash} />
+        )}
+        {tab === 'family' && <Family user={user} profile={profile} family={family} members={members} me={me} />}
       </main>
+
+      {tab !== 'family' && canCreate && me && (
+        <button className="fab" aria-label={isParent ? 'Pridať úlohu alebo udalosť' : 'Pridať úlohu'} onClick={() => setAdding(true)}>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+      )}
 
       <nav className="tabbar" aria-label="Hlavné menu">
         {TABS.map(([id, label, icon]) => (
@@ -46,6 +82,17 @@ export default function Home({ user, profile }) {
           </button>
         ))}
       </nav>
+
+      {adding && (
+        <AddSheet familyId={fid} me={me} members={members} initialDate={tab === 'cal' ? day : todayKey()}
+          onClose={() => setAdding(false)}
+          onSaved={(msg, kind, date) => { setAdding(false); flash(msg); if (kind === 'event') { setTab('cal'); setDay(date); setView('day'); } }} />
+      )}
+      {openEvent && (
+        <EventSheet familyId={fid} occ={openEvent} isParent={isParent} members={members}
+          onClose={() => setOpenEvent(null)} onDone={(msg) => { setOpenEvent(null); flash(msg); }} />
+      )}
+      {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useState as useStateConfirm } from 'react';
 import { COLORS } from './data';
 
 export function Avatar({ member, size = 40 }) {
@@ -51,4 +52,53 @@ export function errorText(e) {
     'permission-denied': 'Na túto akciu nemáte oprávnenie.',
   };
   return map[e?.code] || e?.message || 'Niečo sa pokazilo. Skúste to znova.';
+}
+
+export const TYPES = {
+  kruzok: { label: 'Krúžok', bg: '#CCFBF1', fg: '#115E59' },
+  lekar: { label: 'Lekár', bg: '#FEE2E2', fg: '#991B1B' },
+  ine: { label: 'Iné', bg: '#E3E7EF', fg: '#3A4252' },
+};
+
+export function AvatarStack({ ids, members, size = 26 }) {
+  const list = ids.map((id) => members.find((m) => m.id === id)).filter(Boolean);
+  return (
+    <span className="avatar-stack" aria-label={list.map((m) => m.name).join(', ')} role="img">
+      {list.map((m) => <span key={m.id} title={m.name}><Avatar member={m} size={size} /></span>)}
+    </span>
+  );
+}
+
+// Výber členov: filter v kalendári a úlohách, aj výber „pre koho“ vo formulári.
+export function MemberChips({ members, selected, onToggle, compact = false }) {
+  return (
+    <div className="chips" role="group">
+      {members.map((m) => {
+        const on = selected.includes(m.id);
+        const c = COLORS[m.colorIndex ?? 0] ?? COLORS[0];
+        return (
+          <button key={m.id} type="button" aria-pressed={on} onClick={() => onToggle(m.id)}
+            className={`chip ${on ? 'on' : ''}`} style={on ? { borderColor: c.dot, background: compact ? c.bg : '#fff', color: compact ? c.fg : undefined } : undefined}>
+            {!compact && <Avatar member={m} size={28} />}
+            {m.name}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function TypeTag({ type }) {
+  const t = TYPES[type] || TYPES.ine;
+  return <span className="tag" style={{ background: t.bg, color: t.fg }}>{t.label}</span>;
+}
+
+// Tlačidlo s potvrdením na druhý klik (namiesto vyskakovacieho okna).
+export function ConfirmButton({ label, confirmLabel, onConfirm, className = 'btn danger' }) {
+  const [armed, setArmed] = useStateConfirm(false);
+  return (
+    <button type="button" className={className} onClick={() => (armed ? onConfirm() : setArmed(true))} onBlur={() => setArmed(false)}>
+      {armed ? confirmLabel : label}
+    </button>
+  );
 }

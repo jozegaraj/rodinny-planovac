@@ -19,7 +19,10 @@ export default function Login() {
 
   const run = async (fn) => {
     setBusy(true); setErr(''); setMsg('');
-    try { await fn(); } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
+    try { await fn(); } catch (e) {
+      const hint = e?.code === 'auth/invalid-credential' && who === 'parent' && mode === 'login' ? ' Ak ešte nemáte účet, zvoľte „Nový účet“.' : '';
+      setErr(errorText(e) + hint);
+    } finally { setBusy(false); }
   };
 
   const google = () => run(async () => {
@@ -68,6 +71,8 @@ export default function Login() {
               Pokračovať cez Google
             </button>
             <div className="divider"><span>alebo e-mailom</span></div>
+            <Segmented value={mode} onChange={(v) => { setMode(v); setErr(''); setMsg(''); }} options={[['login', 'Mám účet'], ['register', 'Nový účet']]} />
+            {mode === 'register' && <p className="muted small">Zadajte e-mail a vymyslite si heslo pre túto aplikáciu (aspoň 6 znakov). Nemusí byť rovnaké ako heslo k e-mailu.</p>}
             <form className="stack" onSubmit={submitEmail}>
               <label className="field">E-mail
                 <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -77,12 +82,7 @@ export default function Login() {
               </label>
               <button className="btn primary" disabled={busy}>{mode === 'login' ? 'Prihlásiť sa' : 'Vytvoriť účet'}</button>
             </form>
-            <div className="row-between">
-              <button className="link" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
-                {mode === 'login' ? 'Nemám účet – zaregistrovať sa' : 'Už mám účet – prihlásiť sa'}
-              </button>
-              {mode === 'login' && <button className="link" onClick={reset}>Zabudnuté heslo</button>}
-            </div>
+            {mode === 'login' && <button className="link center" onClick={reset}>Zabudnuté heslo</button>}
           </>
         ) : (
           <form className="stack" onSubmit={submitChild}>

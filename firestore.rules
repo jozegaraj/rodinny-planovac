@@ -44,6 +44,27 @@ service cloud.firestore {
         allow update: if isParent(fid) && request.resource.data.role == resource.data.role;
         allow delete: if isParent(fid) && resource.data.role == 'child';
       }
+
+      // Úlohy: rodič zadáva komukoľvek, dieťa s povolením len sebe.
+      // Splnenie môže označiť každý, komu je úloha priradená.
+      match /tasks/{tid} {
+        allow read: if isMember(fid);
+        allow create: if isParent(fid)
+          || (isMember(fid) && myMember(fid).canCreateTasks == true
+            && request.resource.data.assignees == [profile().memberId]
+            && request.resource.data.createdBy == profile().memberId);
+        allow update: if isParent(fid)
+          || (isMember(fid) && profile().memberId in resource.data.assignees
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['completions']));
+        allow delete: if isParent(fid)
+          || (isMember(fid) && resource.data.createdBy == profile().memberId);
+      }
+
+      // Udalosti (krúžky, lekári, iné): vidí celá rodina, spravujú rodičia.
+      match /events/{eid} {
+        allow read: if isMember(fid);
+        allow create, update, delete: if isParent(fid);
+      }
     }
 
     // Pozvánky: kód rodiny -> id rodiny. Dá sa prečítať iba so znalosťou kódu.

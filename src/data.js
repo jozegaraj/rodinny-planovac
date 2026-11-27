@@ -1,6 +1,9 @@
 import { initializeApp, deleteApp } from 'firebase/app';
 import { initializeAuth, inMemoryPersistence, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
-import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import {
+  getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp,
+  FieldPath, deleteField, arrayUnion,
+} from 'firebase/firestore';
 import { db, firebaseConfig, childEmail } from './firebase';
 
 export const COLORS = [
@@ -99,3 +102,50 @@ export const createAccessForChild = (familyId, member, username, pin) =>
 
 export const setCanCreateTasks = (familyId, memberId, value) =>
   updateDoc(doc(db, 'families', familyId, 'members', memberId), { canCreateTasks: value });
+
+// --- úlohy -------------------------------------------------------------------
+// task: { title, assignees: [memberId], due: 'YYYY-MM-DD', repeat: null | { freq: 'daily'|'weekly' },
+//         completions: { 'YYYY-MM-DD': true }, createdBy: memberId }
+
+const listOf = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+export const watchTasks = (fid, cb) => onSnapshot(collection(db, 'families', fid, 'tasks'), (s) => cb(listOf(s)));
+
+export const addTask = (fid, data, createdBy) =>
+  addDoc(collection(db, 'families', fid, 'tasks'), { ...data, completions: {}, createdBy, createdAt: serverTimestamp() });
+
+export const setTaskDone = (fid, taskId, date, value) =>
+  updateDoc(doc(db, 'families', fid, 'tasks', taskId), new FieldPath('completions', date), value ? true : deleteField());
+
+export const deleteTask = (fid, taskId) => deleteDoc(doc(db, 'families', fid, 'tasks', taskId));
+
+// --- udalosti ------------------------------------------------------------------
+// event: { title, type: 'kruzok'|'lekar'|'ine', assignees, date, start, end,
+//          repeat: null | { freq: 'weekly', days: [0..6] } | { freq: 'daily' },
+//          exceptions: { 'YYYY-MM-DD': { cancelled: true } | { date, start, end } },
+//          pauses: [{ from, to }], createdBy }
+
+export const watchEvents = (fid, cb) => onSnapshot(collection(db, 'families', fid, 'events'), (s) => cb(listOf(s)));
+
+export const addEvent = (fid, data, createdBy) =>
+  addDoc(collection(db, 'families', fid, 'events'), { ...data, exceptions: {}, pauses: [], createdBy, createdAt: serverTimestamp() });
+
+const evRef = (fid, id) => doc(db, 'families', fid, 'events', id);
+
+export const cancelOccurrence = (fid, ev, origDate) =>
+  (ev.repeat ? updateDoc(evRef(fid, ev.id), new FieldPath('exceptions', origDate), { cancelled: true }) : deleteDoc(evRef(fid, ev.id)));
+
+export const moveOccurrence = (fid, ev, origDate, { date, start, end }) =>
+  (ev.repeat
+    ? updateDoc(evRef(fid, ev.id), new FieldPath('exceptions', origDate), { date, start, end })
+    : updateDoc(evRef(fid, ev.id), { date, start, end }));
+
+export const restoreOccurrence = (fid, ev, origDate) =>
+  updateDoc(evRef(fid, ev.id), new FieldPath('exceptions', origDate), deleteField());
+
+export const pauseEvent = (fid, ev, from, to) => updateDoc(evRef(fid, ev.id), { pauses: arrayUnion({ from, to }) });
+
+export const resumeEvent = (fid, ev, today) =>
+  updateDoc(evRef(fid, ev.id), { pauses: (ev.pauses || []).filter((p) => p.to < today) });
+
+export const deleteEvent = (fid, ev) => deleteDoc(evRef(fid, ev.id));

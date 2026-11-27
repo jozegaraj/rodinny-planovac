@@ -1,0 +1,120 @@
+import { useState } from 'react';
+import { addTask, addEvent } from '../data';
+import { DAY_SHORT, weekday, addDays } from '../dates';
+import { Sheet, Segmented, MemberChips, TYPES, errorText } from '../ui.jsx';
+
+const plusHour = (t) => {
+  const [h, m] = t.split(':').map(Number);
+  return `${String(Math.min(h + 1, 23)).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+};
+
+export default function AddSheet({ familyId, me, members, initialDate, onClose, onSaved }) {
+  const isParent = me.role === 'parent';
+  const [kind, setKind] = useState('task');
+  const [title, setTitle] = useState('');
+  const [type, setType] = useState('kruzok');
+  const [who, setWho] = useState(isParent ? [] : [me.id]);
+  const [date, setDate] = useState(initialDate);
+  const [start, setStart] = useState('16:00');
+  const [end, setEnd] = useState('17:00');
+  const [repeat, setRepeat] = useState('none'); // none | daily | weekly
+  const [days, setDays] = useState([weekday(initialDate)]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const toggle = (list, setList, v) => setList(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  const changeDate = (v) => {
+    setDate(v);
+    if (repeat === 'weekly' && days.length === 1) setDays([weekday(v)]);
+  };
+
+  const save = async (ev) => {
+    ev.preventDefault();
+    if (!title.trim()) { setErr('Doplňte názov.'); return; }
+    if (!who.length) { setErr('Vyberte aspoň jedného člena rodiny.'); return; }
+    if (!date) { setErr('Vyberte dátum.'); return; }
+    if (kind === 'event' && end <= start) { setErr('Koniec musí byť neskôr ako začiatok.'); return; }
+    if (repeat === 'weekly' && kind === 'event' && !days.length) { setErr('Vyberte aspoň jeden deň v týždni.'); return; }
+    setBusy(true); setErr('');
+    try {
+      if (kind === 'task') {
+        await addTask(familyId, {
+          title: title.trim(), assignees: who, due: date,
+          repeat: repeat === 'none' ? null : { freq: repeat },
+        }, me.id);
+      } else {
+        // prvý výskyt opakovanej udalosti posunieme na najbližší vybraný deň
+        let first = date;
+        if (repeat === 'weekly') { while (!days.includes(weekday(first))) first = addDays(first, 1); }
+        await addEvent(familyId, {
+          title: title.trim(), type, assignees: who, date: first, start, end,
+          repeat: repeat === 'none' ? null : repeat === 'daily' ? { freq: 'daily' } : { freq: 'weekly', days: [...days].sort() },
+        }, me.id);
+      }
+      onSaved(kind === 'task' ? 'Úloha uložená.' : 'Udalosť uložená.', kind, date);
+    } catch (e) { setErr(errorText(e)); setBusy(false); }
+  };
+
+  return (
+    <Sheet title={kind === 'task' ? 'Nová úloha' : 'Nová udalosť'} onClose={onClose}>
+      <form className="stack" onSubmit={save}>
+        {isParent && <Segmented value={kind} onChange={(v) => { setKind(v); setRepeat('none'); }} options={[['task', 'Úloha'], ['event', 'Udalosť']]} />}
+
+        <label className="field">Názov
+          <input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'task' ? 'napr. Vyniesť smeti' : 'napr. Plávanie'} />
+        </label>
+
+        {kind === 'event' && (
+          <div className="field-group">
+            <span className="field-label">Typ</span>
+            <div className="chips">
+              {Object.entries(TYPES).map(([k, t]) => (
+                <button key={k} type="button" aria-pressed={type === k} className="chip"
+                  style={type === k ? { background: t.fg, color: '#fff', borderColor: t.fg } : { background: t.bg, color: t.fg, borderColor: t.bg }}
+                  onClick={() => setType(k)}>{t.label}</button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {isParent && (
+          <div className="field-group">
+            <span className="field-label">Pre koho (aj viacerých)</span>
+            <MemberChips compact members={members} selected={who} onToggle={(id) => toggle(who, setWho, id)} />
+          </div>
+        )}
+
+        <div className="row-fields">
+          <label className="field grow-field">{kind === 'task' ? 'Termín' : 'Dátum'}
+            <input type="date" required value={date} onChange={(e) => changeDate(e.target.value)} />
+          </label>
+          {kind === 'event' && (
+            <>
+              <label className="field">Od
+                <input type="time" required value={start} onChange={(e) => { setStart(e.target.value); if (end <= e.target.value) setEnd(plusHour(e.target.value)); }} />
+              </label>
+              <label className="field">Do
+                <input type="time" required value={end} onChange={(e) => setEnd(e.target.value)} />
+              </label>
+            </>
+          )}
+        </div>
+
+        <div className="field-group">
+          <span className="field-label">Opakovanie</span>
+          <Segmented value={repeat} onChange={setRepeat} options={[['none', 'Neopakuje sa'], ['weekly', 'Každý týždeň'], ['daily', 'Každý deň']]} />
+          {kind === 'event' && repeat === 'weekly' && (
+            <div className="day-picks" role="group" aria-label="Dni v týždni">
+              {DAY_SHORT.map((d, i) => (
+                <button key={d} type="button" aria-pressed={days.includes(i)} className={days.includes(i) ? 'on' : ''} onClick={() => toggle(days, setDays, i)}>{d}</button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {err && <p className="error" role="alert">{err}</p>}
+        <button className="btn primary" disabled={busy}>Uložiť</button>
+      </form>
+    </Sheet>
+  );
+}
