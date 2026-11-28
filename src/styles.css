@@ -182,3 +182,10 @@ label.btn.disabled { opacity: .6; pointer-events: none; }
 .center-text { text-align: center; }
 .center-row { display: flex; justify-content: center; padding: 40px 0; }
 input[type=range] { accent-color: var(--accent); height: 32px; }
+
+/* 0.5.1: týždenný prehľad s kolieskami členov */
+.wr-item { justify-content: space-between; gap: 8px; }
+.wr-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.wr-item .avatar-stack > span { border-width: 1.5px; margin-left: -5px; }
+.wr-item .avatar-stack > span:first-child { margin-left: 0; }
+.wr-item .avatar { font-size: 9px !important; }

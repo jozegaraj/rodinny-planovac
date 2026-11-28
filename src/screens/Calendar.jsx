@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, formatWeek, repeatText, DAY_SHORT, fromKey, occTime, occTitle } from '../dates';
-import { COLORS } from '../data';
 import { AvatarStack, Segmented, TypeTag } from '../ui.jsx';
 
 const visible = (ids, selected) => ids.some((id) => selected.includes(id));
@@ -22,7 +21,6 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
   const today = todayKey();
   const ws = weekStart(day);
   const week = rangeKeys(ws, 7);
-  const color = (id) => COLORS[members.find((m) => m.id === id)?.colorIndex ?? 0]?.dot;
 
   const occ = useMemo(
     () => expandEvents(events.filter((e) => visible(e.assignees || [], selected)), ws, addDays(ws, 6)),
@@ -114,7 +112,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
                 <div className="grow wr-items">
                   {items.length === 0 && tc === 0 && <span className="muted small">Voľno</span>}
                   {items.map((o) => (
-                    <span key={o.key} className="wr-item"><span className="dot" style={{ background: color(o.assignees[0]) }} /><b>{occTime(o)[0] === 'do' ? `do ${o.end}` : occTime(o)[0]}</b> {occTitle(o)}</span>
+                    <span key={o.key} className="wr-item"><span className="wr-text"><b>{occTime(o)[0] === 'do' ? `do ${o.end}` : occTime(o)[0]}</b> {occTitle(o)}</span><AvatarStack ids={o.assignees} members={members} size={20} /></span>
                   ))}
                   {tc > 0 && <span className="muted small">{tc === 1 ? '1 úloha' : tc < 5 ? `${tc} úlohy` : `${tc} úloh`}</span>}
                 </div>

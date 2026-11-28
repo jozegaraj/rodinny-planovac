@@ -1,5 +1,11 @@
 # Prehľad verzií
 
+## 0.5.1 – 28. 11. 2026
+
+- **Týždenný prehľad:** farebné bodky pri udalostiach nahradili malé kolieska členov
+  rodiny (fotka alebo iniciála), rovnaké ako vo filtri hore. Pri udalosti pre viacerých
+  členov sú vidieť všetci.
+
 ## 0.5.0 – 28. 11. 2026
 
 - **Úprava úloh:** rodič po ťuknutí na úlohu zvolí „Upraviť úlohu“ a môže zmeniť
