@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.9.4 – 28. 11. 2026
+
+- **Výraznejšia aktívna karta v spodnej lište:** ikona aktuálnej karty má zelené
+  podfarbenie, hrubšiu čiaru a tučný popis, ostatné karty sú sivé.
+
 ## 0.9.3 – 28. 11. 2026
 
 - **Vyhľadávanie ukazuje, u koho sa hľadá:** hore v okne je riadok „Hľadá sa u:“

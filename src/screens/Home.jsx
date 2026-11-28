@@ -102,8 +102,8 @@ export default function Home({ user, profile }) {
       <nav className="tabbar" aria-label="Hlavné menu">
         {TABS.map(([id, label, icon]) => (
           <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
-            {label}
+            <span className="tab-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={tab === id ? 2.4 : 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg></span>
+            <span className="tab-label">{label}</span>
           </button>
         ))}
       </nav>
