@@ -1,5 +1,11 @@
 # Prehľad verzií
 
+## 0.7.2 – 28. 11. 2026
+
+- **Čistejšie karty v záložke Rodina:** prepínač „Môže zadávať nové úlohy“ a tlačidlo
+  „Vytvoriť prístup (meno + PIN)“ sú presunuté do úpravy profilu dieťaťa (ceruzka).
+  Prepínač sa uloží spolu s ostatnými zmenami profilu.
+
 ## 0.7.1 – 28. 11. 2026
 
 - **Záložka Rodina:** úprava profilu člena sa otvára ceruzkou vpravo hore v jeho

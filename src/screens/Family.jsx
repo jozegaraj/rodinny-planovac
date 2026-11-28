@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
-import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setCanCreateTasks, setMemberPhoto, updateMember } from '../data';
+import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setMemberPhoto, updateMember } from '../data';
 import { Avatar, Sheet, Segmented, errorText } from '../ui.jsx';
 import PhotoCropper from '../PhotoCropper.jsx';
 import { namedayFor, memberNameday, mdText, namesOn } from '../celebrations.js';
@@ -11,7 +11,8 @@ const bdText = (k) => { const d = fromKey(k); return `${d.getDate()}. ${d.getMon
 const MONTHS = ['január', 'február', 'marec', 'apríl', 'máj', 'jún', 'júl', 'august', 'september', 'október', 'november', 'december'];
 const pad2 = (n) => String(n).padStart(2, '0');
 
-function ProfileSheet({ familyId, member, onClose, flash }) {
+function ProfileSheet({ familyId, member, onClose, flash, onCreateAccess }) {
+  const [canCreate, setCanCreate] = useState(Boolean(member.canCreateTasks));
   const [name, setName] = useState(member.name);
   const [birthday, setBirthday] = useState(member.birthday || '');
   const initialMode = member.nameday === 'none' ? 'none' : member.nameday ? 'custom' : 'auto';
@@ -32,6 +33,7 @@ function ProfileSheet({ familyId, member, onClose, flash }) {
         name: name.trim(),
         birthday: birthday || null,
         nameday: mode === 'auto' ? null : mode === 'none' ? 'none' : md,
+        ...(member.role === 'child' ? { canCreateTasks: canCreate } : {}),
       });
       flash('Profil uložený.');
       onClose();
@@ -70,6 +72,25 @@ function ProfileSheet({ familyId, member, onClose, flash }) {
           )}
           {mode === 'custom' && namesOn(md).length > 0 && <p className="muted small">V tento deň má meniny: {namesOn(md).join(', ')}</p>}
         </div>
+        {member.role === 'child' && (
+          <div className="field-group">
+            <span className="field-label">Prístup do aplikácie</span>
+            {member.uid ? (
+              <>
+                <p className="muted small">Prihlasuje sa menom <strong>{member.username}</strong> a PIN kódom.</p>
+                <button type="button" className="switch-row" role="switch" aria-checked={canCreate} onClick={() => setCanCreate(!canCreate)}>
+                  <span>Môže zadávať nové úlohy</span>
+                  <span className={`switch ${canCreate ? 'on' : ''}`}><span /></span>
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="muted small">Zatiaľ nemá vlastný prístup. Úlohy a udalosti mu môžete priraďovať aj tak.</p>
+                <button type="button" className="btn dashed" onClick={onCreateAccess}>Vytvoriť prístup (meno + PIN)</button>
+              </>
+            )}
+          </div>
+        )}
         {err && <p className="error" role="alert">{err}</p>}
         <button className="btn primary" disabled={busy}>Uložiť</button>
       </form>
@@ -193,16 +214,6 @@ export default function Family({ profile, family, members, me }) {
               </button>
             )}
           </div>
-          {isParent && m.role === 'child' && m.uid && (
-            <button className="switch-row" role="switch" aria-checked={!!m.canCreateTasks}
-              onClick={() => setCanCreateTasks(profile.familyId, m.id, !m.canCreateTasks).catch((e) => flash(errorText(e)))}>
-              <span>Môže zadávať nové úlohy</span>
-              <span className={`switch ${m.canCreateTasks ? 'on' : ''}`}><span /></span>
-            </button>
-          )}
-          {isParent && m.role === 'child' && !m.uid && (
-            <button className="btn dashed" onClick={() => open(m)}>Vytvoriť prístup (meno + PIN)</button>
-          )}
         </div>
       ))}
 
@@ -256,7 +267,10 @@ export default function Family({ profile, family, members, me }) {
         </Sheet>
       )}
 
-      {profileFor && <ProfileSheet familyId={profile.familyId} member={profileFor} onClose={() => setProfileFor(null)} flash={flash} />}
+      {profileFor && (
+        <ProfileSheet familyId={profile.familyId} member={profileFor} onClose={() => setProfileFor(null)} flash={flash}
+          onCreateAccess={() => { const m = profileFor; setProfileFor(null); open(m); }} />
+      )}
 
       {photoFor && (
         <Sheet title={`Fotka: ${photoFor.name}`} onClose={() => { setPhotoFor(null); setCropFile(null); }}>
