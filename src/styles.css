@@ -326,3 +326,5 @@ button.agenda-row:hover { background: #F8FAFC; }
 .fab-search { width: 48px; height: 48px; bottom: calc(164px + env(safe-area-inset-bottom)); right: max(26px, calc(50% - 294px)); background: #fff; color: var(--accent); border: 1.5px solid var(--line); box-shadow: 0 4px 12px rgba(28,34,48,.12); }
 .fab-search:hover { background: var(--accent-soft); }
 .fab-search.alone { bottom: calc(92px + env(safe-area-inset-bottom)); }
+.search-members { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #EEF1F5; }
+.search-members-bar .filter-bar { padding: 0; }

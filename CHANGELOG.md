@@ -1,5 +1,11 @@
 # Prehľad verzií
 
+## 0.9.3 – 28. 11. 2026
+
+- **Vyhľadávanie ukazuje, u koho sa hľadá:** hore v okne je riadok „Hľadá sa u:“
+  s menami a kolieskami členov. Výber sa dá zmeniť priamo vo vyhľadávaní a je
+  zdieľaný s filtrom na karte Kalendár.
+
 ## 0.9.2 – 28. 11. 2026
 
 - **Prepínač Deň / Týždeň / Mesiac opäť v jednom riadku** so šípkami a obdobím,

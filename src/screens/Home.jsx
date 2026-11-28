@@ -47,6 +47,22 @@ export default function Home({ user, profile }) {
   const toggleTask = (t, date, value) =>
     setTaskDone(fid, t.id, date, value).then(() => value && flash(`Splnené: ${t.title}`)).catch((e) => flash(errorText(e)));
 
+  const memberFilter = (
+    <div className="filter-bar" role="group" aria-label="Zobraziť členov">
+      <button type="button" className={`mini-chip ${hidden.length === 0 ? 'on' : ''}`} aria-pressed={hidden.length === 0} onClick={() => setHidden([])}>Všetci</button>
+      {members.map((m) => {
+        const on = selected.includes(m.id) && hidden.length > 0;
+        return (
+          <button key={m.id} type="button" className={`face-chip ${selected.includes(m.id) ? 'in' : 'out'}`} aria-pressed={selected.includes(m.id)} aria-label={m.name} title={m.name}
+            onClick={() => setHidden(on && selected.length === 1 ? [] : hidden.length === 0 ? members.map((x) => x.id).filter((x) => x !== m.id) : toggleIn(hidden, m.id))}>
+            <Avatar member={m} size={34} />
+          </button>
+        );
+      })}
+    </div>
+  );
+  const selectedNames = hidden.length === 0 ? 'všetkých členov rodiny' : members.filter((m) => selected.includes(m.id)).map((m) => m.name).join(', ');
+
   const title = tab === 'cal' ? 'Rodinný kalendár' : TABS.find((t) => t[0] === tab)[1];
 
   return (
@@ -57,18 +73,7 @@ export default function Home({ user, profile }) {
           {family?.name && <span className="muted small">{family.name}</span>}
         </header>
         {tab !== 'family' && members.length > 1 && (
-          <div className="filter-bar" role="group" aria-label="Zobraziť členov">
-            <button type="button" className={`mini-chip ${hidden.length === 0 ? 'on' : ''}`} aria-pressed={hidden.length === 0} onClick={() => setHidden([])}>Všetci</button>
-            {members.map((m) => {
-              const on = selected.includes(m.id) && hidden.length > 0;
-              return (
-                <button key={m.id} type="button" className={`face-chip ${selected.includes(m.id) ? 'in' : 'out'}`} aria-pressed={selected.includes(m.id)} aria-label={m.name} title={m.name}
-                  onClick={() => setHidden(on && selected.length === 1 ? [] : hidden.length === 0 ? members.map((x) => x.id).filter((x) => x !== m.id) : toggleIn(hidden, m.id))}>
-                  <Avatar member={m} size={34} />
-                </button>
-              );
-            })}
-          </div>
+          {memberFilter}
         )}
       </div>
 
@@ -111,6 +116,13 @@ export default function Home({ user, profile }) {
       )}
       {searching && (
         <Sheet title="Hľadať udalosti" onClose={() => setSearching(false)}>
+          {members.length > 1 && (
+            <div className="search-members">
+              <p className="small"><strong>Hľadá sa u:</strong> {selectedNames}</p>
+              <div className="search-members-bar">{memberFilter}</div>
+              <p className="muted small">Rovnaký výber ako na karte Kalendár. Zmena sa prejaví aj tam.</p>
+            </div>
+          )}
           <EventList events={events} selected={selected} members={members} today={todayKey()} onOpenEvent={setOpenEvent} />
         </Sheet>
       )}
