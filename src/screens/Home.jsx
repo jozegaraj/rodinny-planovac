@@ -9,6 +9,7 @@ import Calendar, { EventList } from './Calendar.jsx';
 import Tasks from './Tasks.jsx';
 import AddSheet from './AddSheet.jsx';
 import EventSheet from './EventSheet.jsx';
+import { InstallCard } from '../InstallHelp.jsx';
 
 const TABS = [
   ['cal', 'Kalendár', <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>],
@@ -76,6 +77,7 @@ export default function Home({ user, profile }) {
       </div>
 
       <main className="app-main">
+        {tab === 'cal' && <InstallCard />}
         {tab === 'cal' && (
           <Calendar events={events} tasks={tasks} members={members} selected={selected} view={view} setView={setView}
             day={day} setDay={setDay} onOpenEvent={setOpenEvent} onToggleTask={toggleTask} canToggle={canToggle} />

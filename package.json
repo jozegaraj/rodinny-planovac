@@ -1,6 +1,6 @@
 {
   "name": "rodinny-planovac",
-  "version": "0.10.2",
+  "version": "0.10.3",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

@@ -5,6 +5,7 @@ import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setMemberP
 import { Avatar, Sheet, Segmented, blockEnter, errorText } from '../ui.jsx';
 import PhotoCropper from '../PhotoCropper.jsx';
 import { inviteLink, toFamily } from '../invite.js';
+import { InstallSheet, isMobile, isInstalled } from '../InstallHelp.jsx';
 import { namedayFor, memberNameday, mdText, namesOn, ALL_NAMES } from '../celebrations.js';
 import { fromKey } from '../dates';
 
@@ -171,6 +172,7 @@ export default function Family({ profile, family, members, me }) {
   const [err, setErr] = useState('');
   const [toast, setToast] = useState('');
   const [profileFor, setProfileFor] = useState(null);
+  const [installOpen, setInstallOpen] = useState(false);
   const [childBirthday, setChildBirthday] = useState('');
 
 
@@ -201,7 +203,7 @@ export default function Family({ profile, family, members, me }) {
 
   const share = async () => {
     const who = me?.name ? `${me.name} ťa pozýva` : 'Pozývame ťa';
-    const text = `${who} ${toFamily(family.name)} v aplikácii Rodinný plánovač. Pripoj sa cez tento odkaz: ${inviteLink(family.inviteCode, family.name)} (kód rodiny: ${family.inviteCode})`;
+    const text = `${who} ${toFamily(family.name)} v aplikácii Rodinný plánovač. Pripoj sa cez tento odkaz: ${inviteLink(family.inviteCode, family.name)} (kód rodiny: ${family.inviteCode}). Po pripojení ti aplikácia ukáže, ako si ju pridať do telefónu.`;
     try {
       if (navigator.share) await navigator.share({ title: `Pozvánka ${toFamily(family.name)}`, text });
       else { await navigator.clipboard.writeText(text); flash('Pozvánka skopírovaná do schránky.'); }
@@ -236,6 +238,11 @@ export default function Family({ profile, family, members, me }) {
           </div>
         </div>
       ))}
+
+      {isMobile() && !isInstalled() && (
+        <button type="button" className="btn secondary" onClick={() => setInstallOpen(true)}>📲 Pridať aplikáciu do telefónu</button>
+      )}
+      {installOpen && <InstallSheet onClose={() => setInstallOpen(false)} />}
 
       <button className="link center" onClick={() => signOut(auth)}>Odhlásiť sa</button>
 

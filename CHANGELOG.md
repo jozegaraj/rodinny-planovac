@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.10.3 – 28. 11. 2026
+- Nová karta v kalendári „Pridajte si aplikáciu do telefónu“ (len v mobile, kým aplikácia nie je nainštalovaná). Tlačidlo „Ako na to“ ukáže postup pre Android alebo iPhone, na Androide ju vie nainštalovať aj jedným ťuknutím. „Teraz nie“ kartu skryje.
+- Rovnaký postup je vždy dostupný v záložke Rodina cez tlačidlo „Pridať aplikáciu do telefónu“.
+- Pozvánka obsahuje vetu, že aplikácia po pripojení ukáže, ako si ju pridať do telefónu.
+
 ## 0.10.2 – 28. 11. 2026
 - Pozvánka teraz uvádza, kto pozýva a do akej rodiny: „Marek ťa pozýva do rodiny Richterovci v aplikácii Rodinný plánovač…“.
 - Odkaz v pozvánke nesie aj názov rodiny, takže pozvaný ho uvidí hneď na prihlasovacej obrazovke aj na obrazovke „Vitajte!“ („Máte pozvánku do rodiny Richterovci“).
