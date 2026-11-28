@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { deleteTask } from '../data';
-import { taskOccurrence, todayKey, formatDay, shortDate } from '../dates';
+import { taskOccurrence, todayKey, formatDay, shortDate, addDays } from '../dates';
+
+const DONE_DAYS = 7; // ako dlho sa ukazujú splnené úlohy
 import { AvatarStack, Sheet, ConfirmButton, errorText } from '../ui.jsx';
 
 const visible = (ids, selected) => ids.some((id) => selected.includes(id));
@@ -38,7 +40,12 @@ export default function Tasks({ familyId, tasks, members, selected, me, canToggl
   const late = list.filter((t) => !t.occ.done && t.occ.date < today);
   const now = list.filter((t) => !t.occ.done && t.occ.date === today);
   const later = list.filter((t) => !t.occ.done && t.occ.date > today);
-  const done = list.filter((t) => t.occ.done).reverse().slice(0, 15);
+  const [showOld, setShowOld] = useState(false);
+  const allDone = list.filter((t) => t.occ.done).reverse();
+  const limit = addDays(today, -DONE_DAYS);
+  const recentDone = allDone.filter((t) => t.occ.date >= limit);
+  const olderDone = allDone.filter((t) => t.occ.date < limit);
+  const done = showOld ? allDone : recentDone;
   const openCount = late.length + now.length + later.length;
 
   const canDelete = (t) => me.role === 'parent' || t.createdBy === me.id;
@@ -51,7 +58,12 @@ export default function Tasks({ familyId, tasks, members, selected, me, canToggl
       {late.length > 0 && <><p className="group-title late">Po termíne</p>{late.map(row)}</>}
       {now.length > 0 && <><p className="group-title">Dnes</p>{now.map(row)}</>}
       {later.length > 0 && <><p className="group-title">Nadchádzajúce</p>{later.map(row)}</>}
-      {done.length > 0 && <><p className="group-title">Splnené</p>{done.map(row)}</>}
+      {done.length > 0 && <><p className="group-title">Splnené{showOld ? '' : ` za posledných ${DONE_DAYS} dní`}</p>{done.map(row)}</>}
+      {olderDone.length > 0 && (
+        <button className="link center" onClick={() => setShowOld(!showOld)}>
+          {showOld ? 'Skryť staršie splnené' : `Zobraziť staršie splnené (${olderDone.length})`}
+        </button>
+      )}
 
       {open && (
         <Sheet title={open.title} onClose={() => setOpen(null)}>

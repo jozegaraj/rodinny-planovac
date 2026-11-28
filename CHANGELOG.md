@@ -1,5 +1,11 @@
 # Prehľad verzií
 
+## 0.8.10 – 28. 11. 2026
+
+- **Splnené úlohy len za posledných 7 dní:** v záložke Úlohy sa v sekcii Splnené
+  zobrazujú úlohy s termínom za posledný týždeň. Staršie sa skryjú a dajú sa ukázať
+  odkazom „Zobraziť staršie splnené“. Úlohy sa nemažú.
+
 ## 0.8.9 – 28. 11. 2026
 
 - **Oprava neúmyselného uloženia:** prepínače vo formulároch (napr. opakovanie,
