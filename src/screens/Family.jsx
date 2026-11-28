@@ -80,9 +80,9 @@ function ProfileSheet({ familyId, member, onClose, flash, onCreateAccess }) {
         </label>
         <div className="field-group">
           <span className="field-label">Meniny</span>
-          <Segmented value={mode} onChange={setMode} options={[['auto', 'Podľa mena'], ['name', 'Iné meno'], ['custom', 'Dátum'], ['none', 'Žiadne']]} />
+          <Segmented value={mode} onChange={setMode} options={[['auto', 'Podľa mena'], ['name', 'Vyhľadať meno'], ['custom', 'Dátum'], ['none', 'Žiadne']]} />
           {mode === 'name' && (
-            <label className="field">Meno v kalendári
+            <label className="field">Vyhľadajte meno v slovenskom kalendári
               <input list="kalendar-mena" value={altName} onChange={(e) => setAltName(e.target.value)} placeholder="napr. Juraj" autoComplete="off" />
               <datalist id="kalendar-mena">{ALL_NAMES.map((n) => <option key={n} value={n} />)}</datalist>
               <span className="hint">{altMd ? `Meniny: ${mdText(altMd)} (${namesOn(altMd).join(', ')})` : 'Začnite písať a vyberte meno zo zoznamu.'}</span>

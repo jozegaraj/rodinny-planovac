@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.8.7 – 28. 11. 2026
+
+- Voľba menín „Iné meno“ premenovaná na **„Vyhľadať meno“**: rodič vyhľadá meno
+  v slovenskom kalendári (napr. Juraj pre Jurka), aplikácia našepkáva a ukáže dátum.
+
 ## 0.8.6 – 28. 11. 2026
 
 - **Meniny podľa iného mena:** v úprave profilu je pri meninách voľba „Iné meno“.
