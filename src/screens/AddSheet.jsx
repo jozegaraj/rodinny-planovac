@@ -26,6 +26,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
   const [multi, setMulti] = useState(Boolean(it.endDate));
   const [endDate, setEndDate] = useState(it.endDate || addDays(startDate, 2));
   const [days, setDays] = useState(it.repeat?.days || [weekday(startDate)]);
+  const [until, setUntil] = useState(it.repeat?.until || '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -44,6 +45,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
     if (kind === 'event' && multi && endDate <= date) { setErr('Koniec viacdňovej udalosti musí byť po dátume začiatku.'); return; }
     if (kind === 'event' && !allDay && !multi && end <= start) { setErr('Koniec musí byť neskôr ako začiatok.'); return; }
     if (repeat === 'weekly' && kind === 'event' && !days.length) { setErr('Vyberte aspoň jeden deň v týždni.'); return; }
+    if (kind === 'event' && repeat !== 'none' && until && until < date) { setErr('Koniec série musí byť po začiatku.'); return; }
     setBusy(true); setErr('');
     try {
       if (kind === 'task') {
@@ -57,7 +59,10 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         const data = {
           title: title.trim(), type, assignees: who, date: first,
           endDate: multi ? endDate : null, allDay, start: allDay ? '' : start, end: allDay ? '' : end,
-          repeat: multi || repeat === 'none' ? null : repeat === 'daily' ? { freq: 'daily' } : { freq: 'weekly', days: [...days].sort() },
+          repeat: multi || repeat === 'none' ? null : {
+            ...(repeat === 'daily' ? { freq: 'daily' } : { freq: 'weekly', days: [...days].sort() }),
+            ...(until ? { until } : {}),
+          },
         };
         if (edit) await updateEvent(familyId, it.id, data);
         else await addEvent(familyId, data, me.id);
@@ -140,6 +145,12 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
                 <button key={d} type="button" aria-pressed={days.includes(i)} className={days.includes(i) ? 'on' : ''} onClick={() => toggle(days, setDays, i)}>{d}</button>
               ))}
             </div>
+          )}
+          {kind === 'event' && repeat !== 'none' && (
+            <label className="field">Koniec série (nepovinné)
+              <input type="date" min={date} value={until} onChange={(e) => setUntil(e.target.value)} />
+              <span className="hint">{until ? 'Posledný termín bude najneskôr v tento deň.' : 'Bez dátumu sa udalosť opakuje stále. Napr. krúžok do konca školského roka: 30. 6.'}</span>
+            </label>
           )}
         </div>}
 

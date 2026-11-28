@@ -1,5 +1,12 @@
 # Prehľad verzií
 
+## 0.8.8 – 28. 11. 2026
+
+- **Koniec série opakovanej udalosti:** pri pridaní aj úprave opakovanej udalosti
+  sa dá zadať nepovinný dátum, kedy sa séria končí (napr. krúžok do 30. 6.).
+  Bez dátumu sa udalosť opakuje stále. V detaile udalosti sa zobrazí napr.
+  „každý utorok, do 30. 6. 2027“.
+
 ## 0.8.7 – 28. 11. 2026
 
 - Voľba menín „Iné meno“ premenovaná na **„Vyhľadať meno“**: rodič vyhľadá meno

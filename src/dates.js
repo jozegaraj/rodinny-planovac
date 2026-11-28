@@ -33,13 +33,19 @@ export function formatWeek(start) {
     : `${a.getDate()}. ${MONTH_GEN[a.getMonth()]} – ${b.getDate()}. ${MONTH_GEN[b.getMonth()]}`;
 }
 
-export function repeatText(repeat) {
-  if (!repeat) return '';
+function repeatBase(repeat) {
   if (repeat.freq === 'daily') return 'každý deň';
   const days = [...(repeat.days || [])].sort();
   if (days.length === 1) return DAY_EVERY[days[0]];
   if (days.length === 7) return 'každý deň';
   return days.map((d) => DAY_SHORT[d]).join(', ');
+}
+export function repeatText(repeat) {
+  if (!repeat) return '';
+  const base = repeatBase(repeat);
+  if (!repeat.until) return base;
+  const u = fromKey(repeat.until);
+  return `${base}, do ${u.getDate()}. ${u.getMonth() + 1}. ${u.getFullYear()}`;
 }
 
 const inPause = (k, pauses = []) => pauses.some((p) => k >= p.from && k <= p.to);
