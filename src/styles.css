@@ -298,3 +298,7 @@ button.agenda-row:hover { background: #F8FAFC; }
 .profile-photo { display: flex; align-items: center; gap: 16px; }
 .add-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .invite-code { font-size: 34px; font-weight: 800; letter-spacing: .2em; text-align: center; padding: 14px; background: var(--bg); border-radius: 14px; font-variant-numeric: tabular-nums; }
+.choice-row { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; }
+.choice-row:hover { border-color: var(--accent); }
+.choice-row .grow { gap: 3px; }
+.choice-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-dark); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }

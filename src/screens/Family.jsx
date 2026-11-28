@@ -221,20 +221,28 @@ export default function Family({ profile, family, members, me }) {
         </div>
       ))}
 
+      <button className="link center" onClick={() => signOut(auth)}>Odhlásiť sa</button>
+
       {isParent && (
-        <div className="add-buttons">
-          <button className="btn secondary" onClick={() => open('add')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            Pridať dieťa
-          </button>
-          <button className="btn secondary" onClick={() => setSheet('invite')} disabled={!family?.inviteCode}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
-            Pridať rodiča
-          </button>
-        </div>
+        <button className="fab" aria-label="Pridať člena rodiny" onClick={() => setSheet('choose')}>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
       )}
 
-      <button className="link center" onClick={() => signOut(auth)}>Odhlásiť sa</button>
+      {sheet === 'choose' && (
+        <Sheet title="Pridať člena rodiny" onClose={() => setSheet(null)}>
+          <div className="stack-sm">
+            <button className="choice-row" onClick={() => open('add')}>
+              <span className="choice-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3" /><path d="M7 21v-3a5 5 0 0 1 10 0v3" /></svg></span>
+              <span className="grow"><strong>Dieťa</strong><span className="muted small">Vytvoríte mu profil, prístup do aplikácie je nepovinný.</span></span>
+            </button>
+            <button className="choice-row" onClick={() => setSheet('invite')} disabled={!family?.inviteCode}>
+              <span className="choice-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3" /><path d="M3 21v-2a6 6 0 0 1 12 0v2" /><path d="M19 8v6M16 11h6" /></svg></span>
+              <span className="grow"><strong>Rodič</strong><span className="muted small">Pošlete mu pozvánku s kódom rodiny, pripojí sa vlastným prihlásením.</span></span>
+            </button>
+          </div>
+        </Sheet>
+      )}
 
       {sheet === 'invite' && family?.inviteCode && (
         <Sheet title="Pridať rodiča" onClose={() => setSheet(null)}>
@@ -272,7 +280,7 @@ export default function Family({ profile, family, members, me }) {
         </Sheet>
       )}
 
-      {sheet && sheet !== 'add' && sheet !== 'invite' && (
+      {sheet && sheet !== 'add' && sheet !== 'invite' && sheet !== 'choose' && (
         <Sheet title={`Prístup pre: ${sheet.name}`} onClose={() => setSheet(null)}>
           <form className="stack" onSubmit={saveAccess}>
             <AccessFields username={username} setUsername={setUsername} pin={pin} setPin={setPin} />

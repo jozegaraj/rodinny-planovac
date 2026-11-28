@@ -1,5 +1,12 @@
 # Prehľad verzií
 
+## 0.8.4 – 28. 11. 2026
+
+- **Jednotné tlačidlo +:** aj v záložke Rodina sa členovia pridávajú tlačidlom +
+  vpravo dole, rovnako ako úlohy a udalosti. Po ťuknutí sa vyberie **Dieťa**
+  (vytvorenie profilu) alebo **Rodič** (pozvánka s kódom rodiny). Tlačidlo vidia
+  iba rodičia.
+
 ## 0.8.3 – 28. 11. 2026
 
 - **Záložka Rodina:** dve rovnocenné tlačidlá **Pridať dieťa** a **Pridať rodiča**.
