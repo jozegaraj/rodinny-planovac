@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
-import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setCanCreateTasks, resizePhoto, setMemberPhoto } from '../data';
+import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setCanCreateTasks, setMemberPhoto } from '../data';
+import PhotoCropper from '../PhotoCropper.jsx';
 import { Avatar, Sheet, errorText } from '../ui.jsx';
 
 function roleText(m) {
@@ -40,13 +41,13 @@ export default function Family({ profile, family, members, me }) {
   const [err, setErr] = useState('');
   const [toast, setToast] = useState('');
   const [photoFor, setPhotoFor] = useState(null);
+  const [cropFile, setCropFile] = useState(null);
 
-  const pickPhoto = async (file) => {
-    if (!file) return;
+  const savePhoto = async (data) => {
     setBusy(true);
     try {
-      const data = await resizePhoto(file);
       await setMemberPhoto(profile.familyId, photoFor.id, data);
+      setCropFile(null);
       flash(`Fotka pre ${photoFor.name} uložená.`);
       setPhotoFor(null);
     } catch (e) { flash(errorText(e)); } finally { setBusy(false); }
@@ -168,16 +169,20 @@ export default function Family({ profile, family, members, me }) {
       )}
 
       {photoFor && (
-        <Sheet title={`Fotka: ${photoFor.name}`} onClose={() => setPhotoFor(null)}>
+        <Sheet title={`Fotka: ${photoFor.name}`} onClose={() => { setPhotoFor(null); setCropFile(null); }}>
+          {cropFile ? (
+            <PhotoCropper file={cropFile} busy={busy} onCancel={() => setCropFile(null)} onSave={savePhoto} />
+          ) : (
           <div className="stack">
             <div className="photo-preview"><Avatar member={photoFor} size={112} /></div>
             <label className={`btn primary ${busy ? 'disabled' : ''}`}>
               {photoFor.photo ? 'Vybrať inú fotku' : 'Vybrať fotku'}
-              <input type="file" accept="image/*" hidden disabled={busy} onChange={(e) => pickPhoto(e.target.files?.[0])} />
+              <input type="file" accept="image/*" hidden disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setCropFile(f); }} />
             </label>
             {photoFor.photo && <button className="btn secondary" onClick={removePhoto}>Odstrániť fotku</button>}
-            <p className="muted small">Fotka sa orezá na štvorec a zmenší. Uvidia ju iba členovia vašej rodiny. Bez fotky sa zobrazuje prvé písmeno mena.</p>
+            <p className="muted small">Po výbere si fotku posuniete a priblížite tak, aby bola tvár v kruhu. Uvidia ju iba členovia vašej rodiny. Bez fotky sa zobrazuje prvé písmeno mena.</p>
           </div>
+          )}
         </Sheet>
       )}
 

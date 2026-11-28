@@ -173,3 +173,12 @@ code { background: var(--soft); padding: 1px 5px; border-radius: 4px; }
 .photo-preview { display: flex; justify-content: center; padding: 4px 0 8px; }
 label.btn { cursor: pointer; }
 label.btn.disabled { opacity: .6; pointer-events: none; }
+
+/* 0.4.1: výrez fotky */
+.cropper { position: relative; overflow: hidden; margin: 0 auto; border-radius: 16px; background: #1C2230; touch-action: none; cursor: grab; user-select: none; }
+.cropper:active { cursor: grabbing; }
+.cropper img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none; }
+.cropper-mask { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 200px rgba(28,34,48,.6); outline: 2px solid rgba(255,255,255,.9); outline-offset: -2px; pointer-events: none; }
+.center-text { text-align: center; }
+.center-row { display: flex; justify-content: center; padding: 40px 0; }
+input[type=range] { accent-color: var(--accent); height: 32px; }

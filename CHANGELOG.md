@@ -1,5 +1,11 @@
 # Prehľad verzií
 
+## 0.4.1 – 28. 11. 2026
+
+- **Výrez fotky priamo v aplikácii:** po výbere fotky sa zobrazí kruhový výrez.
+  Fotku posuniete prstom alebo myšou a priblížite posuvníkom, dvoma prstami
+  alebo kolieskom myši. Uloží sa presne to, čo je v kruhu.
+
 ## 0.4.0 – 28. 11. 2026
 
 - **Fotky členov rodiny:** rodič v záložke Rodina ťukne na koliesko člena a vyberie

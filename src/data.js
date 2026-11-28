@@ -151,25 +151,6 @@ export const resumeEvent = (fid, ev, today) =>
 export const deleteEvent = (fid, ev) => deleteDoc(evRef(fid, ev.id));
 
 // --- fotka člena -----------------------------------------------------------------
-// Fotka sa zmenší na štvorec 160 × 160 px (JPEG) a uloží priamo k členovi rodiny.
-export async function resizePhoto(file, size = 160) {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise((resolve, reject) => {
-      const i = new Image();
-      i.onload = () => resolve(i);
-      i.onerror = () => reject(new Error('Tento súbor sa nepodarilo otvoriť ako obrázok.'));
-      i.src = url;
-    });
-    const side = Math.min(img.naturalWidth, img.naturalHeight);
-    const canvas = document.createElement('canvas');
-    canvas.width = size; canvas.height = size;
-    canvas.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
-    return canvas.toDataURL('image/jpeg', 0.82);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
+// Fotka (už orezaná na 160 × 160 px) sa ukladá priamo k členovi rodiny.
 export const setMemberPhoto = (familyId, memberId, photo) =>
   updateDoc(doc(db, 'families', familyId, 'members', memberId), { photo: photo || deleteField() });
