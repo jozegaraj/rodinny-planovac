@@ -1,5 +1,16 @@
 # Prehľad verzií
 
+## 0.10.0 – 28. 11. 2026
+
+- **Nová prihlasovacia obrazovka:** jednoduchý úvod s dvoma tlačidlami
+  **Pokračovať cez Google** a **Pokračovať e-mailom** a odkazom pre deti.
+  Netreba rozlišovať prihlásenie a registráciu, účet sa vytvorí automaticky.
+- **Pokračovať e-mailom:** samostatný krok s poľom na e-mail a potvrdením, že odkaz
+  bol odoslaný. Prihlásenie heslom je dostupné cez „Mám heslo“.
+- **Prihlásenie pre deti** na samostatnej obrazovke s väčším poľom na PIN.
+- Registrácia s heslom bola odstránená (nové účty cez Google alebo odkaz z e-mailu);
+  existujúce heslá naďalej fungujú.
+
 ## 0.9.7 – 28. 11. 2026
 
 - **Oprava pádu aplikácie** (biela obrazovka po načítaní členov rodiny) z verzie 0.9.3:

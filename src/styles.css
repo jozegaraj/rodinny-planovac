@@ -336,3 +336,17 @@ button.agenda-row:hover { background: #F8FAFC; }
 .tabbar button.on .tab-icon { background: var(--accent-soft); }
 .tabbar button.on .tab-label { font-weight: 800; }
 .error-box { background: #FEF2F2; color: #991B1B; border-radius: 10px; padding: 10px 12px; font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; margin: 0; }
+
+/* 1.0.0: nové prihlásenie */
+.login-card { display: flex; flex-direction: column; gap: 16px; min-height: min(560px, calc(100dvh - 48px)); padding: 28px 22px 18px; }
+.login-card .brand { margin: 12px 0 8px; gap: 10px; }
+.login-card .brand h1 { font-size: 26px; }
+.login-actions { display: flex; flex-direction: column; gap: 10px; }
+.btn.big { min-height: 52px; font-size: 16px; }
+.login-foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 12px; border-top: 1px solid #EEF1F5; }
+.login-foot .version { margin-top: 4px; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 40px; color: var(--muted); font-weight: 600; font-size: 14px; margin: -8px 0 -4px -4px; padding: 0 4px; }
+.back-link:hover { color: var(--ink); }
+.sent-box { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; background: var(--accent-soft); color: var(--accent-dark); border-radius: 14px; padding: 14px 16px; }
+.sent-box p { color: var(--ink); }
+.pin-input { letter-spacing: .6em; font-size: 22px !important; text-align: center; }
