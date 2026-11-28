@@ -241,15 +241,15 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
 
   return (
     <div className="stack-sm cal">
-      <div className="seg-full" role="tablist" aria-label="Zobrazenie">
-        {[['day', 'Deň'], ['week', 'Týždeň'], ['month', 'Mesiac']].map(([v, l]) => (
-          <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{l}</button>
-        ))}
-      </div>
       <div className="cal-controls">
         <button className="icon-btn" aria-label={view === 'month' ? 'Predchádzajúci mesiac' : 'Predchádzajúci týždeň'} onClick={() => step(-1)}><Chevron dir="left" /></button>
         <button className="cal-label" onClick={() => setDay(today)} title="Prejsť na dnešok">{label}</button>
         <button className="icon-btn" aria-label={view === 'month' ? 'Nasledujúci mesiac' : 'Nasledujúci týždeň'} onClick={() => step(1)}><Chevron dir="right" /></button>
+        <div className="seg-small" role="tablist" aria-label="Zobrazenie">
+          {[['day', 'Deň'], ['week', 'Týždeň'], ['month', 'Mesiac']].map(([v, l]) => (
+            <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{l}</button>
+          ))}
+        </div>
       </div>
 
       {view === 'day' && (

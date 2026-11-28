@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.9.2 – 28. 11. 2026
+
+- **Prepínač Deň / Týždeň / Mesiac opäť v jednom riadku** so šípkami a obdobím,
+  ako vo verzii 0.8. Vyhľadávanie lupou ostáva.
+
 ## 0.9.1 – 28. 11. 2026
 
 - **Prepínač Deň / Týždeň / Mesiac** je opäť priamo viditeľný, v samostatnom riadku
