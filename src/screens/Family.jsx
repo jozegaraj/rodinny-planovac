@@ -187,10 +187,12 @@ export default function Family({ profile, family, members, me }) {
                 </span>
               )}
             </div>
+            {isParent && (
+              <button className="icon-btn edit-btn" aria-label={`Upraviť profil: ${m.name}`} title="Upraviť profil" onClick={() => setProfileFor(m)}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>
+              </button>
+            )}
           </div>
-          {isParent && (
-            <button className="link left" onClick={() => setProfileFor(m)}>Upraviť profil (meno, narodeniny, meniny)</button>
-          )}
           {isParent && m.role === 'child' && m.uid && (
             <button className="switch-row" role="switch" aria-checked={!!m.canCreateTasks}
               onClick={() => setCanCreateTasks(profile.familyId, m.id, !m.canCreateTasks).catch((e) => flash(errorText(e)))}>

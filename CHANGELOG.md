@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.7.1 – 28. 11. 2026
+
+- **Záložka Rodina:** úprava profilu člena sa otvára ceruzkou vpravo hore v jeho
+  karte namiesto textového odkazu.
+
 ## 0.7.0 – 28. 11. 2026
 
 - **Prihlásenie bez hesla:** nová predvolená voľba „Bez hesla“. Po zadaní e-mailu

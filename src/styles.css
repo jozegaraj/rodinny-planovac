@@ -202,3 +202,7 @@ input[type=range] { accent-color: var(--accent); height: 32px; }
 .wr-item.celeb.birthday { color: #9D174D; }
 .wr-item.celeb.nameday { color: #92400E; }
 .wr-item.celeb svg { width: 14px; height: 14px; flex-shrink: 0; }
+.member-row { align-items: flex-start; }
+.member-row .grow { padding-top: 2px; }
+.edit-btn { margin: -8px -10px 0 0; color: var(--muted); border-radius: 12px; }
+.edit-btn:hover { color: var(--accent); background: var(--bg); }
