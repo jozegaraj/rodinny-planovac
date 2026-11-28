@@ -6,7 +6,7 @@ import {
 } from 'firebase/auth';
 import { auth, childEmail } from '../firebase';
 import { VersionInfo, errorText } from '../ui.jsx';
-import { getInviteCode } from '../invite.js';
+import { getInviteCode, getInviteFamily, toFamily } from '../invite.js';
 
 const LINK_EMAIL_KEY = 'prihlasenieOdkazomEmail';
 const appUrl = () => `${location.origin}${import.meta.env.BASE_URL}`;
@@ -136,7 +136,7 @@ export default function Login() {
               <button className="btn primary big" onClick={() => go('email')}><MailIcon />Pokračovať e-mailom</button>
             </div>
             {getInviteCode()
-              ? <p className="invite-note">Máte pozvánku do rodiny. Prihláste sa a hneď sa k nej pripojíte.</p>
+              ? <p className="invite-note">Máte pozvánku {toFamily(getInviteFamily())}. Prihláste sa a hneď sa k nej pripojíte.</p>
               : <p className="muted small center-text">Ak ešte nemáte účet, vytvorí sa automaticky.</p>}
             {feedback}
             <div className="login-foot">

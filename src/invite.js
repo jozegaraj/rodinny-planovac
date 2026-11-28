@@ -1,16 +1,25 @@
 // Kód rodiny z pozvánky (?kod=ABC123): zapamätá sa, aby prežil prihlásenie
 // cez Google aj cez odkaz z e-mailu, a na obrazovke „Vitajte!“ sa predvyplní.
 const KEY = 'pozvankaKod';
+const NAME_KEY = 'pozvankaRodina';
 const valid = (c) => /^[A-Z0-9]{6}$/.test(c);
 
 export function captureInviteCode() {
   try {
     const c = (new URLSearchParams(location.search).get('kod') || '').trim().toUpperCase();
-    if (valid(c)) localStorage.setItem(KEY, c);
+    if (valid(c)) {
+      localStorage.setItem(KEY, c);
+      const n = (new URLSearchParams(location.search).get('rodina') || '').trim().slice(0, 40);
+      if (n) localStorage.setItem(NAME_KEY, n); else localStorage.removeItem(NAME_KEY);
+    }
   } catch { /* nevadí */ }
 }
 export function getInviteCode() {
   try { const c = localStorage.getItem(KEY) || ''; return valid(c) ? c : ''; } catch { return ''; }
 }
-export function clearInviteCode() { try { localStorage.removeItem(KEY); } catch { /* nevadí */ } }
-export const inviteLink = (code) => `${location.origin}${import.meta.env.BASE_URL}?kod=${code}`;
+export function getInviteFamily() { try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; } }
+export function clearInviteCode() { try { localStorage.removeItem(KEY); localStorage.removeItem(NAME_KEY); } catch { /* nevadí */ } }
+export const inviteLink = (code, familyName = '') =>
+  `${location.origin}${import.meta.env.BASE_URL}?kod=${code}${familyName ? `&rodina=${encodeURIComponent(familyName)}` : ''}`;
+// „do rodiny Richterovci“ / „do rodiny“
+export const toFamily = (name) => (name ? `do rodiny ${name}` : 'do rodiny');

@@ -1,5 +1,9 @@
 # Prehľad verzií
 
+## 0.10.2 – 28. 11. 2026
+- Pozvánka teraz uvádza, kto pozýva a do akej rodiny: „Marek ťa pozýva do rodiny Richterovci v aplikácii Rodinný plánovač…“.
+- Odkaz v pozvánke nesie aj názov rodiny, takže pozvaný ho uvidí hneď na prihlasovacej obrazovke aj na obrazovke „Vitajte!“ („Máte pozvánku do rodiny Richterovci“).
+
 ## 0.10.1 – 28. 11. 2026
 
 - **Pozvánka s kódom v odkaze:** odkaz v pozvánke obsahuje kód rodiny. Aplikácia si ho

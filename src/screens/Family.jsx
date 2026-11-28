@@ -4,7 +4,7 @@ import { auth } from '../firebase';
 import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setMemberPhoto, updateMember } from '../data';
 import { Avatar, Sheet, Segmented, blockEnter, errorText } from '../ui.jsx';
 import PhotoCropper from '../PhotoCropper.jsx';
-import { inviteLink } from '../invite.js';
+import { inviteLink, toFamily } from '../invite.js';
 import { namedayFor, memberNameday, mdText, namesOn, ALL_NAMES } from '../celebrations.js';
 import { fromKey } from '../dates';
 
@@ -200,9 +200,10 @@ export default function Family({ profile, family, members, me }) {
   };
 
   const share = async () => {
-    const text = `Pripoj sa k našej rodine v aplikácii Rodinný plánovač: ${inviteLink(family.inviteCode)} (kód rodiny: ${family.inviteCode})`;
+    const who = me?.name ? `${me.name} ťa pozýva` : 'Pozývame ťa';
+    const text = `${who} ${toFamily(family.name)} v aplikácii Rodinný plánovač. Pripoj sa cez tento odkaz: ${inviteLink(family.inviteCode, family.name)} (kód rodiny: ${family.inviteCode})`;
     try {
-      if (navigator.share) await navigator.share({ title: 'Rodinný plánovač', text });
+      if (navigator.share) await navigator.share({ title: `Pozvánka ${toFamily(family.name)}`, text });
       else { await navigator.clipboard.writeText(text); flash('Pozvánka skopírovaná do schránky.'); }
     } catch { /* zrušené používateľom */ }
   };
@@ -271,7 +272,7 @@ export default function Family({ profile, family, members, me }) {
             <button className="btn primary" onClick={share}>Poslať pozvánku</button>
             <div className="row-buttons">
               <button className="btn secondary" onClick={async () => {
-                try { await navigator.clipboard.writeText(inviteLink(family.inviteCode)); flash('Odkaz skopírovaný.'); } catch { flash('Odkaz sa nepodarilo skopírovať.'); }
+                try { await navigator.clipboard.writeText(inviteLink(family.inviteCode, family.name)); flash('Odkaz skopírovaný.'); } catch { flash('Odkaz sa nepodarilo skopírovať.'); }
               }}>Skopírovať odkaz</button>
               <button className="btn secondary" onClick={async () => {
                 try { await navigator.clipboard.writeText(family.inviteCode); flash('Kód skopírovaný.'); } catch { flash('Kód sa nepodarilo skopírovať.'); }

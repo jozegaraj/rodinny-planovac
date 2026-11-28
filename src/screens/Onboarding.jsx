@@ -3,7 +3,7 @@ import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
 import { createFamily, joinFamily } from '../data';
 import { Segmented, errorText } from '../ui.jsx';
-import { getInviteCode, clearInviteCode } from '../invite.js';
+import { getInviteCode, getInviteFamily, clearInviteCode, toFamily } from '../invite.js';
 
 export default function Onboarding({ user }) {
   const invited = getInviteCode();
@@ -32,7 +32,7 @@ export default function Onboarding({ user }) {
       <form className="card narrow stack" onSubmit={submit}>
         <h1>Vitajte!</h1>
         {invited
-          ? <p className="invite-note">Máte pozvánku do rodiny. Kód je vyplnený, stačí zadať svoje meno a potvrdiť.</p>
+          ? <p className="invite-note">Máte pozvánku {toFamily(getInviteFamily())}. Kód je vyplnený, stačí zadať svoje meno a potvrdiť.</p>
           : <p className="muted">Založte novú rodinu, alebo sa pripojte k rodine, ktorú už založil druhý rodič.</p>}
         <Segmented value={mode} onChange={(v) => { setMode(v); setErr(''); }} options={[['create', 'Založiť rodinu'], ['join', 'Pripojiť sa']]} />
         <label className="field">Vaše meno
