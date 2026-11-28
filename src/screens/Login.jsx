@@ -1,14 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   GoogleAuthProvider, signInWithPopup, signInWithRedirect,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail,
+  sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink,
 } from 'firebase/auth';
+
+const LINK_EMAIL_KEY = 'prihlasenieOdkazomEmail';
+const appUrl = () => `${location.origin}${import.meta.env.BASE_URL}`;
 import { auth, childEmail } from '../firebase';
 import { Segmented, VersionInfo, errorText } from '../ui.jsx';
 
 export default function Login() {
   const [who, setWho] = useState('parent');
-  const [mode, setMode] = useState('login');
+  const [mode, setMode] = useState('link'); // link | login | register
+  const [linkReturn, setLinkReturn] = useState(() => (auth ? isSignInWithEmailLink(auth, location.href) : false));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
@@ -36,6 +41,29 @@ export default function Login() {
     }
   });
 
+  // Návrat z odkazu v e-maile: dokončí prihlásenie.
+  const finishLink = (addr) => run(async () => {
+    await signInWithEmailLink(auth, addr.trim(), location.href);
+    try { localStorage.removeItem(LINK_EMAIL_KEY); } catch { /* nevadí */ }
+    history.replaceState(null, '', appUrl());
+  });
+  useEffect(() => {
+    if (!linkReturn) return;
+    let saved = null;
+    try { saved = localStorage.getItem(LINK_EMAIL_KEY); } catch { /* nevadí */ }
+    if (saved) finishLink(saved);
+    // inak (odkaz otvorený na inom zariadení) sa opýtame na e-mail nižšie
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const sendLink = (ev) => {
+    ev.preventDefault();
+    run(async () => {
+      await sendSignInLinkToEmail(auth, email.trim(), { url: appUrl(), handleCodeInApp: true });
+      try { localStorage.setItem(LINK_EMAIL_KEY, email.trim()); } catch { /* nevadí */ }
+      setMsg(`Poslali sme prihlasovací odkaz na ${email.trim()}. Otvorte e-mail na tomto zariadení a kliknite na odkaz. Ak správu nevidíte, pozrite aj do priečinka Spam.`);
+    });
+  };
+
   const submitEmail = (ev) => {
     ev.preventDefault();
     run(() => (mode === 'login'
@@ -52,6 +80,25 @@ export default function Login() {
     ev.preventDefault();
     run(() => signInWithEmailAndPassword(auth, childEmail(username), pin));
   };
+
+  if (linkReturn) {
+    return (
+      <div className="center-screen">
+        <form className="card narrow stack" onSubmit={(e) => { e.preventDefault(); finishLink(email); }}>
+          <h1>Dokončenie prihlásenia</h1>
+          <p className="muted">{busy ? 'Prihlasujem…' : 'Pre istotu zadajte e-mail, na ktorý prišiel prihlasovací odkaz.'}</p>
+          {!busy && (
+            <label className="field">E-mail
+              <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </label>
+          )}
+          {err && <p className="error" role="alert">{err}</p>}
+          {!busy && <button className="btn primary">Prihlásiť sa</button>}
+          <button type="button" className="link center" onClick={() => { history.replaceState(null, '', appUrl()); setLinkReturn(false); setErr(''); }}>Späť na prihlásenie</button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="center-screen">
@@ -71,9 +118,18 @@ export default function Login() {
               Pokračovať cez Google
             </button>
             <div className="divider"><span>alebo e-mailom</span></div>
-            <Segmented value={mode} onChange={(v) => { setMode(v); setErr(''); setMsg(''); }} options={[['login', 'Mám účet'], ['register', 'Nový účet']]} />
+            <Segmented value={mode} onChange={(v) => { setMode(v); setErr(''); setMsg(''); }} options={[['link', 'Bez hesla'], ['login', 'S heslom'], ['register', 'Nový účet']]} />
+            {mode === 'link' && (
+              <form className="stack" onSubmit={sendLink}>
+                <p className="muted small">Pošleme vám e-mail s odkazom. Kliknutím naň sa prihlásite, heslo netreba. Funguje aj ako registrácia.</p>
+                <label className="field">E-mail
+                  <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                </label>
+                <button className="btn primary" disabled={busy}>Poslať prihlasovací odkaz</button>
+              </form>
+            )}
             {mode === 'register' && <p className="muted small">Zadajte e-mail a vymyslite si heslo pre túto aplikáciu (aspoň 6 znakov). Nemusí byť rovnaké ako heslo k e-mailu.</p>}
-            <form className="stack" onSubmit={submitEmail}>
+            {mode !== 'link' && <form className="stack" onSubmit={submitEmail}>
               <label className="field">E-mail
                 <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
               </label>
@@ -81,7 +137,7 @@ export default function Login() {
                 <input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
               </label>
               <button className="btn primary" disabled={busy}>{mode === 'login' ? 'Prihlásiť sa' : 'Vytvoriť účet'}</button>
-            </form>
+            </form>}
             {mode === 'login' && <button className="link center" onClick={reset}>Zabudnuté heslo</button>}
           </>
         ) : (

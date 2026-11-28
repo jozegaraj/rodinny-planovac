@@ -52,6 +52,10 @@ export function errorText(e) {
     'auth/network-request-failed': 'Chyba pripojenia. Skontrolujte internet.',
     'auth/popup-closed-by-user': 'Prihlásenie bolo zrušené.',
     'permission-denied': 'Na túto akciu nemáte oprávnenie.',
+    'auth/operation-not-allowed': 'Tento spôsob prihlásenia ešte nie je zapnutý vo Firebase.',
+    'auth/invalid-action-code': 'Odkaz je neplatný alebo už bol použitý. Pošlite si nový.',
+    'auth/expired-action-code': 'Platnosť odkazu vypršala. Pošlite si nový.',
+    'auth/quota-exceeded': 'Dnes sa už odoslalo príliš veľa e-mailov. Skúste to zajtra alebo sa prihláste inak.',
   };
   return map[e?.code] || e?.message || 'Niečo sa pokazilo. Skúste to znova.';
 }

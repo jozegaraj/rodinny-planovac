@@ -1,5 +1,14 @@
 # Prehľad verzií
 
+## 0.7.0 – 28. 11. 2026
+
+- **Prihlásenie bez hesla:** nová predvolená voľba „Bez hesla“. Po zadaní e-mailu
+  príde správa s odkazom, kliknutím naň sa rodič prihlási. Funguje aj ako registrácia
+  a prihlási do toho istého účtu ako heslo. Ak sa odkaz otvorí na inom zariadení,
+  aplikácia si ešte overí e-mail.
+- Prihlásenie heslom ostáva pod voľbou „S heslom“, registrácia heslom pod „Nový účet“.
+- Zrozumiteľnejšie chybové hlášky pre neplatný alebo starý odkaz.
+
 ## 0.6.0 – 28. 11. 2026
 
 - **Narodeniny a meniny v profile:** rodič v záložke Rodina zvolí „Upraviť profil“
