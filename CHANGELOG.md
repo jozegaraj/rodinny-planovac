@@ -1,5 +1,9 @@
 # Prehľad verzií
 
+## 0.10.5 – 28. 11. 2026
+- Nová ikona aplikácie: biely domček s okienkami ako dni v kalendári, jeden deň zvýraznený oranžovou.
+- Samostatné verzie ikony pre Android (prispôsobivá ikona) a iPhone (bez bielych rohov).
+
 ## 0.10.4 – 28. 11. 2026
 - Mesačný kalendár zobrazuje len dni daného mesiaca, dni zo susedných mesiacov ostávajú prázdne.
 - Bodky v mesiaci majú farbu podľa typu: krúžok (tyrkysová), lekár (červená), iné (sivá), narodeniny a meniny (oranžová). Každý typ, ktorý v daný deň je, má svoju bodku.
