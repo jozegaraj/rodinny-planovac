@@ -1,5 +1,12 @@
 # Prehľad verzií
 
+## 0.8.6 – 28. 11. 2026
+
+- **Meniny podľa iného mena:** v úprave profilu je pri meninách voľba „Iné meno“.
+  Člen sa môže v aplikácii volať napr. „Jurko“ a meniny sa vyhľadajú podľa „Juraj“.
+  Pri písaní aplikácia našepkáva mená zo slovenského kalendára a hneď ukáže dátum.
+- Voľby menín: Podľa mena / Iné meno / Dátum / Žiadne.
+
 ## 0.8.5 – 28. 11. 2026
 
 - **Upozornenie na chýbajúce meniny:** ak sa meno člena nenájde v slovenskom

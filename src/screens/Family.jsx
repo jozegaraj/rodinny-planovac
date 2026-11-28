@@ -4,7 +4,7 @@ import { auth } from '../firebase';
 import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setMemberPhoto, updateMember } from '../data';
 import { Avatar, Sheet, Segmented, errorText } from '../ui.jsx';
 import PhotoCropper from '../PhotoCropper.jsx';
-import { namedayFor, memberNameday, mdText, namesOn } from '../celebrations.js';
+import { namedayFor, memberNameday, mdText, namesOn, ALL_NAMES } from '../celebrations.js';
 import { fromKey } from '../dates';
 
 const bdText = (k) => { const d = fromKey(k); return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`; };
@@ -15,8 +15,10 @@ function ProfileSheet({ familyId, member, onClose, flash, onCreateAccess }) {
   const [canCreate, setCanCreate] = useState(Boolean(member.canCreateTasks));
   const [name, setName] = useState(member.name);
   const [birthday, setBirthday] = useState(member.birthday || '');
-  const initialMode = member.nameday === 'none' ? 'none' : member.nameday ? 'custom' : 'auto';
+  const initialMode = member.nameday === 'none' ? 'none' : member.nameday ? 'custom' : member.namedayName ? 'name' : 'auto';
   const [mode, setMode] = useState(initialMode);
+  const [altName, setAltName] = useState(member.namedayName || '');
+  const altMd = namedayFor(altName);
   const [md, setMd] = useState(member.nameday && member.nameday !== 'none' ? member.nameday : namedayFor(member.name) || '01-02');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -38,12 +40,14 @@ function ProfileSheet({ familyId, member, onClose, flash, onCreateAccess }) {
   const save = async (e) => {
     e.preventDefault();
     if (!name.trim()) { setErr('Doplňte meno.'); return; }
+    if (mode === 'name' && !altMd) { setErr('Meno pre meniny sa v kalendári nenašlo. Vyberte ho zo zoznamu.'); return; }
     setBusy(true); setErr('');
     try {
       await updateMember(familyId, member.id, {
         name: name.trim(),
         birthday: birthday || null,
-        nameday: mode === 'auto' ? null : mode === 'none' ? 'none' : md,
+        nameday: mode === 'auto' || mode === 'name' ? null : mode === 'none' ? 'none' : md,
+        namedayName: mode === 'name' ? altName.trim() : null,
         ...(member.role === 'child' ? { canCreateTasks: canCreate } : {}),
       });
       flash('Profil uložený.');
@@ -76,7 +80,14 @@ function ProfileSheet({ familyId, member, onClose, flash, onCreateAccess }) {
         </label>
         <div className="field-group">
           <span className="field-label">Meniny</span>
-          <Segmented value={mode} onChange={setMode} options={[['auto', 'Podľa kalendára'], ['custom', 'Iný dátum'], ['none', 'Bez menín']]} />
+          <Segmented value={mode} onChange={setMode} options={[['auto', 'Podľa mena'], ['name', 'Iné meno'], ['custom', 'Dátum'], ['none', 'Žiadne']]} />
+          {mode === 'name' && (
+            <label className="field">Meno v kalendári
+              <input list="kalendar-mena" value={altName} onChange={(e) => setAltName(e.target.value)} placeholder="napr. Juraj" autoComplete="off" />
+              <datalist id="kalendar-mena">{ALL_NAMES.map((n) => <option key={n} value={n} />)}</datalist>
+              <span className="hint">{altMd ? `Meniny: ${mdText(altMd)} (${namesOn(altMd).join(', ')})` : 'Začnite písať a vyberte meno zo zoznamu.'}</span>
+            </label>
+          )}
           {mode === 'auto' && (
             <p className="muted small">{auto ? `Podľa slovenského kalendára: ${mdText(auto)} (${namesOn(auto).join(', ')})` : 'Meno sa v slovenskom kalendári nenašlo. Zvoľte „Iný dátum“.'}</p>
           )}

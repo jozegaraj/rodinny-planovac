@@ -303,3 +303,4 @@ button.agenda-row:hover { background: #F8FAFC; }
 .choice-row .grow { gap: 3px; }
 .choice-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-dark); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .hint-missing { color: #B45309; font-weight: 600; }
+.sheet .segmented button { font-size: 13px; padding: 0 4px; }

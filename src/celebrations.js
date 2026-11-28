@@ -23,8 +23,12 @@ export function namedayFor(name) {
 // Meniny člena: vlastné nastavenie má prednosť pred kalendárom. 'none' = bez menín.
 export function memberNameday(m) {
   if (m.nameday === 'none') return null;
-  return m.nameday || namedayFor(m.name);
+  if (m.nameday) return m.nameday;
+  return namedayFor(m.namedayName || m.name);
 }
+
+// Všetky mená z kalendára (na našepkávanie), zoradené podľa abecedy.
+export const ALL_NAMES = [...new Set(Object.values(MENINY).flat())].sort((a, b) => a.localeCompare(b, 'sk'));
 
 export const mdText = (md) => { const [mm, dd] = md.split('-').map(Number); return `${dd}. ${mm}.`; };
 export const namesOn = (md) => MENINY[md] || [];
