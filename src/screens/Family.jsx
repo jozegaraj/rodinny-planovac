@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
 import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setMemberPhoto, updateMember } from '../data';
-import { Avatar, Sheet, Segmented, errorText } from '../ui.jsx';
+import { Avatar, Sheet, Segmented, blockEnter, errorText } from '../ui.jsx';
 import PhotoCropper from '../PhotoCropper.jsx';
 import { namedayFor, memberNameday, mdText, namesOn, ALL_NAMES } from '../celebrations.js';
 import { fromKey } from '../dates';
@@ -60,7 +60,7 @@ function ProfileSheet({ familyId, member, onClose, flash, onCreateAccess }) {
       {cropFile ? (
         <PhotoCropper file={cropFile} busy={busy} onCancel={() => setCropFile(null)} onSave={savePhoto} />
       ) : (
-      <form className="stack" onSubmit={save}>
+      <form className="stack" onKeyDown={blockEnter} onSubmit={save}>
         <div className="profile-photo">
           <Avatar member={{ ...member, name, photo }} size={84} />
           <div className="stack-sm">
@@ -274,7 +274,7 @@ export default function Family({ profile, family, members, me }) {
 
       {sheet === 'add' && (
         <Sheet title="Pridať dieťa" onClose={() => setSheet(null)}>
-          <form className="stack" onSubmit={saveChild}>
+          <form className="stack" onKeyDown={blockEnter} onSubmit={saveChild}>
             <label className="field">Meno
               <input required maxLength={30} value={name} onChange={(e) => setName(e.target.value)} placeholder="napr. Ema" />
               {namedayFor(name) && <span className="hint">Meniny podľa kalendára: {mdText(namedayFor(name))}</span>}
@@ -296,7 +296,7 @@ export default function Family({ profile, family, members, me }) {
 
       {sheet && sheet !== 'add' && sheet !== 'invite' && sheet !== 'choose' && (
         <Sheet title={`Prístup pre: ${sheet.name}`} onClose={() => setSheet(null)}>
-          <form className="stack" onSubmit={saveAccess}>
+          <form className="stack" onKeyDown={blockEnter} onSubmit={saveAccess}>
             <AccessFields username={username} setUsername={setUsername} pin={pin} setPin={setPin} />
             {err && <p className="error" role="alert">{err}</p>}
             <button className="btn primary" disabled={busy}>Vytvoriť prístup</button>

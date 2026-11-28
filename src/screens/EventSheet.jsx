@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { cancelOccurrence, moveOccurrence, restoreOccurrence, pauseEvent, resumeEvent, deleteEvent } from '../data';
 import { formatDay, repeatText, activePause, shortDate, todayKey, addDays, diffDays, DAY_SHORT, weekday } from '../dates';
-import { Sheet, AvatarStack, TypeTag, ConfirmButton, errorText } from '../ui.jsx';
+import { Sheet, AvatarStack, TypeTag, ConfirmButton, blockEnter, errorText } from '../ui.jsx';
 
 export default function EventSheet({ familyId, occ, isParent, members, onClose, onDone, onEdit }) {
   const [mode, setMode] = useState(null); // 'move' | 'pause'
@@ -56,7 +56,7 @@ export default function EventSheet({ familyId, occ, isParent, members, onClose, 
         )}
 
         {mode === 'move' && (
-          <form className="stack" onSubmit={(e) => {
+          <form className="stack" onKeyDown={blockEnter} onSubmit={(e) => {
             e.preventDefault();
             if (multi && endDate <= date) { setErr('Koniec musí byť po dátume začiatku.'); return; }
             if (!multi && !occ.allDay && end <= start) { setErr('Koniec musí byť neskôr ako začiatok.'); return; }
@@ -78,7 +78,7 @@ export default function EventSheet({ familyId, occ, isParent, members, onClose, 
         )}
 
         {mode === 'pause' && (
-          <form className="stack" onSubmit={(e) => { e.preventDefault(); if (to < from) { setErr('Koniec pozastavenia musí byť po začiatku.'); return; } run(() => pauseEvent(familyId, occ, from, to), 'Opakovanie pozastavené.'); }}>
+          <form className="stack" onKeyDown={blockEnter} onSubmit={(e) => { e.preventDefault(); if (to < from) { setErr('Koniec pozastavenia musí byť po začiatku.'); return; } run(() => pauseEvent(familyId, occ, from, to), 'Opakovanie pozastavené.'); }}>
             <div className="row-fields">
               <label className="field grow-field">Od<input type="date" required value={from} onChange={(e) => setFrom(e.target.value)} /></label>
               <label className="field grow-field">Do<input type="date" required value={to} onChange={(e) => setTo(e.target.value)} /></label>

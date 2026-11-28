@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { addTask, addEvent, updateTask, updateEvent } from '../data';
 import { DAY_SHORT, weekday, addDays } from '../dates';
-import { Sheet, Segmented, MemberChips, TYPES, CheckMark, errorText } from '../ui.jsx';
+import { Sheet, Segmented, MemberChips, TYPES, CheckMark, blockEnter, errorText } from '../ui.jsx';
 
 const plusHour = (t) => {
   const [h, m] = t.split(':').map(Number);
@@ -74,7 +74,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
 
   return (
     <Sheet title={edit ? (kind === 'task' ? 'Upraviť úlohu' : 'Upraviť udalosť') : kind === 'task' ? 'Nová úloha' : 'Nová udalosť'} onClose={onClose}>
-      <form className="stack" onSubmit={save}>
+      <form className="stack" onKeyDown={blockEnter} onSubmit={save}>
         {edit && ev && it.repeat && <p className="muted small">Zmeny platia pre celú sériu. Presunuté alebo zrušené jednotlivé termíny ostávajú.</p>}
         {isParent && !edit && <Segmented value={kind} onChange={(v) => { setKind(v); setRepeat('none'); }} options={[['task', 'Úloha'], ['event', 'Udalosť']]} />}
 

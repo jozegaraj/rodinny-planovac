@@ -29,11 +29,14 @@ export function Sheet({ title, onClose, children }) {
   );
 }
 
+// Enter v textovom poli nemá omylom uložiť formulár (ukladá sa iba tlačidlom Uložiť).
+export const blockEnter = (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); };
+
 export function Segmented({ value, options, onChange }) {
   return (
     <div className="segmented" role="tablist">
       {options.map(([v, label]) => (
-        <button key={v} role="tab" aria-selected={value === v} className={value === v ? 'on' : ''} onClick={() => onChange(v)}>{label}</button>
+        <button key={v} type="button" role="tab" aria-selected={value === v} className={value === v ? 'on' : ''} onClick={() => onChange(v)}>{label}</button>
       ))}
     </div>
   );

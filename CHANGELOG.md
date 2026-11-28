@@ -1,5 +1,12 @@
 # Prehľad verzií
 
+## 0.8.9 – 28. 11. 2026
+
+- **Oprava neúmyselného uloženia:** prepínače vo formulároch (napr. opakovanie,
+  Úloha/Udalosť, voľby menín) formulár omylom ukladali. Teraz už iba prepínajú.
+- Kláves Enter (aj „Hotovo“ na klávesnici telefónu) vo formulároch úloh, udalostí
+  a profilu už neukladá. Ukladá sa výhradne tlačidlom Uložiť.
+
 ## 0.8.8 – 28. 11. 2026
 
 - **Koniec série opakovanej udalosti:** pri pridaní aj úprave opakovanej udalosti
