@@ -1,5 +1,13 @@
 # Prehľad verzií
 
+## 0.4.0 – 28. 11. 2026
+
+- **Fotky členov rodiny:** rodič v záložke Rodina ťukne na koliesko člena a vyberie
+  fotku z telefónu alebo počítača. Fotka sa orezá na štvorec, zmenší a uloží priamo
+  k členovi rodiny (bez platenej služby na ukladanie súborov). Dá sa zmeniť aj odstrániť.
+- **Filter hore len s kolieskami:** namiesto mien sa zobrazuje fotka, alebo prvé písmeno
+  mena, ak fotka chýba. Meno sa ukáže pri podržaní kurzora a čítačke obrazovky.
+
 ## 0.3.2 – 28. 11. 2026
 
 - **Upozornenie na novú verziu:** pri otvorení aplikácie a pri návrate do nej sa

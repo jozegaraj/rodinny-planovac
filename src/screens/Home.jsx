@@ -60,9 +60,9 @@ export default function Home({ user, profile }) {
             {members.map((m) => {
               const on = selected.includes(m.id) && hidden.length > 0;
               return (
-                <button key={m.id} type="button" className={`mini-chip ${on ? 'on' : ''}`} aria-pressed={on}
+                <button key={m.id} type="button" className={`face-chip ${on ? 'on' : ''}`} aria-pressed={on} aria-label={m.name} title={m.name}
                   onClick={() => setHidden(on && selected.length === 1 ? [] : hidden.length === 0 ? members.map((x) => x.id).filter((x) => x !== m.id) : toggleIn(hidden, m.id))}>
-                  <Avatar member={m} size={22} />{m.name}
+                  <Avatar member={m} size={34} />
                 </button>
               );
             })}

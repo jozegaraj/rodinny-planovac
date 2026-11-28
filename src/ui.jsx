@@ -5,7 +5,9 @@ export function Avatar({ member, size = 40 }) {
   const c = COLORS[member.colorIndex ?? 0] ?? COLORS[0];
   return (
     <span className="avatar" style={{ width: size, height: size, background: c.bg, color: c.fg, fontSize: size * 0.4 }} aria-hidden="true">
-      {(member.name || '?').trim().charAt(0).toUpperCase()}
+      {member.photo
+        ? <img src={member.photo} alt="" width={size} height={size} />
+        : (member.name || '?').trim().charAt(0).toUpperCase()}
     </span>
   );
 }

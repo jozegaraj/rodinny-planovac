@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
-import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setCanCreateTasks } from '../data';
+import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setCanCreateTasks, resizePhoto, setMemberPhoto } from '../data';
 import { Avatar, Sheet, errorText } from '../ui.jsx';
 
 function roleText(m) {
@@ -39,6 +39,21 @@ export default function Family({ profile, family, members, me }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [toast, setToast] = useState('');
+  const [photoFor, setPhotoFor] = useState(null);
+
+  const pickPhoto = async (file) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const data = await resizePhoto(file);
+      await setMemberPhoto(profile.familyId, photoFor.id, data);
+      flash(`Fotka pre ${photoFor.name} uložená.`);
+      setPhotoFor(null);
+    } catch (e) { flash(errorText(e)); } finally { setBusy(false); }
+  };
+  const removePhoto = async () => {
+    try { await setMemberPhoto(profile.familyId, photoFor.id, null); flash('Fotka odstránená.'); setPhotoFor(null); } catch (e) { flash(errorText(e)); }
+  };
 
   const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
   const open = (s) => { setSheet(s); setName(''); setWithAccount(false); setUsername(''); setPin(''); setErr(''); };
@@ -80,7 +95,14 @@ export default function Family({ profile, family, members, me }) {
       {members.map((m) => (
         <div key={m.id} className="card member">
           <div className="member-row">
-            <Avatar member={m} size={44} />
+            {isParent ? (
+              <button className="avatar-edit" aria-label={`Fotka: ${m.name}`} onClick={() => setPhotoFor(m)}>
+                <Avatar member={m} size={48} />
+                <span className="avatar-badge" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+                </span>
+              </button>
+            ) : <Avatar member={m} size={48} />}
             <div className="grow">
               <strong>{m.name}{m.id === profile.memberId ? ' (vy)' : ''}</strong>
               <span className="muted small">{roleText(m)}</span>
@@ -142,6 +164,20 @@ export default function Family({ profile, family, members, me }) {
             {err && <p className="error" role="alert">{err}</p>}
             <button className="btn primary" disabled={busy}>Vytvoriť prístup</button>
           </form>
+        </Sheet>
+      )}
+
+      {photoFor && (
+        <Sheet title={`Fotka: ${photoFor.name}`} onClose={() => setPhotoFor(null)}>
+          <div className="stack">
+            <div className="photo-preview"><Avatar member={photoFor} size={112} /></div>
+            <label className={`btn primary ${busy ? 'disabled' : ''}`}>
+              {photoFor.photo ? 'Vybrať inú fotku' : 'Vybrať fotku'}
+              <input type="file" accept="image/*" hidden disabled={busy} onChange={(e) => pickPhoto(e.target.files?.[0])} />
+            </label>
+            {photoFor.photo && <button className="btn secondary" onClick={removePhoto}>Odstrániť fotku</button>}
+            <p className="muted small">Fotka sa orezá na štvorec a zmenší. Uvidia ju iba členovia vašej rodiny. Bez fotky sa zobrazuje prvé písmeno mena.</p>
+          </div>
         </Sheet>
       )}
 
