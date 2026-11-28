@@ -83,7 +83,7 @@ export default function Home({ user, profile }) {
       </main>
 
       {tab !== 'family' && canCreate && me && (
-        <button className="fab" aria-label={isParent ? 'Pridať úlohu alebo udalosť' : 'Pridať úlohu'} onClick={() => setAdding(true)}>
+        <button className="fab" aria-label={tab === 'cal' && isParent ? 'Pridať udalosť alebo úlohu' : 'Pridať úlohu'} onClick={() => setAdding(true)}>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </button>
       )}
@@ -99,6 +99,7 @@ export default function Home({ user, profile }) {
 
       {adding && (
         <AddSheet familyId={fid} me={me} members={members} initialDate={tab === 'cal' ? day : todayKey()}
+          defaultKind={tab === 'cal' ? 'event' : 'task'} taskOnly={tab === 'tasks'}
           onClose={() => setAdding(false)}
           onSaved={(msg, kind, date) => { setAdding(false); flash(msg); if (kind === 'event') { setTab('cal'); setDay(date); setView('day'); } }} />
       )}

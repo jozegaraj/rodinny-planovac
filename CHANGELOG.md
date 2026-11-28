@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.9.0 – pripravuje sa (zatiaľ nezverejnené)
+
+- **Tlačidlo + podľa karty:** v Kalendári sa predvolene pridáva **udalosť**
+  (dá sa prepnúť na úlohu), v Úlohách sa pridáva iba **úloha** bez prepínača.
+
 ## 0.8.10 – 28. 11. 2026
 
 - **Splnené úlohy len za posledných 7 dní:** v záložke Úlohy sa v sekcii Splnené

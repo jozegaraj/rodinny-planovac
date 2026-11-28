@@ -9,12 +9,13 @@ const plusHour = (t) => {
 };
 
 // edit = { kind: 'task' | 'event', item } pri úprave existujúcej úlohy alebo udalosti
-export default function AddSheet({ familyId, me, members, initialDate, onClose, onSaved, edit = null }) {
+// defaultKind: čo sa predvolene pridáva; taskOnly: karta Úlohy pridáva iba úlohy
+export default function AddSheet({ familyId, me, members, initialDate, onClose, onSaved, edit = null, defaultKind = 'task', taskOnly = false }) {
   const isParent = me.role === 'parent';
   const it = edit?.item || {};
   const ev = edit?.kind === 'event';
   const startDate = edit ? (ev ? it.date : it.due) : initialDate;
-  const [kind, setKind] = useState(edit?.kind || 'task');
+  const [kind, setKind] = useState(edit?.kind || (isParent && !taskOnly ? defaultKind : 'task'));
   const [title, setTitle] = useState(it.title || '');
   const [type, setType] = useState(it.type || 'kruzok');
   const [who, setWho] = useState(it.assignees || (isParent ? [] : [me.id]));
@@ -76,7 +77,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
     <Sheet title={edit ? (kind === 'task' ? 'Upraviť úlohu' : 'Upraviť udalosť') : kind === 'task' ? 'Nová úloha' : 'Nová udalosť'} onClose={onClose}>
       <form className="stack" onKeyDown={blockEnter} onSubmit={save}>
         {edit && ev && it.repeat && <p className="muted small">Zmeny platia pre celú sériu. Presunuté alebo zrušené jednotlivé termíny ostávajú.</p>}
-        {isParent && !edit && <Segmented value={kind} onChange={(v) => { setKind(v); setRepeat('none'); }} options={[['task', 'Úloha'], ['event', 'Udalosť']]} />}
+        {isParent && !edit && !taskOnly && <Segmented value={kind} onChange={(v) => { setKind(v); setRepeat('none'); }} options={[['event', 'Udalosť'], ['task', 'Úloha']]} />}
 
         <label className="field">Názov
           <input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'task' ? 'napr. Vyniesť smeti' : 'napr. Plávanie'} />
