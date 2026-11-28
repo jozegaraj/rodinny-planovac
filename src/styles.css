@@ -158,3 +158,6 @@ code { background: var(--soft); padding: 1px 5px; border-radius: 4px; }
 .mini-chip:has(.avatar) { padding-left: 5px; }
 .mini-chip .avatar { font-size: 10px !important; }
 .mini-chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+.update-banner { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); width: calc(100% - 24px); max-width: 520px; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--accent); color: #fff; border-radius: 14px; padding: 8px 8px 8px 16px; font-size: 14px; font-weight: 600; box-shadow: 0 6px 18px rgba(15,118,110,.35); }
+.update-banner button { background: #fff; color: var(--accent-dark); border-radius: 10px; min-height: 40px; padding: 0 14px; font-weight: 800; }

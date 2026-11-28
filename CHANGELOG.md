@@ -1,5 +1,11 @@
 # Prehľad verzií
 
+## 0.3.2 – 28. 11. 2026
+
+- **Upozornenie na novú verziu:** pri otvorení aplikácie a pri návrate do nej sa
+  skontroluje, či vyšla novšia verzia. Ak áno, zobrazí sa lišta s tlačidlom
+  „Aktualizovať“, ktoré načíta novú verziu bez čakania na uloženú kópiu.
+
 ## 0.3.1 – 28. 11. 2026
 
 - **Kompaktnejšia horná časť:** menší nadpis, názov rodiny v rovnakom riadku.
