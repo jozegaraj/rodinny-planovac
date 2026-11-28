@@ -4,6 +4,12 @@
 
 - **Tlačidlo + podľa karty:** v Kalendári sa predvolene pridáva **udalosť**
   (dá sa prepnúť na úlohu), v Úlohách sa pridáva iba **úloha** bez prepínača.
+- **Nové zobrazenie Zoznam s vyhľadávaním:** súvislý zoznam udalostí na rok dopredu
+  (voliteľne aj rok dozadu) s vyhľadávaním podľa textu (napr. „zubár“) a filtrom
+  typu Lekár / Krúžok / Iné. Rešpektuje filter členov hore. Viacdňové udalosti sa
+  zobrazia raz s rozsahom dátumov.
+- **Prepínač zobrazenia** (Deň / Týždeň / Mesiac / Zoznam) je kompaktné rozbaľovacie
+  tlačidlo, aby sa zmestil do jedného riadku so šípkami.
 
 ## 0.8.10 – 28. 11. 2026
 

@@ -304,3 +304,17 @@ button.agenda-row:hover { background: #F8FAFC; }
 .choice-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-dark); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .hint-missing { color: #B45309; font-weight: 600; }
 .sheet .segmented button { font-size: 13px; padding: 0 4px; }
+
+/* 0.9.0: zoznam udalostí a vyhľadávanie */
+.view-select { position: relative; display: inline-flex; align-items: center; margin-left: 4px; }
+.view-select select { appearance: none; -webkit-appearance: none; height: 40px; padding: 0 30px 0 12px; border-radius: 10px; border: 0; background: var(--soft); font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.view-select svg { position: absolute; right: 9px; pointer-events: none; color: var(--ink-2); }
+.list-label { text-align: left; padding-left: 4px; cursor: default; }
+.list-label:hover { background: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.search-field { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; border-radius: 12px; background: #fff; border: 1.5px solid var(--line); color: var(--muted); }
+.search-field:focus-within { border-color: var(--accent); }
+.search-field input { flex: 1; border: 0; outline: none; font-size: 16px; background: transparent; color: var(--ink); min-width: 0; }
+.list-toggle { display: flex; gap: 6px; }
+.mini-chip .type-dot { width: 8px; height: 8px; }
+.muted-title { opacity: .6; }

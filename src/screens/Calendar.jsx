@@ -124,6 +124,84 @@ function DayAgenda({ day, today, now, occ, cels, tasks, members, onOpenEvent, on
   );
 }
 
+const norm = (t) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const LIST_STEP = 60;
+
+// Zoznam udalostí s vyhľadávaním a filtrom typu (rok dopredu, voliteľne rok dozadu)
+function EventList({ events, selected, members, today, onOpenEvent }) {
+  const [q, setQ] = useState('');
+  const [type, setType] = useState('all');
+  const [past, setPast] = useState(false);
+  const [limit, setLimit] = useState(LIST_STEP);
+
+  const items = useMemo(() => {
+    const from = past ? addDays(today, -365) : today;
+    const to = addDays(today, 365);
+    const query = norm(q.trim());
+    const list = expandEvents(
+      events.filter((e) => visible(e.assignees || [], selected) && (type === 'all' || e.type === type) && (!query || norm(e.title).includes(query))),
+      from, to,
+    )
+      // viacdňovú udalosť ukážeme raz (prvý zobrazený deň) s rozsahom dátumov
+      .filter((o) => !o.span || o.span.index === 1 || o.date === from);
+    if (!past) return list;
+    // najprv nadchádzajúce (od najbližších), potom minulé (od najnovších)
+    return [...list.filter((o) => o.date >= today), ...list.filter((o) => o.date < today).reverse()];
+  }, [events, selected, type, q, past, today]);
+
+  const shown = items.slice(0, limit);
+  const groups = [];
+  for (const o of shown) {
+    const last = groups[groups.length - 1];
+    if (last && last.date === o.date) last.items.push(o); else groups.push({ date: o.date, items: [o] });
+  }
+  const rangeText = (o) => {
+    const a = fromKey(o.origDate), b = fromKey(o.endDate);
+    return `${a.getDate()}. ${a.getMonth() + 1}. – ${b.getDate()}. ${b.getMonth() + 1}.`;
+  };
+
+  return (
+    <div className="stack-sm">
+      <label className="search-field">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(LIST_STEP); }} placeholder="Hľadať, napr. zubár" aria-label="Hľadať udalosť" />
+      </label>
+      <div className="chips">
+        {[['all', 'Všetky'], ['lekar', 'Lekár'], ['kruzok', 'Krúžok'], ['ine', 'Iné']].map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={type === k} className={`mini-chip ${type === k ? 'on' : ''}`} onClick={() => { setType(k); setLimit(LIST_STEP); }}>
+            {k !== 'all' && <span className="type-dot" style={{ background: TYPE_COLOR[k] }} />}{l}
+          </button>
+        ))}
+      </div>
+      <div className="list-toggle">
+        <button type="button" className={`mini-chip ${!past ? 'on' : ''}`} aria-pressed={!past} onClick={() => { setPast(false); setLimit(LIST_STEP); }}>Nadchádzajúce</button>
+        <button type="button" className={`mini-chip ${past ? 'on' : ''}`} aria-pressed={past} onClick={() => { setPast(true); setLimit(LIST_STEP); }}>Aj minulé</button>
+      </div>
+
+      {items.length === 0 && <div className="card empty-small">Nič sme nenašli. Skúste iný text alebo typ.</div>}
+      {items.length > 0 && <p className="muted small">{past ? 'Najbližší rok a minulý rok' : 'Najbližší rok'} · {items.length} {items.length === 1 ? 'termín' : items.length < 5 ? 'termíny' : 'termínov'}</p>}
+
+      {groups.map((g, gi) => (
+        <div key={g.date} className="stack-sm">
+          {g.date < today && (gi === 0 || groups[gi - 1].date >= today) && <p className="group-title">Minulé</p>}
+          <p className={`agenda-title ${g.date < today ? 'muted-title' : ''}`}>{formatDay(g.date, today)}</p>
+          <div className="agenda-card">
+            {g.items.map((o) => (
+              <button key={o.key} className={`agenda-row ${o.date < today ? 'past' : ''}`} onClick={() => onOpenEvent(o)}>
+                <span className="agenda-bar" style={{ background: TYPE_COLOR[o.type] || TYPE_COLOR.ine }} />
+                <span className="agenda-time">{o.span ? (o.allDay ? 'viac dní' : `od ${o.evStart}`) : o.allDay ? 'celý deň' : `${o.start}–${o.end}`}</span>
+                <span className="agenda-text"><b>{o.title}</b>{o.span && <span className="muted"> · {rangeText(o)}</span>}</span>
+                <AvatarStack ids={o.assignees} members={members} size={24} />
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      {items.length > limit && <button className="btn secondary" onClick={() => setLimit(limit + LIST_STEP)}>Zobraziť ďalšie</button>}
+    </div>
+  );
+}
+
 export default function Calendar({ events, tasks, members, selected, view, setView, day, setDay, onOpenEvent, onToggleTask, canToggle }) {
   const today = todayKey();
   const [now, setNow] = useState(nowHM());
@@ -164,15 +242,28 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
   return (
     <div className="stack-sm cal">
       <div className="cal-controls">
-        <button className="icon-btn" aria-label={view === 'month' ? 'Predchádzajúci mesiac' : 'Predchádzajúci týždeň'} onClick={() => step(-1)}><Chevron dir="left" /></button>
-        <button className="cal-label" onClick={() => setDay(today)} title="Prejsť na dnešok">{label}</button>
-        <button className="icon-btn" aria-label={view === 'month' ? 'Nasledujúci mesiac' : 'Nasledujúci týždeň'} onClick={() => step(1)}><Chevron dir="right" /></button>
-        <div className="seg-small" role="tablist">
-          {[['day', 'Deň'], ['week', 'Týždeň'], ['month', 'Mesiac']].map(([v, l]) => (
-            <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{l}</button>
-          ))}
-        </div>
+        {view !== 'list' ? (
+          <>
+            <button className="icon-btn" aria-label={view === 'month' ? 'Predchádzajúci mesiac' : 'Predchádzajúci týždeň'} onClick={() => step(-1)}><Chevron dir="left" /></button>
+            <button className="cal-label" onClick={() => setDay(today)} title="Prejsť na dnešok">{label}</button>
+            <button className="icon-btn" aria-label={view === 'month' ? 'Nasledujúci mesiac' : 'Nasledujúci týždeň'} onClick={() => step(1)}><Chevron dir="right" /></button>
+          </>
+        ) : <span className="cal-label list-label">Zoznam udalostí</span>}
+        <label className="view-select">
+          <span className="sr-only">Zobrazenie</span>
+          <select value={view} onChange={(e) => setView(e.target.value)}>
+            <option value="day">Deň</option>
+            <option value="week">Týždeň</option>
+            <option value="month">Mesiac</option>
+            <option value="list">Zoznam</option>
+          </select>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </label>
       </div>
+
+      {view === 'list' && (
+        <EventList events={events} selected={selected} members={members} today={today} onOpenEvent={onOpenEvent} />
+      )}
 
       {view === 'day' && (
         <>
