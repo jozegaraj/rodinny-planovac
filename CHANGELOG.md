@@ -1,5 +1,15 @@
 # Prehľad verzií
 
+## 0.10.1 – 28. 11. 2026
+
+- **Pozvánka s kódom v odkaze:** odkaz v pozvánke obsahuje kód rodiny. Aplikácia si ho
+  zapamätá počas prihlásenia cez Google aj cez odkaz z e-mailu (kód sa prenáša aj
+  v e-mailovom odkaze, ak by sa otvoril v inom prehliadači).
+- **Obrazovka „Vitajte!“ pri pozvánke:** rovno vybrané „Pripojiť sa“, vyplnený kód
+  a upozornenie „Máte pozvánku do rodiny“. Znižuje riziko omylom založenej novej rodiny.
+- **Okno Pridať rodiča:** postup v troch krokoch, tlačidlá Skopírovať odkaz
+  a Skopírovať kód a upozornenie, komu kód dávať.
+
 ## 0.10.0 – 28. 11. 2026
 
 - **Nová prihlasovacia obrazovka:** jednoduchý úvod s dvoma tlačidlami

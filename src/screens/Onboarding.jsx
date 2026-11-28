@@ -3,12 +3,14 @@ import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
 import { createFamily, joinFamily } from '../data';
 import { Segmented, errorText } from '../ui.jsx';
+import { getInviteCode, clearInviteCode } from '../invite.js';
 
 export default function Onboarding({ user }) {
-  const [mode, setMode] = useState('create');
+  const invited = getInviteCode();
+  const [mode, setMode] = useState(invited ? 'join' : 'create');
   const [name, setName] = useState((user.displayName || '').split(' ')[0]);
   const [familyName, setFamilyName] = useState('');
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(invited);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -18,6 +20,7 @@ export default function Onboarding({ user }) {
     try {
       if (mode === 'create') await createFamily(user, familyName.trim(), name.trim());
       else await joinFamily(user, code, name.trim());
+      clearInviteCode();
     } catch (e) {
       setErr(errorText(e));
       setBusy(false);
@@ -28,7 +31,9 @@ export default function Onboarding({ user }) {
     <div className="center-screen">
       <form className="card narrow stack" onSubmit={submit}>
         <h1>Vitajte!</h1>
-        <p className="muted">Založte novú rodinu, alebo sa pripojte k rodine, ktorú už založil druhý rodič.</p>
+        {invited
+          ? <p className="invite-note">Máte pozvánku do rodiny. Kód je vyplnený, stačí zadať svoje meno a potvrdiť.</p>
+          : <p className="muted">Založte novú rodinu, alebo sa pripojte k rodine, ktorú už založil druhý rodič.</p>}
         <Segmented value={mode} onChange={(v) => { setMode(v); setErr(''); }} options={[['create', 'Založiť rodinu'], ['join', 'Pripojiť sa']]} />
         <label className="field">Vaše meno
           <input required maxLength={30} value={name} onChange={(e) => setName(e.target.value)} placeholder="napr. Jana" />

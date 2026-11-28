@@ -6,6 +6,7 @@ import {
 } from 'firebase/auth';
 import { auth, childEmail } from '../firebase';
 import { VersionInfo, errorText } from '../ui.jsx';
+import { getInviteCode } from '../invite.js';
 
 const LINK_EMAIL_KEY = 'prihlasenieOdkazomEmail';
 const appUrl = () => `${location.origin}${import.meta.env.BASE_URL}`;
@@ -68,7 +69,8 @@ export default function Login() {
   const sendLink = (ev) => {
     ev.preventDefault();
     run(async () => {
-      await sendSignInLinkToEmail(auth, email.trim(), { url: appUrl(), handleCodeInApp: true });
+      const kod = getInviteCode();
+      await sendSignInLinkToEmail(auth, email.trim(), { url: appUrl() + (kod ? `?kod=${kod}` : ''), handleCodeInApp: true });
       try { localStorage.setItem(LINK_EMAIL_KEY, email.trim()); } catch { /* nevadí */ }
       setSent(true);
     });
@@ -133,7 +135,9 @@ export default function Login() {
               <button className="btn secondary big" onClick={google} disabled={busy}><GoogleIcon />Pokračovať cez Google</button>
               <button className="btn primary big" onClick={() => go('email')}><MailIcon />Pokračovať e-mailom</button>
             </div>
-            <p className="muted small center-text">Ak ešte nemáte účet, vytvorí sa automaticky.</p>
+            {getInviteCode()
+              ? <p className="invite-note">Máte pozvánku do rodiny. Prihláste sa a hneď sa k nej pripojíte.</p>
+              : <p className="muted small center-text">Ak ešte nemáte účet, vytvorí sa automaticky.</p>}
             {feedback}
             <div className="login-foot">
               <button className="link center" onClick={() => go('child')}>Som dieťa – prihlásiť sa menom a PIN</button>

@@ -4,6 +4,7 @@ import { auth } from '../firebase';
 import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setMemberPhoto, updateMember } from '../data';
 import { Avatar, Sheet, Segmented, blockEnter, errorText } from '../ui.jsx';
 import PhotoCropper from '../PhotoCropper.jsx';
+import { inviteLink } from '../invite.js';
 import { namedayFor, memberNameday, mdText, namesOn, ALL_NAMES } from '../celebrations.js';
 import { fromKey } from '../dates';
 
@@ -199,7 +200,7 @@ export default function Family({ profile, family, members, me }) {
   };
 
   const share = async () => {
-    const text = `Pripoj sa k našej rodine v aplikácii Rodinný plánovač: ${location.origin}${import.meta.env.BASE_URL} – kód rodiny: ${family.inviteCode}`;
+    const text = `Pripoj sa k našej rodine v aplikácii Rodinný plánovač: ${inviteLink(family.inviteCode)} (kód rodiny: ${family.inviteCode})`;
     try {
       if (navigator.share) await navigator.share({ title: 'Rodinný plánovač', text });
       else { await navigator.clipboard.writeText(text); flash('Pozvánka skopírovaná do schránky.'); }
@@ -261,13 +262,22 @@ export default function Family({ profile, family, members, me }) {
       {sheet === 'invite' && family?.inviteCode && (
         <Sheet title="Pridať rodiča" onClose={() => setSheet(null)}>
           <div className="stack">
-            <p className="muted">Druhý rodič (alebo iný dospelý, ktorý má spravovať rodinu) si otvorí aplikáciu, prihlási sa a na obrazovke „Vitajte!“ zvolí <strong>Pripojiť sa</strong> a zadá tento kód:</p>
-            <div className="invite-code">{family.inviteCode}</div>
+            <ol className="invite-steps">
+              <li>Ťuknite na <strong>Poslať pozvánku</strong> a vyberte, kam ju pošlete: WhatsApp, SMS, Messenger, e-mail…</li>
+              <li>Druhý rodič otvorí odkaz v správe a prihlási sa cez Google alebo e-mailom.</li>
+              <li>Na obrazovke „Vitajte!“ už bude vybrané <strong>Pripojiť sa</strong> aj vyplnený kód. Stačí doplniť meno.</li>
+            </ol>
+            <div className="invite-code" aria-label="Kód rodiny">{family.inviteCode}</div>
             <button className="btn primary" onClick={share}>Poslať pozvánku</button>
-            <button className="btn secondary" onClick={async () => {
-              try { await navigator.clipboard.writeText(family.inviteCode); flash('Kód skopírovaný.'); } catch { flash('Kód sa nepodarilo skopírovať.'); }
-            }}>Skopírovať kód</button>
-            <p className="muted small">Pozvánka obsahuje adresu aplikácie aj kód. Každý rodič má vlastné prihlásenie a po pripojení vidí celú rodinu.</p>
+            <div className="row-buttons">
+              <button className="btn secondary" onClick={async () => {
+                try { await navigator.clipboard.writeText(inviteLink(family.inviteCode)); flash('Odkaz skopírovaný.'); } catch { flash('Odkaz sa nepodarilo skopírovať.'); }
+              }}>Skopírovať odkaz</button>
+              <button className="btn secondary" onClick={async () => {
+                try { await navigator.clipboard.writeText(family.inviteCode); flash('Kód skopírovaný.'); } catch { flash('Kód sa nepodarilo skopírovať.'); }
+              }}>Skopírovať kód</button>
+            </div>
+            <p className="muted small">Kód dajte iba ľuďom, ktorí majú rodinu spravovať: kto ho má, môže sa pripojiť ako rodič. Po pripojení vidí a môže upravovať celú rodinu.</p>
           </div>
         </Sheet>
       )}
