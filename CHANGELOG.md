@@ -1,5 +1,18 @@
 # Prehľad verzií
 
+## 0.6.0 – 28. 11. 2026
+
+- **Narodeniny a meniny v profile:** rodič v záložke Rodina zvolí „Upraviť profil“
+  a zadá dátum narodenia; dá sa zmeniť aj meno člena. Pri pridaní dieťaťa sa dá
+  dátum narodenia zadať rovno.
+- **Meniny podľa slovenského kalendára** sa dopĺňajú automaticky podľa mena, aj pre
+  už existujúcich členov. Dajú sa zmeniť na iný dátum (napr. pri domácke alebo inom
+  mene) alebo vypnúť.
+- **Oslavy v kalendári:** narodeniny (s vekom) a meniny sa zobrazujú v dennom aj
+  týždennom prehľade a rešpektujú filter členov. Narodeniny 29. 2. sa v neprestupnom
+  roku zobrazia 28. 2.
+- Menný kalendár: balík sk-meniny (MIT), overený voči calendar.center.
+
 ## 0.5.1 – 28. 11. 2026
 
 - **Týždenný prehľad:** farebné bodky pri udalostiach nahradili malé kolieska členov

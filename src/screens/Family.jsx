@@ -1,9 +1,81 @@
 import { useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
-import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setCanCreateTasks, setMemberPhoto } from '../data';
+import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setCanCreateTasks, setMemberPhoto, updateMember } from '../data';
+import { Avatar, Sheet, Segmented, errorText } from '../ui.jsx';
 import PhotoCropper from '../PhotoCropper.jsx';
-import { Avatar, Sheet, errorText } from '../ui.jsx';
+import { namedayFor, memberNameday, mdText, namesOn } from '../celebrations.js';
+import { fromKey } from '../dates';
+
+const bdText = (k) => { const d = fromKey(k); return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`; };
+const MONTHS = ['január', 'február', 'marec', 'apríl', 'máj', 'jún', 'júl', 'august', 'september', 'október', 'november', 'december'];
+const pad2 = (n) => String(n).padStart(2, '0');
+
+function ProfileSheet({ familyId, member, onClose, flash }) {
+  const [name, setName] = useState(member.name);
+  const [birthday, setBirthday] = useState(member.birthday || '');
+  const initialMode = member.nameday === 'none' ? 'none' : member.nameday ? 'custom' : 'auto';
+  const [mode, setMode] = useState(initialMode);
+  const [md, setMd] = useState(member.nameday && member.nameday !== 'none' ? member.nameday : namedayFor(member.name) || '01-02');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const auto = namedayFor(name);
+  const [mm, dd] = md.split('-').map(Number);
+  const daysIn = new Date(2024, mm, 0).getDate();
+
+  const save = async (e) => {
+    e.preventDefault();
+    if (!name.trim()) { setErr('Doplňte meno.'); return; }
+    setBusy(true); setErr('');
+    try {
+      await updateMember(familyId, member.id, {
+        name: name.trim(),
+        birthday: birthday || null,
+        nameday: mode === 'auto' ? null : mode === 'none' ? 'none' : md,
+      });
+      flash('Profil uložený.');
+      onClose();
+    } catch (er) { setErr(errorText(er)); setBusy(false); }
+  };
+
+  return (
+    <Sheet title={`Profil: ${member.name}`} onClose={onClose}>
+      <form className="stack" onSubmit={save}>
+        <label className="field">Meno
+          <input required maxLength={30} value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label className="field">Dátum narodenia
+          <input type="date" value={birthday} max="2100-12-31" onChange={(e) => setBirthday(e.target.value)} />
+          <span className="hint">Nepovinné. Narodeniny sa zobrazia v kalendári každý rok.</span>
+        </label>
+        <div className="field-group">
+          <span className="field-label">Meniny</span>
+          <Segmented value={mode} onChange={setMode} options={[['auto', 'Podľa kalendára'], ['custom', 'Iný dátum'], ['none', 'Bez menín']]} />
+          {mode === 'auto' && (
+            <p className="muted small">{auto ? `Podľa slovenského kalendára: ${mdText(auto)} (${namesOn(auto).join(', ')})` : 'Meno sa v slovenskom kalendári nenašlo. Zvoľte „Iný dátum“.'}</p>
+          )}
+          {mode === 'custom' && (
+            <div className="row-fields">
+              <label className="field">Deň
+                <select value={Math.min(dd, daysIn)} onChange={(e) => setMd(`${pad2(mm)}-${pad2(e.target.value)}`)}>
+                  {Array.from({ length: daysIn }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}.</option>)}
+                </select>
+              </label>
+              <label className="field grow-field">Mesiac
+                <select value={mm} onChange={(e) => { const m2 = Number(e.target.value); const max = new Date(2024, m2, 0).getDate(); setMd(`${pad2(m2)}-${pad2(Math.min(dd, max))}`); }}>
+                  {MONTHS.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}
+                </select>
+              </label>
+            </div>
+          )}
+          {mode === 'custom' && namesOn(md).length > 0 && <p className="muted small">V tento deň má meniny: {namesOn(md).join(', ')}</p>}
+        </div>
+        {err && <p className="error" role="alert">{err}</p>}
+        <button className="btn primary" disabled={busy}>Uložiť</button>
+      </form>
+    </Sheet>
+  );
+}
 
 function roleText(m) {
   if (m.role === 'parent') return 'Rodič';
@@ -41,6 +113,8 @@ export default function Family({ profile, family, members, me }) {
   const [err, setErr] = useState('');
   const [toast, setToast] = useState('');
   const [photoFor, setPhotoFor] = useState(null);
+  const [profileFor, setProfileFor] = useState(null);
+  const [childBirthday, setChildBirthday] = useState('');
   const [cropFile, setCropFile] = useState(null);
 
   const savePhoto = async (data) => {
@@ -57,14 +131,14 @@ export default function Family({ profile, family, members, me }) {
   };
 
   const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
-  const open = (s) => { setSheet(s); setName(''); setWithAccount(false); setUsername(''); setPin(''); setErr(''); };
+  const open = (s) => { setSheet(s); setName(''); setChildBirthday(''); setWithAccount(false); setUsername(''); setPin(''); setErr(''); };
 
   const saveChild = async (ev) => {
     ev.preventDefault();
     if (withAccount) { const v = validAccess(username, pin); if (v) { setErr(v); return; } }
     setBusy(true); setErr('');
     try {
-      await addChild(profile.familyId, { name: name.trim(), withAccount, username, pin, colorIndex: members.length % COLORS.length });
+      await addChild(profile.familyId, { name: name.trim(), withAccount, username, pin, colorIndex: members.length % COLORS.length, birthday: childBirthday || null });
       setSheet(null);
       flash(withAccount ? `${name.trim()} sa môže prihlásiť menom ${username} a PIN kódom.` : `${name.trim()} pridaný(á) do rodiny.`);
     } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
@@ -107,8 +181,16 @@ export default function Family({ profile, family, members, me }) {
             <div className="grow">
               <strong>{m.name}{m.id === profile.memberId ? ' (vy)' : ''}</strong>
               <span className="muted small">{roleText(m)}</span>
+              {(m.birthday || memberNameday(m)) && (
+                <span className="muted small">
+                  {m.birthday ? `Narodeniny ${bdText(m.birthday)}` : ''}{m.birthday && memberNameday(m) ? ' · ' : ''}{memberNameday(m) ? `Meniny ${mdText(memberNameday(m))}` : ''}
+                </span>
+              )}
             </div>
           </div>
+          {isParent && (
+            <button className="link left" onClick={() => setProfileFor(m)}>Upraviť profil (meno, narodeniny, meniny)</button>
+          )}
           {isParent && m.role === 'child' && m.uid && (
             <button className="switch-row" role="switch" aria-checked={!!m.canCreateTasks}
               onClick={() => setCanCreateTasks(profile.familyId, m.id, !m.canCreateTasks).catch((e) => flash(errorText(e)))}>
@@ -145,6 +227,10 @@ export default function Family({ profile, family, members, me }) {
           <form className="stack" onSubmit={saveChild}>
             <label className="field">Meno
               <input required maxLength={30} value={name} onChange={(e) => setName(e.target.value)} placeholder="napr. Ema" />
+              {namedayFor(name) && <span className="hint">Meniny podľa kalendára: {mdText(namedayFor(name))}</span>}
+            </label>
+            <label className="field">Dátum narodenia (nepovinné)
+              <input type="date" value={childBirthday} onChange={(e) => setChildBirthday(e.target.value)} />
             </label>
             <button type="button" className="switch-row" role="switch" aria-checked={withAccount} onClick={() => setWithAccount(!withAccount)}>
               <span>Vytvoriť vlastný prístup do aplikácie</span>
@@ -167,6 +253,8 @@ export default function Family({ profile, family, members, me }) {
           </form>
         </Sheet>
       )}
+
+      {profileFor && <ProfileSheet familyId={profile.familyId} member={profileFor} onClose={() => setProfileFor(null)} flash={flash} />}
 
       {photoFor && (
         <Sheet title={`Fotka: ${photoFor.name}`} onClose={() => { setPhotoFor(null); setCropFile(null); }}>

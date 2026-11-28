@@ -189,3 +189,16 @@ input[type=range] { accent-color: var(--accent); height: 32px; }
 .wr-item .avatar-stack > span { border-width: 1.5px; margin-left: -5px; }
 .wr-item .avatar-stack > span:first-child { margin-left: 0; }
 .wr-item .avatar { font-size: 9px !important; }
+.link.left { align-self: flex-start; min-height: 36px; font-size: 13px; }
+.field select { height: 48px; border-radius: 12px; border: 1.5px solid var(--line); padding: 0 12px; font-size: 16px; color: var(--ink); background: #fff; font-weight: 500; }
+
+/* 0.6.0: narodeniny a meniny */
+.celeb-card { display: flex; align-items: center; gap: 12px; }
+.celeb-card .grow { gap: 2px; }
+.celeb-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.celeb-card.birthday .celeb-icon { background: #FCE7F3; color: #9D174D; }
+.celeb-card.nameday .celeb-icon { background: #FEF3C7; color: #92400E; }
+.wr-item.celeb .wr-text { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.wr-item.celeb.birthday { color: #9D174D; }
+.wr-item.celeb.nameday { color: #92400E; }
+.wr-item.celeb svg { width: 14px; height: 14px; flex-shrink: 0; }

@@ -89,16 +89,18 @@ async function createChildLogin(familyId, memberId, username, pin, name) {
   }
 }
 
-export async function addChild(familyId, { name, withAccount, username, pin, colorIndex }) {
+export async function addChild(familyId, { name, withAccount, username, pin, colorIndex, birthday = null }) {
   const memberRef = doc(collection(db, 'families', familyId, 'members'));
   await setDoc(memberRef, {
-    name, role: 'child', uid: null, colorIndex, canCreateTasks: false, createdAt: serverTimestamp(),
+    name, role: 'child', uid: null, colorIndex, canCreateTasks: false, birthday, createdAt: serverTimestamp(),
   });
   if (withAccount) await createChildLogin(familyId, memberRef.id, username, pin, name);
 }
 
 export const createAccessForChild = (familyId, member, username, pin) =>
   createChildLogin(familyId, member.id, username, pin, member.name);
+
+export const updateMember = (familyId, memberId, data) => updateDoc(doc(db, 'families', familyId, 'members', memberId), data);
 
 export const setCanCreateTasks = (familyId, memberId, value) =>
   updateDoc(doc(db, 'families', familyId, 'members', memberId), { canCreateTasks: value });
