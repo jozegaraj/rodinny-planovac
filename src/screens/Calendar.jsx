@@ -307,10 +307,11 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
             <div className="month-grid">
               {keys.map((k) => {
                 const inMonth = k.slice(0, 7) === monthStart.slice(0, 7);
+                if (!inMonth) return <span key={k} className="m-cell blank" aria-hidden="true" />;
                 const os = occOn(k);
                 const multi = os.find((o) => o.span);
                 const dots = Math.min(os.filter((o) => !o.span).length, 3);
-                const cls = [inMonth ? '' : 'out', k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : ''].join(' ');
+                const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : ''].join(' ');
                 return (
                   <button key={k} className={`m-cell ${cls}`} onClick={() => setDay(k)} aria-label={formatDay(k, today)} aria-pressed={k === day}>
                     <span className="m-num">{fromKey(k).getDate()}</span>
