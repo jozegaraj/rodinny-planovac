@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.9.6 – 28. 11. 2026
+
+- **Obrazovka s popisom chyby namiesto bielej obrazovky:** ak aplikácia narazí
+  na chybu, ukáže jej popis a tlačidlo „Skúsiť znova“.
+
 ## 0.9.5 – 28. 11. 2026
 
 - **Častejšia kontrola novej verzie:** pri otvorenej aplikácii sa každé 3 minúty
