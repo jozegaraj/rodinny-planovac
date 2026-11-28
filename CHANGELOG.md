@@ -1,5 +1,11 @@
 # Prehľad verzií
 
+## 0.8.5 – 28. 11. 2026
+
+- **Upozornenie na chýbajúce meniny:** ak sa meno člena nenájde v slovenskom
+  kalendári (napr. domácke meno), rodič vidí v karte poznámku, že meniny treba
+  doplniť ceruzkou. Pri voľbe „Bez menín“ sa poznámka nezobrazuje.
+
 ## 0.8.4 – 28. 11. 2026
 
 - **Jednotné tlačidlo +:** aj v záložke Rodina sa členovia pridávajú tlačidlom +

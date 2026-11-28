@@ -211,6 +211,9 @@ export default function Family({ profile, family, members, me }) {
                   {m.birthday ? `Narodeniny ${bdText(m.birthday)}` : ''}{m.birthday && memberNameday(m) ? ' · ' : ''}{memberNameday(m) ? `Meniny ${mdText(memberNameday(m))}` : ''}
                 </span>
               )}
+              {isParent && !memberNameday(m) && m.nameday !== 'none' && (
+                <span className="small hint-missing">Meniny: meno „{(m.name || '').trim().split(/\s+/)[0]}“ nie je v kalendári – doplňte ceruzkou</span>
+              )}
             </div>
             {isParent && (
               <button className="icon-btn edit-btn" aria-label={`Upraviť profil: ${m.name}`} title="Upraviť profil" onClick={() => setProfileFor(m)}>
