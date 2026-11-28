@@ -1,6 +1,6 @@
 # Prehľad verzií
 
-## 0.9.1 – pripravuje sa (zatiaľ nezverejnené)
+## 0.9.1 – 28. 11. 2026
 
 - **Prepínač Deň / Týždeň / Mesiac** je opäť priamo viditeľný, v samostatnom riadku
   cez celú šírku. Pod ním sú šípky s obdobím.
