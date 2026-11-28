@@ -72,9 +72,7 @@ export default function Home({ user, profile }) {
           <h1>{title}</h1>
           {family?.name && <span className="muted small">{family.name}</span>}
         </header>
-        {tab !== 'family' && members.length > 1 && (
-          {memberFilter}
-        )}
+        {tab !== 'family' && members.length > 1 && memberFilter}
       </div>
 
       <main className="app-main">

@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.9.7 – 28. 11. 2026
+
+- **Oprava pádu aplikácie** (biela obrazovka po načítaní členov rodiny) z verzie 0.9.3:
+  filter členov sa v hornej časti nevkladal správne.
+
 ## 0.9.6 – 28. 11. 2026
 
 - **Obrazovka s popisom chyby namiesto bielej obrazovky:** ak aplikácia narazí
