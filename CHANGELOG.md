@@ -1,5 +1,11 @@
 # Prehľad verzií
 
+## 0.9.5 – 28. 11. 2026
+
+- **Častejšia kontrola novej verzie:** pri otvorenej aplikácii sa každé 3 minúty
+  overí, či nevyšla novšia verzia, takže lišta „Aktualizovať“ sa objaví aj bez
+  zatvorenia alebo prepnutia aplikácie.
+
 ## 0.9.4 – 28. 11. 2026
 
 - **Výraznejšia aktívna karta v spodnej lište:** ikona aktuálnej karty má zelené

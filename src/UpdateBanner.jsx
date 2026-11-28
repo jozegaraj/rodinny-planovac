@@ -17,7 +17,9 @@ export default function UpdateBanner() {
     check();
     const onVisible = () => { if (document.visibilityState === 'visible') check(); };
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    // pri otvorenej aplikácii kontrola každé 3 minúty
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') check(); }, 3 * 60 * 1000);
+    return () => { document.removeEventListener('visibilitychange', onVisible); clearInterval(timer); };
   }, []);
 
   if (!next) return null;
