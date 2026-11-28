@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.8.2 – 28. 11. 2026
+
+- **Fotka v úprave profilu:** pridanie, zmena (s výrezom) aj odstránenie fotky sa
+  robí v okne pod ceruzkou. Karta člena v záložke Rodina zobrazuje len fotku a údaje.
+
 ## 0.8.1 – 28. 11. 2026
 
 - **Filter členov:** zobrazovaní členovia majú zelený rámik, skrytí sú vyblednutí.

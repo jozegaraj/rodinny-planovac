@@ -20,7 +20,18 @@ function ProfileSheet({ familyId, member, onClose, flash, onCreateAccess }) {
   const [md, setMd] = useState(member.nameday && member.nameday !== 'none' ? member.nameday : namedayFor(member.name) || '01-02');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [photo, setPhoto] = useState(member.photo || null);
+  const [cropFile, setCropFile] = useState(null);
   const auto = namedayFor(name);
+
+  const savePhoto = async (data) => {
+    setBusy(true);
+    try { await setMemberPhoto(familyId, member.id, data); setPhoto(data); setCropFile(null); flash('Fotka uložená.'); }
+    catch (er) { setErr(errorText(er)); } finally { setBusy(false); }
+  };
+  const removePhoto = async () => {
+    try { await setMemberPhoto(familyId, member.id, null); setPhoto(null); flash('Fotka odstránená.'); } catch (er) { setErr(errorText(er)); }
+  };
   const [mm, dd] = md.split('-').map(Number);
   const daysIn = new Date(2024, mm, 0).getDate();
 
@@ -42,7 +53,20 @@ function ProfileSheet({ familyId, member, onClose, flash, onCreateAccess }) {
 
   return (
     <Sheet title={`Profil: ${member.name}`} onClose={onClose}>
+      {cropFile ? (
+        <PhotoCropper file={cropFile} busy={busy} onCancel={() => setCropFile(null)} onSave={savePhoto} />
+      ) : (
       <form className="stack" onSubmit={save}>
+        <div className="profile-photo">
+          <Avatar member={{ ...member, name, photo }} size={84} />
+          <div className="stack-sm">
+            <label className="btn secondary small">
+              {photo ? 'Zmeniť fotku' : 'Pridať fotku'}
+              <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setCropFile(f); }} />
+            </label>
+            {photo && <button type="button" className="link left" onClick={removePhoto}>Odstrániť fotku</button>}
+          </div>
+        </div>
         <label className="field">Meno
           <input required maxLength={30} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
@@ -94,6 +118,7 @@ function ProfileSheet({ familyId, member, onClose, flash, onCreateAccess }) {
         {err && <p className="error" role="alert">{err}</p>}
         <button className="btn primary" disabled={busy}>Uložiť</button>
       </form>
+      )}
     </Sheet>
   );
 }
@@ -133,23 +158,9 @@ export default function Family({ profile, family, members, me }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [toast, setToast] = useState('');
-  const [photoFor, setPhotoFor] = useState(null);
   const [profileFor, setProfileFor] = useState(null);
   const [childBirthday, setChildBirthday] = useState('');
-  const [cropFile, setCropFile] = useState(null);
 
-  const savePhoto = async (data) => {
-    setBusy(true);
-    try {
-      await setMemberPhoto(profile.familyId, photoFor.id, data);
-      setCropFile(null);
-      flash(`Fotka pre ${photoFor.name} uložená.`);
-      setPhotoFor(null);
-    } catch (e) { flash(errorText(e)); } finally { setBusy(false); }
-  };
-  const removePhoto = async () => {
-    try { await setMemberPhoto(profile.familyId, photoFor.id, null); flash('Fotka odstránená.'); setPhotoFor(null); } catch (e) { flash(errorText(e)); }
-  };
 
   const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
   const open = (s) => { setSheet(s); setName(''); setChildBirthday(''); setWithAccount(false); setUsername(''); setPin(''); setErr(''); };
@@ -191,14 +202,7 @@ export default function Family({ profile, family, members, me }) {
       {members.map((m) => (
         <div key={m.id} className="card member">
           <div className="member-row">
-            {isParent ? (
-              <button className="avatar-edit" aria-label={`Fotka: ${m.name}`} onClick={() => setPhotoFor(m)}>
-                <Avatar member={m} size={48} />
-                <span className="avatar-badge" aria-hidden="true">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
-                </span>
-              </button>
-            ) : <Avatar member={m} size={48} />}
+            <Avatar member={m} size={48} />
             <div className="grow">
               <strong>{m.name}{m.id === profile.memberId ? ' (vy)' : ''}</strong>
               <span className="muted small">{roleText(m)}</span>
@@ -272,23 +276,6 @@ export default function Family({ profile, family, members, me }) {
           onCreateAccess={() => { const m = profileFor; setProfileFor(null); open(m); }} />
       )}
 
-      {photoFor && (
-        <Sheet title={`Fotka: ${photoFor.name}`} onClose={() => { setPhotoFor(null); setCropFile(null); }}>
-          {cropFile ? (
-            <PhotoCropper file={cropFile} busy={busy} onCancel={() => setCropFile(null)} onSave={savePhoto} />
-          ) : (
-          <div className="stack">
-            <div className="photo-preview"><Avatar member={photoFor} size={112} /></div>
-            <label className={`btn primary ${busy ? 'disabled' : ''}`}>
-              {photoFor.photo ? 'Vybrať inú fotku' : 'Vybrať fotku'}
-              <input type="file" accept="image/*" hidden disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setCropFile(f); }} />
-            </label>
-            {photoFor.photo && <button className="btn secondary" onClick={removePhoto}>Odstrániť fotku</button>}
-            <p className="muted small">Po výbere si fotku posuniete a priblížite tak, aby bola tvár v kruhu. Uvidia ju iba členovia vašej rodiny. Bez fotky sa zobrazuje prvé písmeno mena.</p>
-          </div>
-          )}
-        </Sheet>
-      )}
 
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>

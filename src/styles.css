@@ -295,3 +295,4 @@ button.agenda-row:hover { background: #F8FAFC; }
 .pick-chip.on { box-shadow: 0 1px 3px rgba(28,34,48,.15); }
 .check-mark { flex-shrink: 0; }
 .type-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.profile-photo { display: flex; align-items: center; gap: 16px; }
