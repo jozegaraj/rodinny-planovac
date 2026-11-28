@@ -1,5 +1,13 @@
 # Prehľad verzií
 
+## 0.3.1 – 28. 11. 2026
+
+- **Kompaktnejšia horná časť:** menší nadpis, názov rodiny v rovnakom riadku.
+- **Filter členov rodiny v jednom úzkom riadku** s menšími tlačidlami. Pri viacerých
+  členoch sa dá posúvať do strany a pri posúvaní obrazovky ostáva hore.
+- **Jednoduchšie filtrovanie:** predvolene „Všetci“; ťuknutím na meno sa zobrazí iba
+  daný člen, ďalšími ťuknutiami sa pridávajú ostatní, „Všetci“ filter zruší.
+
 ## 0.3.0 – 28. 11. 2026
 
 - **Viacdňové udalosti:** napríklad tábor, dovolenka alebo výlet. Udalosť má dátum

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { watchFamily, watchMembers, watchTasks, watchEvents, setTaskDone } from '../data';
 import { todayKey } from '../dates';
-import { MemberChips, errorText } from '../ui.jsx';
+import { Avatar, errorText } from '../ui.jsx';
+
+const toggleIn = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 import Family from './Family.jsx';
 import Calendar from './Calendar.jsx';
 import Tasks from './Tasks.jsx';
@@ -42,20 +44,31 @@ export default function Home({ user, profile }) {
   const canToggle = (t) => isParent || (t.assignees || []).includes(profile.memberId);
   const toggleTask = (t, date, value) =>
     setTaskDone(fid, t.id, date, value).then(() => value && flash(`Splnené: ${t.title}`)).catch((e) => flash(errorText(e)));
-  const toggleFilter = (id) => setHidden(hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id]);
 
   const title = tab === 'cal' ? 'Rodinný kalendár' : TABS.find((t) => t[0] === tab)[1];
 
   return (
     <div className="app">
-      <header className="app-head">
-        <span className="muted small">{family?.name ? `Rodina ${family.name}` : ' '}</span>
-        <h1>{title}</h1>
-      </header>
-
-      {tab !== 'family' && members.length > 1 && (
-        <div className="filter-bar"><MemberChips members={members} selected={selected} onToggle={toggleFilter} /></div>
-      )}
+      <div className="top-bar">
+        <header className="app-head">
+          <h1>{title}</h1>
+          {family?.name && <span className="muted small">{family.name}</span>}
+        </header>
+        {tab !== 'family' && members.length > 1 && (
+          <div className="filter-bar" role="group" aria-label="Zobraziť členov">
+            <button type="button" className={`mini-chip ${hidden.length === 0 ? 'on' : ''}`} aria-pressed={hidden.length === 0} onClick={() => setHidden([])}>Všetci</button>
+            {members.map((m) => {
+              const on = selected.includes(m.id) && hidden.length > 0;
+              return (
+                <button key={m.id} type="button" className={`mini-chip ${on ? 'on' : ''}`} aria-pressed={on}
+                  onClick={() => setHidden(on && selected.length === 1 ? [] : hidden.length === 0 ? members.map((x) => x.id).filter((x) => x !== m.id) : toggleIn(hidden, m.id))}>
+                  <Avatar member={m} size={22} />{m.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       <main className="app-main">
         {tab === 'cal' && (
