@@ -57,7 +57,21 @@ export function expandEvents(events, from, to) {
       if (date < from || date > to) return;
       out.push({ ...ev, key: `${ev.id}_${origDate}`, origDate, date, start: e?.start || ev.start, end: e?.end || ev.end, moved: Boolean(e?.date || e?.start) });
     };
-    if (!ev.repeat) { push(ev.date); continue; }
+    if (!ev.repeat) {
+      const last = ev.endDate && ev.endDate > ev.date ? ev.endDate : ev.date;
+      if (last === ev.date) { push(ev.date); continue; }
+      // viacdňová udalosť: jeden výskyt pre každý deň
+      const total = diffDays(ev.date, last) + 1;
+      for (let k = ev.date > from ? ev.date : from; k <= last && k <= to; k = addDays(k, 1)) {
+        const index = diffDays(ev.date, k) + 1;
+        const middle = index > 1 && index < total;
+        out.push({
+          ...ev, key: `${ev.id}_${k}`, origDate: ev.date, date: k, span: { index, total }, evStart: ev.start, evEnd: ev.end,
+          start: ev.allDay || middle || index > 1 ? '' : ev.start, end: ev.allDay || index < total ? '' : ev.end, moved: false,
+        });
+      }
+      continue;
+    }
     // výskyty posunuté do rozsahu z dátumu mimo neho
     for (const [orig, e] of Object.entries(ex)) {
       if (e?.date && (orig < from || orig > to) && e.date >= from && e.date <= to && !inPause(orig, ev.pauses)) push(orig);
@@ -91,3 +105,17 @@ export function taskOccurrence(task, today = todayKey()) {
   const next = addDays(cur, step);
   return { date: next, done: Boolean(done[next]), prevDone: cur };
 }
+
+// Čas výskytu na zobrazenie: [hlavný riadok, vedľajší riadok]
+export function occTime(o) {
+  if (o.span) {
+    if (o.allDay) return ['celý deň', ''];
+    if (o.span.index === 1) return [o.start, 'začiatok'];
+    if (o.span.index === o.span.total) return ['do', o.end];
+    return ['celý deň', ''];
+  }
+  if (o.allDay) return ['celý deň', ''];
+  return [o.start, o.end];
+}
+
+export const occTitle = (o) => (o.span ? `${o.title} · deň ${o.span.index} z ${o.span.total}` : o.title);

@@ -135,10 +135,10 @@ const evRef = (fid, id) => doc(db, 'families', fid, 'events', id);
 export const cancelOccurrence = (fid, ev, origDate) =>
   (ev.repeat ? updateDoc(evRef(fid, ev.id), new FieldPath('exceptions', origDate), { cancelled: true }) : deleteDoc(evRef(fid, ev.id)));
 
-export const moveOccurrence = (fid, ev, origDate, { date, start, end }) =>
+export const moveOccurrence = (fid, ev, origDate, { date, start, end, endDate }) =>
   (ev.repeat
     ? updateDoc(evRef(fid, ev.id), new FieldPath('exceptions', origDate), { date, start, end })
-    : updateDoc(evRef(fid, ev.id), { date, start, end }));
+    : updateDoc(evRef(fid, ev.id), endDate ? { date, endDate, start, end } : { date, start, end }));
 
 export const restoreOccurrence = (fid, ev, origDate) =>
   updateDoc(evRef(fid, ev.id), new FieldPath('exceptions', origDate), deleteField());

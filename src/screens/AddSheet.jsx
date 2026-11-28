@@ -18,6 +18,9 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
   const [start, setStart] = useState('16:00');
   const [end, setEnd] = useState('17:00');
   const [repeat, setRepeat] = useState('none'); // none | daily | weekly
+  const [allDay, setAllDay] = useState(false);
+  const [multi, setMulti] = useState(false);
+  const [endDate, setEndDate] = useState(addDays(initialDate, 2));
   const [days, setDays] = useState([weekday(initialDate)]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -25,6 +28,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
   const toggle = (list, setList, v) => setList(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const changeDate = (v) => {
     setDate(v);
+    if (endDate <= v) setEndDate(addDays(v, 1));
     if (repeat === 'weekly' && days.length === 1) setDays([weekday(v)]);
   };
 
@@ -33,7 +37,8 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
     if (!title.trim()) { setErr('Doplňte názov.'); return; }
     if (!who.length) { setErr('Vyberte aspoň jedného člena rodiny.'); return; }
     if (!date) { setErr('Vyberte dátum.'); return; }
-    if (kind === 'event' && end <= start) { setErr('Koniec musí byť neskôr ako začiatok.'); return; }
+    if (kind === 'event' && multi && endDate <= date) { setErr('Koniec viacdňovej udalosti musí byť po dátume začiatku.'); return; }
+    if (kind === 'event' && !allDay && !multi && end <= start) { setErr('Koniec musí byť neskôr ako začiatok.'); return; }
     if (repeat === 'weekly' && kind === 'event' && !days.length) { setErr('Vyberte aspoň jeden deň v týždni.'); return; }
     setBusy(true); setErr('');
     try {
@@ -47,8 +52,9 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         let first = date;
         if (repeat === 'weekly') { while (!days.includes(weekday(first))) first = addDays(first, 1); }
         await addEvent(familyId, {
-          title: title.trim(), type, assignees: who, date: first, start, end,
-          repeat: repeat === 'none' ? null : repeat === 'daily' ? { freq: 'daily' } : { freq: 'weekly', days: [...days].sort() },
+          title: title.trim(), type, assignees: who, date: first,
+          endDate: multi ? endDate : null, allDay, start: allDay ? '' : start, end: allDay ? '' : end,
+          repeat: multi || repeat === 'none' ? null : repeat === 'daily' ? { freq: 'daily' } : { freq: 'weekly', days: [...days].sort() },
         }, me.id);
       }
       onSaved(kind === 'task' ? 'Úloha uložená.' : 'Udalosť uložená.', kind, date);
@@ -84,23 +90,39 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
           </div>
         )}
 
+        {kind === 'event' && (
+          <div className="stack-sm">
+            <button type="button" className="switch-row" role="switch" aria-checked={multi} onClick={() => { setMulti(!multi); setRepeat('none'); }}>
+              <span>Viac dní (napr. tábor, dovolenka)</span><span className={`switch ${multi ? 'on' : ''}`}><span /></span>
+            </button>
+            <button type="button" className="switch-row" role="switch" aria-checked={allDay} onClick={() => setAllDay(!allDay)}>
+              <span>Celý deň (bez času)</span><span className={`switch ${allDay ? 'on' : ''}`}><span /></span>
+            </button>
+          </div>
+        )}
+
         <div className="row-fields">
-          <label className="field grow-field">{kind === 'task' ? 'Termín' : 'Dátum'}
+          <label className="field grow-field">{kind === 'task' ? 'Termín' : multi ? 'Od dátumu' : 'Dátum'}
             <input type="date" required value={date} onChange={(e) => changeDate(e.target.value)} />
           </label>
-          {kind === 'event' && (
-            <>
-              <label className="field">Od
-                <input type="time" required value={start} onChange={(e) => { setStart(e.target.value); if (end <= e.target.value) setEnd(plusHour(e.target.value)); }} />
-              </label>
-              <label className="field">Do
-                <input type="time" required value={end} onChange={(e) => setEnd(e.target.value)} />
-              </label>
-            </>
+          {kind === 'event' && multi && (
+            <label className="field grow-field">Do dátumu
+              <input type="date" required min={addDays(date, 1)} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+            </label>
           )}
         </div>
+        {kind === 'event' && !allDay && (
+        <div className="row-fields">
+              <label className="field grow-field">{multi ? 'Začiatok (prvý deň)' : 'Od'}
+                <input type="time" required value={start} onChange={(e) => { setStart(e.target.value); if (!multi && end <= e.target.value) setEnd(plusHour(e.target.value)); }} />
+              </label>
+              <label className="field grow-field">{multi ? 'Koniec (posledný deň)' : 'Do'}
+                <input type="time" required value={end} onChange={(e) => setEnd(e.target.value)} />
+              </label>
+        </div>
+        )}
 
-        <div className="field-group">
+        {!(kind === 'event' && multi) && <div className="field-group">
           <span className="field-label">Opakovanie</span>
           <Segmented value={repeat} onChange={setRepeat} options={[['none', 'Neopakuje sa'], ['weekly', 'Každý týždeň'], ['daily', 'Každý deň']]} />
           {kind === 'event' && repeat === 'weekly' && (
@@ -110,7 +132,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
               ))}
             </div>
           )}
-        </div>
+        </div>}
 
         {err && <p className="error" role="alert">{err}</p>}
         <button className="btn primary" disabled={busy}>Uložiť</button>

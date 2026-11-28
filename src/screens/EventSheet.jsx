@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { cancelOccurrence, moveOccurrence, restoreOccurrence, pauseEvent, resumeEvent, deleteEvent } from '../data';
-import { formatDay, repeatText, activePause, shortDate, todayKey, addDays } from '../dates';
+import { formatDay, repeatText, activePause, shortDate, todayKey, addDays, diffDays, DAY_SHORT, weekday } from '../dates';
 import { Sheet, AvatarStack, TypeTag, ConfirmButton, errorText } from '../ui.jsx';
 
 export default function EventSheet({ familyId, occ, isParent, members, onClose, onDone }) {
   const [mode, setMode] = useState(null); // 'move' | 'pause'
-  const [date, setDate] = useState(occ.date);
-  const [start, setStart] = useState(occ.start);
-  const [end, setEnd] = useState(occ.end);
+  const multi = Boolean(occ.span);
+  const [date, setDate] = useState(multi ? occ.origDate : occ.date);
+  const [endDate, setEndDate] = useState(occ.endDate || '');
+  const [start, setStart] = useState(multi ? occ.evStart : occ.start);
+  const [end, setEnd] = useState(multi ? occ.evEnd : occ.end);
+  const dayShort = (k) => `${DAY_SHORT[weekday(k)]} ${shortDate(k)}`;
+  const changeStartDate = (v) => { if (multi) setEndDate(addDays(v, diffDays(date, endDate))); setDate(v); };
   const today = todayKey();
   const [from, setFrom] = useState(today > occ.date ? today : occ.date);
   const [to, setTo] = useState(addDays(today > occ.date ? today : occ.date, 30));
@@ -24,7 +28,9 @@ export default function EventSheet({ familyId, occ, isParent, members, onClose, 
       <div className="stack">
         <div className="detail-list">
           <div><TypeTag type={occ.type} />{occ.moved && <span className="muted small"> · presunutý termín</span>}</div>
-          <div><strong>{formatDay(occ.date, today)}</strong>, {occ.start} – {occ.end}</div>
+          {multi
+            ? <div><strong>{dayShort(occ.origDate)} – {dayShort(occ.endDate)}</strong>{occ.allDay ? ' · celé dni' : `, začiatok ${occ.evStart}, koniec ${occ.evEnd}`}<div className="muted small">Dnes zobrazený deň {occ.span.index} z {occ.span.total}</div></div>
+            : <div><strong>{formatDay(occ.date, today)}</strong>{occ.allDay ? ' · celý deň' : `, ${occ.start} – ${occ.end}`}</div>}
           {occ.repeat && <div className="muted">Opakuje sa: {repeatText(occ.repeat)}</div>}
           {pause && <div className="pause-note">Pozastavené {shortDate(pause.from)} – {shortDate(pause.to)}</div>}
           <div className="member-line"><AvatarStack ids={occ.assignees} members={members} /> <span className="muted small">{occ.assignees.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ')}</span></div>
@@ -32,7 +38,7 @@ export default function EventSheet({ familyId, occ, isParent, members, onClose, 
 
         {isParent && mode === null && (
           <div className="stack-sm">
-            <button className="btn secondary" onClick={() => setMode('move')}>{occ.repeat ? 'Presunúť tento termín' : 'Presunúť'}</button>
+            <button className="btn secondary" onClick={() => setMode('move')}>{occ.repeat ? 'Presunúť tento termín' : 'Presunúť alebo zmeniť termín'}</button>
             {occ.moved && occ.repeat && (
               <button className="btn secondary" onClick={() => run(() => restoreOccurrence(familyId, occ, occ.origDate), 'Pôvodný termín obnovený.')}>Vrátiť pôvodný termín</button>
             )}
@@ -49,12 +55,22 @@ export default function EventSheet({ familyId, occ, isParent, members, onClose, 
         )}
 
         {mode === 'move' && (
-          <form className="stack" onSubmit={(e) => { e.preventDefault(); if (end <= start) { setErr('Koniec musí byť neskôr ako začiatok.'); return; } run(() => moveOccurrence(familyId, occ, occ.origDate, { date, start, end }), 'Termín presunutý.'); }}>
+          <form className="stack" onSubmit={(e) => {
+            e.preventDefault();
+            if (multi && endDate <= date) { setErr('Koniec musí byť po dátume začiatku.'); return; }
+            if (!multi && !occ.allDay && end <= start) { setErr('Koniec musí byť neskôr ako začiatok.'); return; }
+            run(() => moveOccurrence(familyId, occ, occ.origDate, { date, start, end, endDate: multi ? endDate : undefined }), 'Termín presunutý.');
+          }}>
             <div className="row-fields">
-              <label className="field grow-field">Nový dátum<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label>
-              <label className="field">Od<input type="time" required value={start} onChange={(e) => setStart(e.target.value)} /></label>
-              <label className="field">Do<input type="time" required value={end} onChange={(e) => setEnd(e.target.value)} /></label>
+              <label className="field grow-field">{multi ? 'Od dátumu' : 'Nový dátum'}<input type="date" required value={date} onChange={(e) => changeStartDate(e.target.value)} /></label>
+              {multi && <label className="field grow-field">Do dátumu<input type="date" required value={endDate} onChange={(e) => setEndDate(e.target.value)} /></label>}
             </div>
+            {!occ.allDay && (
+              <div className="row-fields">
+                <label className="field grow-field">{multi ? 'Začiatok (prvý deň)' : 'Od'}<input type="time" required value={start} onChange={(e) => setStart(e.target.value)} /></label>
+                <label className="field grow-field">{multi ? 'Koniec (posledný deň)' : 'Do'}<input type="time" required value={end} onChange={(e) => setEnd(e.target.value)} /></label>
+              </div>
+            )}
             {occ.repeat && <p className="muted small">Zmení sa iba tento jeden termín, ostatné ostávajú.</p>}
             <div className="row-buttons"><button type="button" className="btn secondary" onClick={() => setMode(null)}>Späť</button><button className="btn primary">Uložiť</button></div>
           </form>

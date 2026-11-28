@@ -102,3 +102,8 @@ export function ConfirmButton({ label, confirmLabel, onConfirm, className = 'btn
     </button>
   );
 }
+
+/* global __APP_VERSION__, __BUILD_DATE__ */
+export function VersionInfo() {
+  return <p className="version">Verzia {__APP_VERSION__} · {__BUILD_DATE__}</p>;
+}

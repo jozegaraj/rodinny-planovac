@@ -4,7 +4,7 @@ import {
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail,
 } from 'firebase/auth';
 import { auth, childEmail } from '../firebase';
-import { Segmented, errorText } from '../ui.jsx';
+import { Segmented, VersionInfo, errorText } from '../ui.jsx';
 
 export default function Login() {
   const [who, setWho] = useState('parent');
@@ -99,6 +99,7 @@ export default function Login() {
 
         {err && <p className="error" role="alert">{err}</p>}
         {msg && <p className="ok" role="status">{msg}</p>}
+        <VersionInfo />
       </div>
     </div>
   );

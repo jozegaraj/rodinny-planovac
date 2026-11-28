@@ -146,3 +146,4 @@ code { background: var(--soft); padding: 1px 5px; border-radius: 4px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .fab { position: fixed; right: max(20px, calc(50% - 300px)); bottom: calc(92px + env(safe-area-inset-bottom)); width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(15,118,110,.35); z-index: 10; }
 .fab:hover { background: var(--accent-dark); }
+.version { text-align: center; font-size: 12px; color: var(--muted); margin-top: 20px; }

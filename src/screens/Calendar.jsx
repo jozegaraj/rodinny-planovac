@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, formatWeek, repeatText, DAY_SHORT, fromKey } from '../dates';
+import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, formatWeek, repeatText, DAY_SHORT, fromKey, occTime, occTitle } from '../dates';
 import { COLORS } from '../data';
 import { AvatarStack, Segmented, TypeTag } from '../ui.jsx';
 
@@ -69,9 +69,9 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
 
           {dayItems.map((o) => (
             <button key={o.key} className="card event-card" onClick={() => onOpenEvent(o)}>
-              <div className="ev-time"><strong>{o.start}</strong><span className="muted small">{o.end}</span></div>
+              <div className="ev-time"><strong>{occTime(o)[0]}</strong><span className="muted small">{occTime(o)[1]}</span></div>
               <div className="grow">
-                <strong className="ev-title">{o.title}</strong>
+                <strong className="ev-title">{occTitle(o)}</strong>
                 <div className="ev-meta">
                   <TypeTag type={o.type} />
                   {o.repeat && <span className="muted small">{repeatText(o.repeat)}</span>}
@@ -114,7 +114,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
                 <div className="grow wr-items">
                   {items.length === 0 && tc === 0 && <span className="muted small">Voľno</span>}
                   {items.map((o) => (
-                    <span key={o.key} className="wr-item"><span className="dot" style={{ background: color(o.assignees[0]) }} /><b>{o.start}</b> {o.title}</span>
+                    <span key={o.key} className="wr-item"><span className="dot" style={{ background: color(o.assignees[0]) }} /><b>{occTime(o)[0] === 'do' ? `do ${o.end}` : occTime(o)[0]}</b> {occTitle(o)}</span>
                   ))}
                   {tc > 0 && <span className="muted small">{tc === 1 ? '1 úloha' : tc < 5 ? `${tc} úlohy` : `${tc} úloh`}</span>}
                 </div>
