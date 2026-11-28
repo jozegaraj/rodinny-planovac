@@ -222,22 +222,33 @@ export default function Family({ profile, family, members, me }) {
       ))}
 
       {isParent && (
-        <>
-          <button className="btn secondary" onClick={() => open('add')}>Pridať dieťa</button>
-          {family?.inviteCode && (
-            <div className="card stack-sm">
-              <strong>Pozvať druhého rodiča</strong>
-              <p className="muted small">Druhý rodič sa zaregistruje a pri vstupe zadá kód rodiny.</p>
-              <div className="code-row">
-                <span className="code">{family.inviteCode}</span>
-                <button className="btn primary small" onClick={share}>Poslať pozvánku</button>
-              </div>
-            </div>
-          )}
-        </>
+        <div className="add-buttons">
+          <button className="btn secondary" onClick={() => open('add')}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Pridať dieťa
+          </button>
+          <button className="btn secondary" onClick={() => setSheet('invite')} disabled={!family?.inviteCode}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
+            Pridať rodiča
+          </button>
+        </div>
       )}
 
       <button className="link center" onClick={() => signOut(auth)}>Odhlásiť sa</button>
+
+      {sheet === 'invite' && family?.inviteCode && (
+        <Sheet title="Pridať rodiča" onClose={() => setSheet(null)}>
+          <div className="stack">
+            <p className="muted">Druhý rodič (alebo iný dospelý, ktorý má spravovať rodinu) si otvorí aplikáciu, prihlási sa a na obrazovke „Vitajte!“ zvolí <strong>Pripojiť sa</strong> a zadá tento kód:</p>
+            <div className="invite-code">{family.inviteCode}</div>
+            <button className="btn primary" onClick={share}>Poslať pozvánku</button>
+            <button className="btn secondary" onClick={async () => {
+              try { await navigator.clipboard.writeText(family.inviteCode); flash('Kód skopírovaný.'); } catch { flash('Kód sa nepodarilo skopírovať.'); }
+            }}>Skopírovať kód</button>
+            <p className="muted small">Pozvánka obsahuje adresu aplikácie aj kód. Každý rodič má vlastné prihlásenie a po pripojení vidí celú rodinu.</p>
+          </div>
+        </Sheet>
+      )}
 
       {sheet === 'add' && (
         <Sheet title="Pridať dieťa" onClose={() => setSheet(null)}>
@@ -261,7 +272,7 @@ export default function Family({ profile, family, members, me }) {
         </Sheet>
       )}
 
-      {sheet && sheet !== 'add' && (
+      {sheet && sheet !== 'add' && sheet !== 'invite' && (
         <Sheet title={`Prístup pre: ${sheet.name}`} onClose={() => setSheet(null)}>
           <form className="stack" onSubmit={saveAccess}>
             <AccessFields username={username} setUsername={setUsername} pin={pin} setPin={setPin} />

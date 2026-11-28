@@ -296,3 +296,5 @@ button.agenda-row:hover { background: #F8FAFC; }
 .check-mark { flex-shrink: 0; }
 .type-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .profile-photo { display: flex; align-items: center; gap: 16px; }
+.add-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.invite-code { font-size: 34px; font-weight: 800; letter-spacing: .2em; text-align: center; padding: 14px; background: var(--bg); border-radius: 14px; font-variant-numeric: tabular-nums; }

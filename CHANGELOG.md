@@ -1,5 +1,11 @@
 # Prehľad verzií
 
+## 0.8.3 – 28. 11. 2026
+
+- **Záložka Rodina:** dve rovnocenné tlačidlá **Pridať dieťa** a **Pridať rodiča**.
+  Pridanie rodiča otvorí okno s kódom rodiny, tlačidlom na poslanie pozvánky
+  a na skopírovanie kódu. Samostatná karta s kódom je odstránená.
+
 ## 0.8.2 – 28. 11. 2026
 
 - **Fotka v úprave profilu:** pridanie, zmena (s výrezom) aj odstránenie fotky sa
