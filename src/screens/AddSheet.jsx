@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { addTask, addEvent, updateTask, updateEvent } from '../data';
 import { DAY_SHORT, weekday, addDays } from '../dates';
-import { Sheet, Segmented, MemberChips, TYPES, errorText } from '../ui.jsx';
+import { Sheet, Segmented, MemberChips, TYPES, CheckMark, errorText } from '../ui.jsx';
 
 const plusHour = (t) => {
   const [h, m] = t.split(':').map(Number);
@@ -82,9 +82,11 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
             <span className="field-label">Typ</span>
             <div className="chips">
               {Object.entries(TYPES).map(([k, t]) => (
-                <button key={k} type="button" aria-pressed={type === k} className="chip"
-                  style={type === k ? { background: t.fg, color: '#fff', borderColor: t.fg } : { background: t.bg, color: t.fg, borderColor: t.bg }}
-                  onClick={() => setType(k)}>{t.label}</button>
+                <button key={k} type="button" aria-pressed={type === k} className={`pick-chip ${type === k ? 'on' : ''}`}
+                  style={type === k ? { background: t.fg, color: '#fff', borderColor: t.fg } : undefined}
+                  onClick={() => setType(k)}>
+                  {type === k ? <CheckMark /> : <span className="type-dot" style={{ background: t.fg }} />}{t.label}
+                </button>
               ))}
             </div>
           </div>

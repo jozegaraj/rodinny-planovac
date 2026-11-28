@@ -84,8 +84,8 @@ export function MemberChips({ members, selected, onToggle, compact = false }) {
         const c = COLORS[m.colorIndex ?? 0] ?? COLORS[0];
         return (
           <button key={m.id} type="button" aria-pressed={on} onClick={() => onToggle(m.id)}
-            className={`chip ${on ? 'on' : ''}`} style={on ? { borderColor: c.dot, background: compact ? c.bg : '#fff', color: compact ? c.fg : undefined } : undefined}>
-            {!compact && <Avatar member={m} size={28} />}
+            className={`pick-chip ${on ? 'on' : ''}`} style={on ? { borderColor: c.fg, background: c.bg, color: c.fg } : undefined}>
+            {on ? <CheckMark /> : !compact && <Avatar member={m} size={24} />}
             {m.name}
           </button>
         );
@@ -93,6 +93,10 @@ export function MemberChips({ members, selected, onToggle, compact = false }) {
     </div>
   );
 }
+
+export const CheckMark = () => (
+  <svg className="check-mark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
+);
 
 export function TypeTag({ type }) {
   const t = TYPES[type] || TYPES.ine;

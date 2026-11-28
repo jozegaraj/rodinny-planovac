@@ -285,3 +285,13 @@ button.agenda-row:hover { background: #F8FAFC; }
 .month-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--muted); padding: 0 4px; }
 .month-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .month-legend i.bar { width: 14px; height: 4px; border-radius: 2px; background: #5EEAD4; }
+
+/* 0.8.1: zreteľnejší výber */
+.face-chip { transition: opacity .15s, filter .15s; }
+.face-chip.in { border-color: var(--accent); }
+.face-chip.out { opacity: .35; filter: grayscale(.7); border-color: transparent; }
+.pick-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 14px; border-radius: 21px; border: 2px solid var(--line); background: #fff; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.pick-chip:has(.avatar) { padding-left: 6px; }
+.pick-chip.on { box-shadow: 0 1px 3px rgba(28,34,48,.15); }
+.check-mark { flex-shrink: 0; }
+.type-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }

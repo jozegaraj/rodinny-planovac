@@ -1,5 +1,12 @@
 # Prehľad verzií
 
+## 0.8.1 – 28. 11. 2026
+
+- **Filter členov:** zobrazovaní členovia majú zelený rámik, skrytí sú vyblednutí.
+  Pri „Všetci“ sú tak zvýraznení všetci.
+- **Formulár úlohy a udalosti:** zvolený typ udalosti a zvolení členovia sú
+  vyplnení farbou a majú fajku, nezvolené sú biele.
+
 ## 0.8.0 – 28. 11. 2026
 
 Prehľadnejší kalendár podľa schválených návrhov:
