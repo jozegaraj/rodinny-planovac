@@ -1,6 +1,6 @@
 # Prehľad verzií
 
-## 0.9.0 – pripravuje sa (zatiaľ nezverejnené)
+## 0.9.0 – 28. 11. 2026
 
 - **Tlačidlo + podľa karty:** v Kalendári sa predvolene pridáva **udalosť**
   (dá sa prepnúť na úlohu), v Úlohách sa pridáva iba **úloha** bez prepínača.
