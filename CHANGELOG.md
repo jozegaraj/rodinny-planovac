@@ -1,5 +1,13 @@
 # Prehľad verzií
 
+## 0.5.0 – 28. 11. 2026
+
+- **Úprava úloh:** rodič po ťuknutí na úlohu zvolí „Upraviť úlohu“ a môže zmeniť
+  názov, osoby, termín aj opakovanie.
+- **Úprava udalostí:** po ťuknutí na udalosť „Upraviť udalosť“, pri opakovaných
+  „Upraviť celú sériu“. Dá sa zmeniť názov, typ, osoby, dátum, čas, opakovanie,
+  celý deň aj viacdňovosť. Jednotlivo presunuté alebo zrušené termíny ostávajú.
+
 ## 0.4.1 – 28. 11. 2026
 
 - **Výrez fotky priamo v aplikácii:** po výbere fotky sa zobrazí kruhový výrez.

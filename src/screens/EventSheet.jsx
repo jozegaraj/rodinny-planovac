@@ -3,7 +3,7 @@ import { cancelOccurrence, moveOccurrence, restoreOccurrence, pauseEvent, resume
 import { formatDay, repeatText, activePause, shortDate, todayKey, addDays, diffDays, DAY_SHORT, weekday } from '../dates';
 import { Sheet, AvatarStack, TypeTag, ConfirmButton, errorText } from '../ui.jsx';
 
-export default function EventSheet({ familyId, occ, isParent, members, onClose, onDone }) {
+export default function EventSheet({ familyId, occ, isParent, members, onClose, onDone, onEdit }) {
   const [mode, setMode] = useState(null); // 'move' | 'pause'
   const multi = Boolean(occ.span);
   const [date, setDate] = useState(multi ? occ.origDate : occ.date);
@@ -38,6 +38,7 @@ export default function EventSheet({ familyId, occ, isParent, members, onClose, 
 
         {isParent && mode === null && (
           <div className="stack-sm">
+            <button className="btn secondary" onClick={() => onEdit(occ.id)}>{occ.repeat ? 'Upraviť celú sériu' : 'Upraviť udalosť'}</button>
             <button className="btn secondary" onClick={() => setMode('move')}>{occ.repeat ? 'Presunúť tento termín' : 'Presunúť alebo zmeniť termín'}</button>
             {occ.moved && occ.repeat && (
               <button className="btn secondary" onClick={() => run(() => restoreOccurrence(familyId, occ, occ.origDate), 'Pôvodný termín obnovený.')}>Vrátiť pôvodný termín</button>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { addTask, addEvent } from '../data';
+import { addTask, addEvent, updateTask, updateEvent } from '../data';
 import { DAY_SHORT, weekday, addDays } from '../dates';
 import { Sheet, Segmented, MemberChips, TYPES, errorText } from '../ui.jsx';
 
@@ -8,20 +8,24 @@ const plusHour = (t) => {
   return `${String(Math.min(h + 1, 23)).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 };
 
-export default function AddSheet({ familyId, me, members, initialDate, onClose, onSaved }) {
+// edit = { kind: 'task' | 'event', item } pri úprave existujúcej úlohy alebo udalosti
+export default function AddSheet({ familyId, me, members, initialDate, onClose, onSaved, edit = null }) {
   const isParent = me.role === 'parent';
-  const [kind, setKind] = useState('task');
-  const [title, setTitle] = useState('');
-  const [type, setType] = useState('kruzok');
-  const [who, setWho] = useState(isParent ? [] : [me.id]);
-  const [date, setDate] = useState(initialDate);
-  const [start, setStart] = useState('16:00');
-  const [end, setEnd] = useState('17:00');
-  const [repeat, setRepeat] = useState('none'); // none | daily | weekly
-  const [allDay, setAllDay] = useState(false);
-  const [multi, setMulti] = useState(false);
-  const [endDate, setEndDate] = useState(addDays(initialDate, 2));
-  const [days, setDays] = useState([weekday(initialDate)]);
+  const it = edit?.item || {};
+  const ev = edit?.kind === 'event';
+  const startDate = edit ? (ev ? it.date : it.due) : initialDate;
+  const [kind, setKind] = useState(edit?.kind || 'task');
+  const [title, setTitle] = useState(it.title || '');
+  const [type, setType] = useState(it.type || 'kruzok');
+  const [who, setWho] = useState(it.assignees || (isParent ? [] : [me.id]));
+  const [date, setDate] = useState(startDate);
+  const [start, setStart] = useState(it.start || '16:00');
+  const [end, setEnd] = useState(it.end || '17:00');
+  const [repeat, setRepeat] = useState(it.repeat?.freq || 'none'); // none | daily | weekly
+  const [allDay, setAllDay] = useState(Boolean(it.allDay));
+  const [multi, setMulti] = useState(Boolean(it.endDate));
+  const [endDate, setEndDate] = useState(it.endDate || addDays(startDate, 2));
+  const [days, setDays] = useState(it.repeat?.days || [weekday(startDate)]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -43,28 +47,31 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
     setBusy(true); setErr('');
     try {
       if (kind === 'task') {
-        await addTask(familyId, {
-          title: title.trim(), assignees: who, due: date,
-          repeat: repeat === 'none' ? null : { freq: repeat },
-        }, me.id);
+        const data = { title: title.trim(), assignees: who, due: date, repeat: repeat === 'none' ? null : { freq: repeat } };
+        if (edit) await updateTask(familyId, it.id, data);
+        else await addTask(familyId, data, me.id);
       } else {
         // prvý výskyt opakovanej udalosti posunieme na najbližší vybraný deň
         let first = date;
         if (repeat === 'weekly') { while (!days.includes(weekday(first))) first = addDays(first, 1); }
-        await addEvent(familyId, {
+        const data = {
           title: title.trim(), type, assignees: who, date: first,
           endDate: multi ? endDate : null, allDay, start: allDay ? '' : start, end: allDay ? '' : end,
           repeat: multi || repeat === 'none' ? null : repeat === 'daily' ? { freq: 'daily' } : { freq: 'weekly', days: [...days].sort() },
-        }, me.id);
+        };
+        if (edit) await updateEvent(familyId, it.id, data);
+        else await addEvent(familyId, data, me.id);
       }
-      onSaved(kind === 'task' ? 'Úloha uložená.' : 'Udalosť uložená.', kind, date);
+      const what = kind === 'task' ? 'Úloha' : 'Udalosť';
+      onSaved(edit ? `${what} upravená.` : `${what} uložená.`, kind, date);
     } catch (e) { setErr(errorText(e)); setBusy(false); }
   };
 
   return (
-    <Sheet title={kind === 'task' ? 'Nová úloha' : 'Nová udalosť'} onClose={onClose}>
+    <Sheet title={edit ? (kind === 'task' ? 'Upraviť úlohu' : 'Upraviť udalosť') : kind === 'task' ? 'Nová úloha' : 'Nová udalosť'} onClose={onClose}>
       <form className="stack" onSubmit={save}>
-        {isParent && <Segmented value={kind} onChange={(v) => { setKind(v); setRepeat('none'); }} options={[['task', 'Úloha'], ['event', 'Udalosť']]} />}
+        {edit && ev && it.repeat && <p className="muted small">Zmeny platia pre celú sériu. Presunuté alebo zrušené jednotlivé termíny ostávajú.</p>}
+        {isParent && !edit && <Segmented value={kind} onChange={(v) => { setKind(v); setRepeat('none'); }} options={[['task', 'Úloha'], ['event', 'Udalosť']]} />}
 
         <label className="field">Názov
           <input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'task' ? 'napr. Vyniesť smeti' : 'napr. Plávanie'} />
@@ -135,7 +142,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         </div>}
 
         {err && <p className="error" role="alert">{err}</p>}
-        <button className="btn primary" disabled={busy}>Uložiť</button>
+        <button className="btn primary" disabled={busy}>{edit ? 'Uložiť zmeny' : 'Uložiť'}</button>
       </form>
     </Sheet>
   );

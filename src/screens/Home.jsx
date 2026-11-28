@@ -27,6 +27,7 @@ export default function Home({ user, profile }) {
   const [view, setView] = useState('day');
   const [day, setDay] = useState(todayKey());
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(null); // { kind, item }
   const [openEvent, setOpenEvent] = useState(null);
   const [toast, setToast] = useState('');
 
@@ -76,7 +77,7 @@ export default function Home({ user, profile }) {
             day={day} setDay={setDay} onOpenEvent={setOpenEvent} onToggleTask={toggleTask} canToggle={canToggle} />
         )}
         {tab === 'tasks' && me && (
-          <Tasks familyId={fid} tasks={tasks} members={members} selected={selected} me={me} canToggle={canToggle} onToggle={toggleTask} flash={flash} />
+          <Tasks familyId={fid} tasks={tasks} members={members} selected={selected} me={me} canToggle={canToggle} onToggle={toggleTask} flash={flash} onEdit={(t) => setEditing({ kind: 'task', item: t })} />
         )}
         {tab === 'family' && <Family user={user} profile={profile} family={family} members={members} me={me} />}
       </main>
@@ -103,7 +104,12 @@ export default function Home({ user, profile }) {
       )}
       {openEvent && (
         <EventSheet familyId={fid} occ={openEvent} isParent={isParent} members={members}
-          onClose={() => setOpenEvent(null)} onDone={(msg) => { setOpenEvent(null); flash(msg); }} />
+          onClose={() => setOpenEvent(null)} onDone={(msg) => { setOpenEvent(null); flash(msg); }}
+          onEdit={(id) => { const e = events.find((x) => x.id === id); setOpenEvent(null); if (e) setEditing({ kind: 'event', item: e }); }} />
+      )}
+      {editing && me && (
+        <AddSheet familyId={fid} me={me} members={members} initialDate={todayKey()} edit={editing}
+          onClose={() => setEditing(null)} onSaved={(msg) => { setEditing(null); flash(msg); }} />
       )}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>

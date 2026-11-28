@@ -27,7 +27,7 @@ function TaskRow({ t, members, canToggle, onToggle, onOpen, today }) {
   );
 }
 
-export default function Tasks({ familyId, tasks, members, selected, me, canToggle, onToggle, flash }) {
+export default function Tasks({ familyId, tasks, members, selected, me, canToggle, onToggle, flash, onEdit }) {
   const today = todayKey();
   const [open, setOpen] = useState(null);
   const list = tasks
@@ -64,6 +64,9 @@ export default function Tasks({ familyId, tasks, members, selected, me, canToggl
               )}
               <div className="member-line"><AvatarStack ids={open.assignees} members={members} /> <span className="muted small">{open.assignees.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ')}</span></div>
             </div>
+            {me.role === 'parent' && (
+              <button className="btn secondary" onClick={() => { const t = tasks.find((x) => x.id === open.id); setOpen(null); onEdit(t); }}>Upraviť úlohu</button>
+            )}
             {canDelete(open) && (
               <ConfirmButton label="Zmazať úlohu" confirmLabel="Naozaj zmazať? Kliknite znova."
                 onConfirm={async () => { try { await deleteTask(familyId, open.id); setOpen(null); flash('Úloha zmazaná.'); } catch (e) { flash(errorText(e)); } }} />

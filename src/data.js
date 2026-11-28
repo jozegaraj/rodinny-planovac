@@ -117,6 +117,8 @@ export const addTask = (fid, data, createdBy) =>
 export const setTaskDone = (fid, taskId, date, value) =>
   updateDoc(doc(db, 'families', fid, 'tasks', taskId), new FieldPath('completions', date), value ? true : deleteField());
 
+export const updateTask = (fid, taskId, data) => updateDoc(doc(db, 'families', fid, 'tasks', taskId), data);
+
 export const deleteTask = (fid, taskId) => deleteDoc(doc(db, 'families', fid, 'tasks', taskId));
 
 // --- udalosti ------------------------------------------------------------------
@@ -147,6 +149,8 @@ export const pauseEvent = (fid, ev, from, to) => updateDoc(evRef(fid, ev.id), { 
 
 export const resumeEvent = (fid, ev, today) =>
   updateDoc(evRef(fid, ev.id), { pauses: (ev.pauses || []).filter((p) => p.to < today) });
+
+export const updateEvent = (fid, id, data) => updateDoc(evRef(fid, id), data);
 
 export const deleteEvent = (fid, ev) => deleteDoc(evRef(fid, ev.id));
 
