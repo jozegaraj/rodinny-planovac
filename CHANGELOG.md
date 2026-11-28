@@ -1,5 +1,22 @@
 # Prehľad verzií
 
+## 0.8.0 – 28. 11. 2026
+
+Prehľadnejší kalendár podľa schválených návrhov:
+
+- **Ovládanie v jednom riadku:** šípky, obdobie a prepínač Deň / Týždeň / Mesiac.
+  Ťuknutím na obdobie sa vrátite na dnešok.
+- **Pásik dní:** dnešok zvýraznený zelenou s nápisom „Dnes“, minulé dni sivé.
+- **Denný prehľad rozdelený na sekcie** Celý deň (narodeniny, meniny, celodenné
+  a viacdňové udalosti) / Program / Úlohy, s kompaktnými riadkami a farebným
+  pásikom podľa typu udalosti.
+- **Čiara „teraz“** v dnešnom programe, minulé udalosti sú zošedené.
+- **Týždenný prehľad:** minulé dni sivé, dnešok orámovaný, prázdne dni v úzkom
+  riadku, počet úloh ako odznak.
+- **Nový mesačný prehľad:** mriežka mesiaca s bodkami udalostí, ružovou bodkou
+  pre narodeniny a meniny a pásikom pre viacdňové udalosti; pod ňou program
+  vybraného dňa.
+
 ## 0.7.2 – 28. 11. 2026
 
 - **Čistejšie karty v záložke Rodina:** prepínač „Môže zadávať nové úlohy“ a tlačidlo

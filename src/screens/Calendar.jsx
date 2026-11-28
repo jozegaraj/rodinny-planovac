@@ -1,17 +1,15 @@
-import { useMemo } from 'react';
-import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, formatWeek, repeatText, DAY_SHORT, fromKey, occTime, occTitle } from '../dates';
-import { Avatar, AvatarStack, Segmented, TypeTag } from '../ui.jsx';
-import { celebrationsWeek } from '../celebrations.js';
+import { useEffect, useMemo, useState } from 'react';
+import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, DAY_SHORT, fromKey, occTitle } from '../dates';
+import { AvatarStack } from '../ui.jsx';
+import { celebrationsIn } from '../celebrations.js';
 
-const CelebIcon = ({ kind }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {kind === 'birthday'
-      ? <><path d="M4 21h16v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z" /><path d="M4 16c2 1.5 4 1.5 5.3 0 1.4-1.5 4-1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0" /><path d="M12 11V7" /><path d="M12 3.5c.8.9 1 1.8 0 2.6-1-.8-.8-1.7 0-2.6z" /></>
-      : <><circle cx="12" cy="9" r="3" /><path d="M12 3v3M12 12v3M6 9h3M15 9h3M7.8 4.8l2 2M14.2 11.2l2 2M16.2 4.8l-2 2M9.8 11.2l-2 2" /><path d="M12 15v6M9 19c1-1.5 2-2 3-2s2 .5 3 2" /></>}
-  </svg>
-);
+const MONTHS = ['Január', 'Február', 'Marec', 'Apríl', 'Máj', 'Jún', 'Júl', 'August', 'September', 'Október', 'November', 'December'];
+const TYPE_COLOR = { kruzok: '#0D9488', lekar: '#DC2626', ine: '#64748B' };
 
 const visible = (ids, selected) => ids.some((id) => selected.includes(id));
+const pad = (n) => String(n).padStart(2, '0');
+const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const shortRange = (a, b) => { const x = fromKey(a), y = fromKey(b); return `${x.getDate()}. ${x.getMonth() + 1}. – ${y.getDate()}. ${y.getMonth() + 1}.`; };
 
 export function taskOnDate(t, k) {
   if (k < t.due) return false;
@@ -20,128 +18,240 @@ export function taskOnDate(t, k) {
   return diffDays(t.due, k) % 7 === 0;
 }
 
+// celodenná položka: celý deň, alebo prostredný deň viacdňovej udalosti
+const isAllDay = (o) => o.allDay || (o.span && o.span.index > 1 && o.span.index < o.span.total);
+const timeLabel = (o) => {
+  if (o.span && o.span.index === 1) return `od ${o.start}`;
+  if (o.span && o.span.index === o.span.total) return `do ${o.end}`;
+  return `${o.start}–${o.end}`;
+};
+const sortKey = (o) => o.start || o.end || '';
+
 const Chevron = ({ dir }) => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={dir === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
   </svg>
 );
+const CelebIcon = ({ kind }) => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {kind === 'birthday'
+      ? <><path d="M4 21h16v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z" /><path d="M4 16c2 1.5 4 1.5 5.3 0 1.4-1.5 4-1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0" /><path d="M12 11V7" /></>
+      : <><circle cx="12" cy="9" r="3" /><path d="M12 3v3M12 12v3M6 9h3M15 9h3" /><path d="M12 15v6M9 19c1-1.5 2-2 3-2s2 .5 3 2" /></>}
+  </svg>
+);
+const CheckIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
+);
+
+// Program jedného dňa: Celý deň / Program / Úlohy (denný aj mesačný prehľad)
+function DayAgenda({ day, today, now, occ, cels, tasks, members, onOpenEvent, onToggleTask, canToggle }) {
+  const allDay = occ.filter(isAllDay);
+  const timed = occ.filter((o) => !isAllDay(o)).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+  const isToday = day === today;
+  const past = (o) => isToday && o.end && !(o.span && o.span.index === 1) && o.end <= now;
+  const lastPast = isToday ? timed.reduce((acc, o, i) => (past(o) ? i : acc), -1) : -1;
+  const showNow = isToday && timed.length > 0;
+
+  if (!occ.length && !cels.length && !tasks.length) {
+    return <div className="card empty-small">Pre vybraných členov nie je v tento deň nič naplánované.</div>;
+  }
+
+  const nowLine = <div className="now-line" key="now" aria-label={`Teraz ${now}`}><span>{now}</span><i /></div>;
+
+  return (
+    <>
+      {(cels.length > 0 || allDay.length > 0) && (
+        <>
+          <p className="agenda-title">Celý deň</p>
+          <div className="agenda-card">
+            {cels.map((c) => (
+              <div key={c.key} className="agenda-row">
+                <span className={`agenda-icon ${c.kind}`}><CelebIcon kind={c.kind} /></span>
+                <span className="agenda-text"><b>{c.label}</b>{c.sub && <span className="muted"> · {c.sub}</span>}</span>
+                <AvatarStack ids={[c.member.id]} members={members} size={24} />
+              </div>
+            ))}
+            {allDay.map((o) => (
+              <button key={o.key} className="agenda-row" onClick={() => onOpenEvent(o)}>
+                <span className="agenda-bar" style={{ background: TYPE_COLOR[o.type] || TYPE_COLOR.ine }} />
+                <span className="agenda-text"><b>{o.title}</b>{o.span && <span className="muted"> · deň {o.span.index} z {o.span.total}</span>}</span>
+                <AvatarStack ids={o.assignees} members={members} size={24} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {timed.length > 0 && (
+        <>
+          <p className="agenda-title">Program</p>
+          <div className="agenda-card">
+            {showNow && lastPast === -1 && nowLine}
+            {timed.map((o, i) => [
+              <button key={o.key} className={`agenda-row ${past(o) ? 'past' : ''}`} onClick={() => onOpenEvent(o)}>
+                <span className="agenda-bar" style={{ background: TYPE_COLOR[o.type] || TYPE_COLOR.ine }} />
+                <span className="agenda-time">{timeLabel(o)}</span>
+                <span className="agenda-text"><b>{occTitle(o)}</b>{o.moved && <span className="muted"> · presunuté</span>}</span>
+                <AvatarStack ids={o.assignees} members={members} size={24} />
+              </button>,
+              showNow && i === lastPast ? nowLine : null,
+            ])}
+          </div>
+        </>
+      )}
+
+      {tasks.length > 0 && (
+        <>
+          <p className="agenda-title">Úlohy</p>
+          <div className="agenda-card">
+            {tasks.map((t) => {
+              const done = Boolean(t.completions?.[day]);
+              return (
+                <div key={t.id} className="agenda-row">
+                  <button className={`mini-check ${done ? 'on' : ''}`} disabled={!canToggle(t)} aria-pressed={done}
+                    aria-label={`${done ? 'Označiť ako nesplnenú' : 'Označiť ako splnenú'}: ${t.title}`} onClick={() => onToggleTask(t, day, !done)}>
+                    <span><CheckIcon /></span>
+                  </button>
+                  <span className={`agenda-text ${done ? 'done' : ''}`}><b>{t.title}</b></span>
+                  <AvatarStack ids={t.assignees} members={members} size={24} />
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
 
 export default function Calendar({ events, tasks, members, selected, view, setView, day, setDay, onOpenEvent, onToggleTask, canToggle }) {
   const today = todayKey();
+  const [now, setNow] = useState(nowHM());
+  useEffect(() => { const t = setInterval(() => setNow(nowHM()), 30000); return () => clearInterval(t); }, []);
+
+  // rozsah dní podľa zobrazenia
+  const d0 = fromKey(day);
+  const monthStart = `${d0.getFullYear()}-${pad(d0.getMonth() + 1)}-01`;
+  const gridStart = weekStart(monthStart);
+  const daysInMonth = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
+  const gridDays = Math.ceil((diffDays(gridStart, monthStart) + daysInMonth) / 7) * 7;
   const ws = weekStart(day);
-  const week = rangeKeys(ws, 7);
+  const from = view === 'month' ? gridStart : ws;
+  const count = view === 'month' ? gridDays : 7;
+  const keys = useMemo(() => rangeKeys(from, count), [from, count]);
+  const to = keys[keys.length - 1];
 
-  const occ = useMemo(
-    () => expandEvents(events.filter((e) => visible(e.assignees || [], selected)), ws, addDays(ws, 6)),
-    [events, selected, ws],
+  const selMembers = useMemo(() => members.filter((m) => selected.includes(m.id)), [members, selected]);
+  const occ = useMemo(() => expandEvents(events.filter((e) => visible(e.assignees || [], selected)), from, to), [events, selected, from, to]);
+  const cels = useMemo(() => celebrationsIn(selMembers, keys), [selMembers, keys]);
+  const occOn = (k) => occ.filter((o) => o.date === k);
+  const celsOn = (k) => cels.filter((c) => c.date === k);
+  const tasksOn = (k) => tasks.filter((t) => visible(t.assignees || [], selected) && taskOnDate(t, k));
+
+  const step = (dir) => {
+    if (view === 'month') {
+      const n = new Date(d0.getFullYear(), d0.getMonth() + dir, 1);
+      setDay(`${n.getFullYear()}-${pad(n.getMonth() + 1)}-01`);
+    } else setDay(addDays(day, dir * 7));
+  };
+  const label = view === 'month' ? `${MONTHS[d0.getMonth()]} ${d0.getFullYear()}` : shortRange(ws, addDays(ws, 6));
+
+  const agenda = (
+    <DayAgenda day={day} today={today} now={now} occ={occOn(day)} cels={celsOn(day)} tasks={tasksOn(day)}
+      members={members} onOpenEvent={onOpenEvent} onToggleTask={onToggleTask} canToggle={canToggle} />
   );
-  const cels = useMemo(() => celebrationsWeek(members.filter((m) => selected.includes(m.id)), ws), [members, selected, ws]);
-  const dayCels = (k) => cels.filter((c) => c.date === k);
-  const dayTasks = (k) => tasks.filter((t) => visible(t.assignees || [], selected) && taskOnDate(t, k));
-
-  const dayItems = occ.filter((o) => o.date === day);
-  const tasksToday = dayTasks(day);
 
   return (
-    <div className="stack">
-      <Segmented value={view} onChange={setView} options={[['day', 'Deň'], ['week', 'Týždeň']]} />
-
-      <div className="week-nav">
-        <button className="icon-btn" aria-label="Predchádzajúci týždeň" onClick={() => setDay(addDays(day, -7))}><Chevron dir="left" /></button>
-        <span className="week-label">{formatWeek(ws)}</span>
-        <button className="icon-btn" aria-label="Nasledujúci týždeň" onClick={() => setDay(addDays(day, 7))}><Chevron dir="right" /></button>
-        {day !== today && (
-          <button className="link today-link" onClick={() => setDay(today)}>Dnes</button>
-        )}
+    <div className="stack-sm cal">
+      <div className="cal-controls">
+        <button className="icon-btn" aria-label={view === 'month' ? 'Predchádzajúci mesiac' : 'Predchádzajúci týždeň'} onClick={() => step(-1)}><Chevron dir="left" /></button>
+        <button className="cal-label" onClick={() => setDay(today)} title="Prejsť na dnešok">{label}</button>
+        <button className="icon-btn" aria-label={view === 'month' ? 'Nasledujúci mesiac' : 'Nasledujúci týždeň'} onClick={() => step(1)}><Chevron dir="right" /></button>
+        <div className="seg-small" role="tablist">
+          {[['day', 'Deň'], ['week', 'Týždeň'], ['month', 'Mesiac']].map(([v, l]) => (
+            <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{l}</button>
+          ))}
+        </div>
       </div>
 
       {view === 'day' && (
         <>
           <div className="day-strip">
-            {week.map((k, i) => {
-              const has = occ.some((o) => o.date === k) || dayTasks(k).length > 0 || dayCels(k).length > 0;
+            {keys.map((k, i) => {
+              const has = occOn(k).length > 0 || tasksOn(k).length > 0 || celsOn(k).length > 0;
+              const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : ''].join(' ');
               return (
-                <button key={k} className={`day-cell ${k === day ? 'on' : ''} ${k === today ? 'today' : ''}`} onClick={() => setDay(k)} aria-label={formatDay(k, today)} aria-pressed={k === day}>
-                  <span className="dc-label">{DAY_SHORT[i]}</span>
+                <button key={k} className={`day-cell ${cls}`} onClick={() => setDay(k)} aria-label={formatDay(k, today)} aria-pressed={k === day}>
+                  <span className="dc-label">{k === today ? 'Dnes' : DAY_SHORT[i]}</span>
                   <span className="dc-date">{fromKey(k).getDate()}</span>
                   <span className={`dc-dot ${has ? 'has' : ''}`} />
                 </button>
               );
             })}
           </div>
-
-          <p className="section-title">{formatDay(day, today)}</p>
-
-          {dayCels(day).map((c) => (
-            <div key={c.key} className={`card celeb-card ${c.kind}`}>
-              <span className="celeb-icon"><CelebIcon kind={c.kind} /></span>
-              <div className="grow"><strong>{c.label}</strong>{c.sub && <span className="muted small">{c.sub}</span>}</div>
-              <Avatar member={c.member} size={32} />
-            </div>
-          ))}
-
-          {dayItems.length === 0 && tasksToday.length === 0 && dayCels(day).length === 0 && (
-            <div className="card empty-small">Pre vybraných členov nie je v tento deň nič naplánované.</div>
-          )}
-
-          {dayItems.map((o) => (
-            <button key={o.key} className="card event-card" onClick={() => onOpenEvent(o)}>
-              <div className="ev-time"><strong>{occTime(o)[0]}</strong><span className="muted small">{occTime(o)[1]}</span></div>
-              <div className="grow">
-                <strong className="ev-title">{occTitle(o)}</strong>
-                <div className="ev-meta">
-                  <TypeTag type={o.type} />
-                  {o.repeat && <span className="muted small">{repeatText(o.repeat)}</span>}
-                  {o.moved && <span className="muted small">presunuté</span>}
-                  <span className="push-right"><AvatarStack ids={o.assignees} members={members} /></span>
-                </div>
-              </div>
-            </button>
-          ))}
-
-          {tasksToday.length > 0 && (
-            <>
-              <p className="section-title small-title">Úlohy</p>
-              {tasksToday.map((t) => {
-                const done = Boolean(t.completions?.[day]);
-                return (
-                  <div key={t.id} className="card task-row">
-                    <button className={`check ${done ? 'on' : ''}`} disabled={!canToggle(t)} aria-pressed={done}
-                      aria-label={`${done ? 'Označiť ako nesplnenú' : 'Označiť ako splnenú'}: ${t.title}`} onClick={() => onToggleTask(t, day, !done)}>
-                      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg></span>
-                    </button>
-                    <span className={`grow task-title ${done ? 'done' : ''}`}>{t.title}</span>
-                    <AvatarStack ids={t.assignees} members={members} />
-                  </div>
-                );
-              })}
-            </>
-          )}
+          {day !== today && <p className="section-title">{formatDay(day, today)}</p>}
+          {agenda}
         </>
       )}
 
-      {view === 'week' && (
-        <div className="stack-sm">
-          {week.map((k, i) => {
-            const items = occ.filter((o) => o.date === k);
-            const tc = dayTasks(k).length;
-            return (
-              <button key={k} className={`card week-row ${k === today ? 'today' : ''}`} onClick={() => { setDay(k); setView('day'); }}>
-                <div className="wr-day"><span className="muted small">{DAY_SHORT[i]}</span><strong>{fromKey(k).getDate()}</strong></div>
-                <div className="grow wr-items">
-                  {items.length === 0 && tc === 0 && dayCels(k).length === 0 && <span className="muted small">Voľno</span>}
-                  {dayCels(k).map((c) => (
-                    <span key={c.key} className={`wr-item celeb ${c.kind}`}><span className="wr-text"><CelebIcon kind={c.kind} /> {c.label}{c.sub ? ` (${c.sub})` : ''}</span></span>
-                  ))}
-                  {items.map((o) => (
-                    <span key={o.key} className="wr-item"><span className="wr-text"><b>{occTime(o)[0] === 'do' ? `do ${o.end}` : occTime(o)[0]}</b> {occTitle(o)}</span><AvatarStack ids={o.assignees} members={members} size={20} /></span>
-                  ))}
-                  {tc > 0 && <span className="muted small">{tc === 1 ? '1 úloha' : tc < 5 ? `${tc} úlohy` : `${tc} úloh`}</span>}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+      {view === 'week' && keys.map((k, i) => {
+        const items = occOn(k).sort((a, b) => (isAllDay(a) === isAllDay(b) ? sortKey(a).localeCompare(sortKey(b)) : isAllDay(a) ? -1 : 1));
+        const cs = celsOn(k);
+        const tc = tasksOn(k).length;
+        const cls = k === today ? 'today' : k < today ? 'past' : '';
+        if (!items.length && !cs.length && !tc) {
+          return (
+            <button key={k} className={`week-empty ${cls}`} onClick={() => { setDay(k); setView('day'); }}>
+              <span>{k === today ? 'Dnes' : DAY_SHORT[i]} {fromKey(k).getDate()}</span><span className="muted">Voľno</span>
+            </button>
+          );
+        }
+        return (
+          <button key={k} className={`week-row2 ${cls}`} onClick={() => { setDay(k); setView('day'); }}>
+            <div className="wr-day"><span className="wr-lbl">{k === today ? 'Dnes' : DAY_SHORT[i]}</span><strong>{fromKey(k).getDate()}</strong></div>
+            <div className="wr-items">
+              {cs.map((c) => (
+                <span key={c.key} className={`wr-line celeb ${c.kind}`}><span className="wr-text">{c.label}{c.sub ? ` (${c.sub})` : ''}</span><AvatarStack ids={[c.member.id]} members={members} size={20} /></span>
+              ))}
+              {items.map((o) => (
+                <span key={o.key} className="wr-line"><b>{isAllDay(o) ? 'celý deň' : timeLabel(o).replace(/–.*/, '')}</b><span className="wr-text">{occTitle(o)}</span><AvatarStack ids={o.assignees} members={members} size={20} /></span>
+              ))}
+              {tc > 0 && <span className="task-badge">{tc === 1 ? '1 úloha' : tc < 5 ? `${tc} úlohy` : `${tc} úloh`}</span>}
+            </div>
+          </button>
+        );
+      })}
+
+      {view === 'month' && (
+        <>
+          <div className="card month-card">
+            <div className="month-head">{DAY_SHORT.map((d) => <span key={d}>{d}</span>)}</div>
+            <div className="month-grid">
+              {keys.map((k) => {
+                const inMonth = k.slice(0, 7) === monthStart.slice(0, 7);
+                const os = occOn(k);
+                const multi = os.find((o) => o.span);
+                const dots = Math.min(os.filter((o) => !o.span).length, 3);
+                const cls = [inMonth ? '' : 'out', k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : ''].join(' ');
+                return (
+                  <button key={k} className={`m-cell ${cls}`} onClick={() => setDay(k)} aria-label={formatDay(k, today)} aria-pressed={k === day}>
+                    <span className="m-num">{fromKey(k).getDate()}</span>
+                    <span className="m-dots">
+                      {celsOn(k).length > 0 && <i className="celeb" />}
+                      {Array.from({ length: dots }, (_, j) => <i key={j} />)}
+                    </span>
+                    {multi && <span className={`m-bar ${multi.span.index === 1 ? 'first' : ''} ${multi.span.index === multi.span.total ? 'last' : ''}`} />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="month-legend">
+            <span><i /> udalosti</span><span><i className="celeb" /> narodeniny, meniny</span><span><i className="bar" /> viac dní</span>
+          </div>
+          <p className="section-title">{formatDay(day, today)}</p>
+          {agenda}
+        </>
       )}
     </div>
   );

@@ -206,3 +206,82 @@ input[type=range] { accent-color: var(--accent); height: 32px; }
 .member-row .grow { padding-top: 2px; }
 .edit-btn { margin: -8px -10px 0 0; color: var(--muted); border-radius: 12px; }
 .edit-btn:hover { color: var(--accent); background: var(--bg); }
+
+/* 0.8.0: prehľadnejší kalendár */
+.cal { gap: 10px; }
+.cal-controls { display: flex; align-items: center; gap: 2px; }
+.cal-controls .icon-btn { width: 36px; height: 40px; color: var(--ink); }
+.cal-label { flex: 1; font-size: 14px; font-weight: 700; white-space: nowrap; min-height: 40px; border-radius: 10px; }
+.cal-label:hover { background: #fff; }
+.seg-small { display: flex; background: var(--soft); border-radius: 10px; padding: 3px; margin-left: 4px; }
+.seg-small button { height: 34px; padding: 0 9px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.seg-small button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(28,34,48,.08); }
+
+.day-strip { gap: 5px; }
+.day-cell { height: 58px; border-radius: 12px; box-shadow: none !important; }
+.day-cell.past { background: transparent; color: #9AA3B2; }
+.day-cell.on { background: var(--ink); color: #fff; }
+.day-cell.today { background: var(--accent); color: #fff; }
+.day-cell.today .dc-dot.has, .day-cell.on .dc-dot.has { background: #fff; }
+
+.agenda-title { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+.agenda-card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(28,34,48,.06); }
+.agenda-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 12px; text-align: left; border-bottom: 1px solid #EEF1F5; }
+.agenda-row:last-child { border-bottom: 0; }
+button.agenda-row:hover { background: #F8FAFC; }
+.agenda-row.past { opacity: .45; }
+.agenda-bar { width: 4px; align-self: stretch; border-radius: 2px; flex-shrink: 0; margin: 2px 0; }
+.agenda-time { width: 78px; flex-shrink: 0; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.agenda-text { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agenda-text b { font-weight: 700; }
+.agenda-text .muted { font-weight: 500; }
+.agenda-text.done b { text-decoration: line-through; color: var(--muted); }
+.agenda-icon { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.agenda-icon.birthday { background: #FCE7F3; color: #9D174D; }
+.agenda-icon.nameday { background: #FEF3C7; color: #92400E; }
+.now-line { display: flex; align-items: center; gap: 8px; height: 22px; padding: 0 12px; }
+.now-line span { font-size: 11px; font-weight: 800; color: #DC2626; font-variant-numeric: tabular-nums; }
+.now-line i { flex: 1; height: 2px; background: #DC2626; border-radius: 1px; }
+.mini-check { width: 44px; height: 44px; margin: -6px -10px -6px -12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mini-check > span { width: 22px; height: 22px; border-radius: 7px; border: 2px solid #9AA3B2; display: flex; align-items: center; justify-content: center; color: transparent; }
+.mini-check.on > span { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mini-check:disabled > span { opacity: .5; }
+
+.week-row2 { display: flex; gap: 12px; width: 100%; text-align: left; background: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(28,34,48,.06); }
+.week-row2.past, .week-empty.past { background: transparent; box-shadow: none; opacity: .55; }
+.week-row2.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.wr-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+.week-row2.today .wr-lbl, .week-empty.today span:first-child { color: var(--accent); }
+.wr-items { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; justify-content: center; }
+.wr-line { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.wr-line b { min-width: 52px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wr-line .wr-text { flex: 1; min-width: 0; }
+.wr-line.celeb { font-weight: 700; }
+.wr-line.celeb.birthday { color: #9D174D; }
+.wr-line.celeb.nameday { color: #92400E; }
+.wr-line .avatar-stack > span { border-width: 1.5px; margin-left: -5px; }
+.wr-line .avatar-stack > span:first-child { margin-left: 0; }
+.task-badge { align-self: flex-start; font-size: 11px; font-weight: 700; color: var(--ink-2); background: var(--soft); border-radius: 10px; padding: 2px 8px; }
+.week-empty { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 34px; padding: 4px 12px; background: #fff; border-radius: 12px; font-size: 12px; font-weight: 700; }
+.week-empty span:first-child { min-width: 44px; text-align: center; color: var(--muted); }
+.week-empty .muted { font-weight: 500; }
+
+.month-card { padding: 10px 6px 6px; }
+.month-head { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.m-cell { position: relative; height: 48px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: 3px; }
+.m-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+.m-cell.past .m-num { color: #9AA3B2; }
+.m-cell.out .m-num { color: #C9CFD9; font-weight: 600; }
+.m-cell.on .m-num { background: var(--ink); color: #fff; }
+.m-cell.today .m-num { background: var(--accent); color: #fff; }
+.m-dots { display: flex; gap: 2px; height: 5px; }
+.m-dots i, .month-legend i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.m-dots i.celeb, .month-legend i.celeb { background: #DB2777; }
+.m-bar { position: absolute; left: 0; right: 0; bottom: 2px; height: 4px; background: #5EEAD4; }
+.m-bar.first { left: 4px; border-radius: 3px 0 0 3px; }
+.m-bar.last { right: 4px; border-radius: 0 3px 3px 0; }
+.m-bar.first.last { border-radius: 3px; }
+.month-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--muted); padding: 0 4px; }
+.month-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.month-legend i.bar { width: 14px; height: 4px; border-radius: 2px; background: #5EEAD4; }
