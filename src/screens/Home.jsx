@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { watchFamily, watchMembers, watchTasks, watchEvents, setTaskDone } from '../data';
 import { todayKey } from '../dates';
-import { Avatar, errorText } from '../ui.jsx';
+import { Avatar, Sheet, errorText } from '../ui.jsx';
 
 const toggleIn = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 import Family from './Family.jsx';
-import Calendar from './Calendar.jsx';
+import Calendar, { EventList } from './Calendar.jsx';
 import Tasks from './Tasks.jsx';
 import AddSheet from './AddSheet.jsx';
 import EventSheet from './EventSheet.jsx';
@@ -27,6 +27,7 @@ export default function Home({ user, profile }) {
   const [view, setView] = useState('day');
   const [day, setDay] = useState(todayKey());
   const [adding, setAdding] = useState(false);
+  const [searching, setSearching] = useState(false);
   const [editing, setEditing] = useState(null); // { kind, item }
   const [openEvent, setOpenEvent] = useState(null);
   const [toast, setToast] = useState('');
@@ -82,6 +83,11 @@ export default function Home({ user, profile }) {
         {tab === 'family' && <Family user={user} profile={profile} family={family} members={members} me={me} />}
       </main>
 
+      {tab === 'cal' && (
+        <button className={`fab fab-search ${canCreate ? '' : 'alone'}`} aria-label="Hľadať udalosti" onClick={() => setSearching(true)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        </button>
+      )}
       {tab !== 'family' && canCreate && me && (
         <button className="fab" aria-label={tab === 'cal' && isParent ? 'Pridať udalosť alebo úlohu' : 'Pridať úlohu'} onClick={() => setAdding(true)}>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -102,6 +108,11 @@ export default function Home({ user, profile }) {
           defaultKind={tab === 'cal' ? 'event' : 'task'} taskOnly={tab === 'tasks'}
           onClose={() => setAdding(false)}
           onSaved={(msg, kind, date) => { setAdding(false); flash(msg); if (kind === 'event') { setTab('cal'); setDay(date); setView('day'); } }} />
+      )}
+      {searching && (
+        <Sheet title="Hľadať udalosti" onClose={() => setSearching(false)}>
+          <EventList events={events} selected={selected} members={members} today={todayKey()} onOpenEvent={setOpenEvent} />
+        </Sheet>
       )}
       {openEvent && (
         <EventSheet familyId={fid} occ={openEvent} isParent={isParent} members={members}

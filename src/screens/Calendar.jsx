@@ -128,7 +128,7 @@ const norm = (t) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 const LIST_STEP = 60;
 
 // Zoznam udalostí s vyhľadávaním a filtrom typu (rok dopredu, voliteľne rok dozadu)
-function EventList({ events, selected, members, today, onOpenEvent }) {
+export function EventList({ events, selected, members, today, onOpenEvent }) {
   const [q, setQ] = useState('');
   const [type, setType] = useState('all');
   const [past, setPast] = useState(false);
@@ -241,29 +241,16 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
 
   return (
     <div className="stack-sm cal">
-      <div className="cal-controls">
-        {view !== 'list' ? (
-          <>
-            <button className="icon-btn" aria-label={view === 'month' ? 'Predchádzajúci mesiac' : 'Predchádzajúci týždeň'} onClick={() => step(-1)}><Chevron dir="left" /></button>
-            <button className="cal-label" onClick={() => setDay(today)} title="Prejsť na dnešok">{label}</button>
-            <button className="icon-btn" aria-label={view === 'month' ? 'Nasledujúci mesiac' : 'Nasledujúci týždeň'} onClick={() => step(1)}><Chevron dir="right" /></button>
-          </>
-        ) : <span className="cal-label list-label">Zoznam udalostí</span>}
-        <label className="view-select">
-          <span className="sr-only">Zobrazenie</span>
-          <select value={view} onChange={(e) => setView(e.target.value)}>
-            <option value="day">Deň</option>
-            <option value="week">Týždeň</option>
-            <option value="month">Mesiac</option>
-            <option value="list">Zoznam</option>
-          </select>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </label>
+      <div className="seg-full" role="tablist" aria-label="Zobrazenie">
+        {[['day', 'Deň'], ['week', 'Týždeň'], ['month', 'Mesiac']].map(([v, l]) => (
+          <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{l}</button>
+        ))}
       </div>
-
-      {view === 'list' && (
-        <EventList events={events} selected={selected} members={members} today={today} onOpenEvent={onOpenEvent} />
-      )}
+      <div className="cal-controls">
+        <button className="icon-btn" aria-label={view === 'month' ? 'Predchádzajúci mesiac' : 'Predchádzajúci týždeň'} onClick={() => step(-1)}><Chevron dir="left" /></button>
+        <button className="cal-label" onClick={() => setDay(today)} title="Prejsť na dnešok">{label}</button>
+        <button className="icon-btn" aria-label={view === 'month' ? 'Nasledujúci mesiac' : 'Nasledujúci týždeň'} onClick={() => step(1)}><Chevron dir="right" /></button>
+      </div>
 
       {view === 'day' && (
         <>

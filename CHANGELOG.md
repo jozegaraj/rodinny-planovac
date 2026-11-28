@@ -1,5 +1,13 @@
 # Prehľad verzií
 
+## 0.9.1 – pripravuje sa (zatiaľ nezverejnené)
+
+- **Prepínač Deň / Týždeň / Mesiac** je opäť priamo viditeľný, v samostatnom riadku
+  cez celú šírku. Pod ním sú šípky s obdobím.
+- **Vyhľadávanie udalostí lupou:** zobrazenie Zoznam sa nahrádza okrúhlym tlačidlom
+  s lupou nad tlačidlom + (len na karte Kalendár). Otvorí zoznam s vyhľadávaním,
+  filtrom typu a minulými termínmi.
+
 ## 0.9.0 – 28. 11. 2026
 
 - **Tlačidlo + podľa karty:** v Kalendári sa predvolene pridáva **udalosť**
