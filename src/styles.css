@@ -359,3 +359,15 @@ button.agenda-row:hover { background: #F8FAFC; }
 .install-actions { display: flex; gap: 8px; }
 .install-actions .btn { flex: 1; }
 .install-steps { margin: 4px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.4; }
+
+/* 0.10.4: farby typov v mesiaci */
+.m-dots { height: 6px; gap: 3px; }
+.m-dots i, .month-legend i { width: 6px; height: 6px; }
+.m-dots i.kruzok, .month-legend i.kruzok { background: #0D9488; }
+.m-dots i.lekar, .month-legend i.lekar { background: #DC2626; }
+.m-dots i.ine, .month-legend i.ine { background: #64748B; }
+.m-dots i.celeb, .month-legend i.celeb { background: #F59E0B; }
+.m-bar.kruzok { background: #5EEAD4; }
+.m-bar.lekar { background: #FCA5A5; }
+.m-bar.ine { background: #CBD5E1; }
+.month-legend i.bar { background: #CBD5E1; }

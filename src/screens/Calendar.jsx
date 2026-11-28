@@ -9,6 +9,7 @@ const TYPE_COLOR = { kruzok: '#0D9488', lekar: '#DC2626', ine: '#64748B' };
 const visible = (ids, selected) => ids.some((id) => selected.includes(id));
 const pad = (n) => String(n).padStart(2, '0');
 const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const TYPE_ORDER = ['kruzok', 'lekar', 'ine'];
 const shortRange = (a, b) => { const x = fromKey(a), y = fromKey(b); return `${x.getDate()}. ${x.getMonth() + 1}. – ${y.getDate()}. ${y.getMonth() + 1}.`; };
 
 export function taskOnDate(t, k) {
@@ -310,23 +311,26 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
                 if (!inMonth) return <span key={k} className="m-cell blank" aria-hidden="true" />;
                 const os = occOn(k);
                 const multi = os.find((o) => o.span);
-                const dots = Math.min(os.filter((o) => !o.span).length, 3);
+                // každý typ, ktorý v ten deň je, dostane bodku; zvyšok doplníme do max. 3
+                const types = os.filter((o) => !o.span).map((o) => (TYPE_ORDER.includes(o.type) ? o.type : 'ine')).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
+                const uniq = [...new Set(types)];
+                const dots = [...uniq, ...types.filter((t, j) => types.indexOf(t) !== j)].slice(0, 3).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
                 const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : ''].join(' ');
                 return (
                   <button key={k} className={`m-cell ${cls}`} onClick={() => setDay(k)} aria-label={formatDay(k, today)} aria-pressed={k === day}>
                     <span className="m-num">{fromKey(k).getDate()}</span>
                     <span className="m-dots">
                       {celsOn(k).length > 0 && <i className="celeb" />}
-                      {Array.from({ length: dots }, (_, j) => <i key={j} />)}
+                      {dots.map((t, j) => <i key={j} className={t} />)}
                     </span>
-                    {multi && <span className={`m-bar ${multi.span.index === 1 ? 'first' : ''} ${multi.span.index === multi.span.total ? 'last' : ''}`} />}
+                    {multi && <span className={`m-bar ${TYPE_ORDER.includes(multi.type) ? multi.type : 'ine'} ${multi.span.index === 1 ? 'first' : ''} ${multi.span.index === multi.span.total ? 'last' : ''}`} />}
                   </button>
                 );
               })}
             </div>
           </div>
           <div className="month-legend">
-            <span><i /> udalosti</span><span><i className="celeb" /> narodeniny, meniny</span><span><i className="bar" /> viac dní</span>
+            <span><i className="kruzok" /> krúžok</span><span><i className="lekar" /> lekár</span><span><i className="ine" /> iné</span><span><i className="celeb" /> narodeniny, meniny</span><span><i className="bar" /> viac dní (farba podľa typu)</span>
           </div>
           <p className="section-title">{formatDay(day, today)}</p>
           {agenda}

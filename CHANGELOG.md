@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.10.4 – 28. 11. 2026
+- Mesačný kalendár zobrazuje len dni daného mesiaca, dni zo susedných mesiacov ostávajú prázdne.
+- Bodky v mesiaci majú farbu podľa typu: krúžok (tyrkysová), lekár (červená), iné (sivá), narodeniny a meniny (oranžová). Každý typ, ktorý v daný deň je, má svoju bodku.
+- Pruh viacdňovej udalosti má tiež farbu podľa typu. Legenda pod kalendárom je doplnená.
+
 ## 0.10.3 – 28. 11. 2026
 - Nová karta v kalendári „Pridajte si aplikáciu do telefónu“ (len v mobile, kým aplikácia nie je nainštalovaná). Tlačidlo „Ako na to“ ukáže postup pre Android alebo iPhone, na Androide ju vie nainštalovať aj jedným ťuknutím. „Teraz nie“ kartu skryje.
 - Rovnaký postup je vždy dostupný v záložke Rodina cez tlačidlo „Pridať aplikáciu do telefónu“.
