@@ -97,7 +97,7 @@ export function MemberChips({ members, selected, onToggle, onSetAll }) {
         const on = selected.includes(m.id);
         return (
           <button key={m.id} type="button" className={`fp ${on ? 'on' : ''}`} aria-pressed={on} aria-label={m.name} title={m.name} onClick={() => onToggle(m.id)}>
-            <span className="fp-ring"><Avatar member={m} size={44} />{on && <span className="fp-check"><CheckMark /></span>}</span>
+            <span className="fp-ring"><Avatar member={m} size={40} />{on && <span className="fp-check"><CheckMark /></span>}</span>
             {names && <span className="fp-name">{m.name}</span>}
           </button>
         );

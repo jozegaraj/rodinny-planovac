@@ -1,5 +1,9 @@
 # Prehľad verzií
 
+## 0.11.4 – 29. 11. 2026
+- Výber „pre koho“ sa prispôsobí šírke obrazovky. Aj na užšom telefóne (napr. Samsung Galaxy XCover Pro) sa 6 členov zmestí do jedného radu bez posúvania.
+- Kolieska sú o trochu menšie, mená pod nimi drobnejšie.
+
 ## 0.11.3 – 29. 11. 2026
 - Vo výbere „pre koho“ sú mená pod kolieskami len vtedy, keď niektorý člen nemá fotku. Keď majú fotku všetci, zobrazia sa len fotky a výber je nižší.
 - Odstránená voľba „Všetci“.
