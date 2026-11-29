@@ -3,7 +3,7 @@ import { deleteTask } from '../data';
 import { taskOccurrence, todayKey, formatDay, shortDate, addDays } from '../dates';
 
 const DONE_DAYS = 7; // ako dlho sa ukazujú splnené úlohy
-import { AvatarStack, Sheet, ConfirmButton, errorText } from '../ui.jsx';
+import { AvatarStack, Sheet, ConfirmButton, errorText, LinkedText } from '../ui.jsx';
 
 const visible = (ids, selected) => ids.some((id) => selected.includes(id));
 const plural = (n) => (n === 1 ? '1 nesplnená úloha' : n >= 2 && n <= 4 ? `${n} nesplnené úlohy` : `${n} nesplnených úloh`);
@@ -22,6 +22,7 @@ function TaskRow({ t, members, canToggle, onToggle, onOpen, today }) {
         <span className={`small ${late ? 'late' : 'muted'}`}>
           {when}{t.repeat ? ` · ${t.repeat.freq === 'daily' ? 'každý deň' : 'každý týždeň'}` : ''}
           {t.occ.prevDone ? ` · minulý termín splnený` : ''}
+          {t.note ? <span className="note-flag" aria-label={/https?:\/\/|www\./i.test(t.note) ? 'má odkaz' : 'má popis'}> · {/https?:\/\/|www\./i.test(t.note) ? '🔗 odkaz' : '📝 popis'}</span> : null}
         </span>
       </button>
       <AvatarStack ids={t.assignees} members={members} size={28} />
@@ -74,6 +75,7 @@ export default function Tasks({ familyId, tasks, members, selected, me, canToggl
               {open.repeat && Object.keys(open.completions || {}).length > 0 && (
                 <div className="muted small">Splnené: {Object.keys(open.completions).sort().slice(-5).map(shortDate).join(', ')}</div>
               )}
+              {open.note && <LinkedText text={open.note} className="task-note" />}
               <div className="member-line"><AvatarStack ids={open.assignees} members={members} /> <span className="muted small">{open.assignees.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ')}</span></div>
             </div>
             {me.role === 'parent' && (

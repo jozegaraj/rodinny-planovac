@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.11.0 – 29. 11. 2026
+- Úlohy majú nové nepovinné pole „Popis a odkazy“ na dlhší text na viac riadkov.
+- Odkazy v popise (https://… aj www.…) sú klikateľné a otvoria sa v novom okne.
+- V zozname úloh je pri úlohe s popisom značka „📝 popis“, pri úlohe s odkazom „🔗 odkaz“.
+
 ## 0.10.5 – 28. 11. 2026
 - Nová ikona aplikácie: biely domček s okienkami ako dni v kalendári, jeden deň zvýraznený oranžovou.
 - Samostatné verzie ikony pre Android (prispôsobivá ikona) a iPhone (bez bielych rohov).

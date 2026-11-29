@@ -371,3 +371,10 @@ button.agenda-row:hover { background: #F8FAFC; }
 .m-bar.lekar { background: #FCA5A5; }
 .m-bar.ine { background: #CBD5E1; }
 .month-legend i.bar { background: #CBD5E1; }
+
+/* 0.11.0: popis úlohy s odkazmi */
+textarea { font: inherit; width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; resize: vertical; min-height: 76px; font-size: 16px; background: #fff; color: var(--ink); }
+textarea:focus { outline: none; border-color: var(--accent); }
+.linked-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.linked-text a { color: var(--accent-dark); text-decoration: underline; font-weight: 600; }
+.task-note { background: var(--bg, #F4F6FA); border-radius: 12px; padding: 10px 12px; font-size: 15px; }

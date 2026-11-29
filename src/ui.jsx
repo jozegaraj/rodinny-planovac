@@ -120,3 +120,22 @@ export function ConfirmButton({ label, confirmLabel, onConfirm, className = 'btn
 export function VersionInfo() {
   return <p className="version">Verzia {__APP_VERSION__} · {__BUILD_DATE__}</p>;
 }
+
+// Text s klikateľnými odkazmi (https://…, www.…), zachová riadky
+const URL_RE = /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi;
+export function LinkedText({ text, className = '' }) {
+  if (!text) return null;
+  const parts = [];
+  let last = 0;
+  for (const m of text.matchAll(URL_RE)) {
+    let url = m[0];
+    const trail = url.match(/[.,;:!?)\]]+$/);
+    if (trail) url = url.slice(0, -trail[0].length);
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    const href = /^https?:/i.test(url) ? url : `https://${url}`;
+    parts.push(<a key={m.index} href={href} target="_blank" rel="noopener noreferrer">{url}</a>);
+    last = m.index + url.length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return <div className={`linked-text ${className}`}>{parts}</div>;
+}

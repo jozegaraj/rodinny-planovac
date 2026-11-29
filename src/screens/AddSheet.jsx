@@ -17,6 +17,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
   const startDate = edit ? (ev ? it.date : it.due) : initialDate;
   const [kind, setKind] = useState(edit?.kind || (isParent && !taskOnly ? defaultKind : 'task'));
   const [title, setTitle] = useState(it.title || '');
+  const [note, setNote] = useState(it.note || '');
   const [type, setType] = useState(it.type || 'kruzok');
   const [who, setWho] = useState(it.assignees || (isParent ? [] : [me.id]));
   const [date, setDate] = useState(startDate);
@@ -50,7 +51,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
     setBusy(true); setErr('');
     try {
       if (kind === 'task') {
-        const data = { title: title.trim(), assignees: who, due: date, repeat: repeat === 'none' ? null : { freq: repeat } };
+        const data = { title: title.trim(), note: note.trim() || null, assignees: who, due: date, repeat: repeat === 'none' ? null : { freq: repeat } };
         if (edit) await updateTask(familyId, it.id, data);
         else await addTask(familyId, data, me.id);
       } else {
@@ -82,6 +83,13 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         <label className="field">Názov
           <input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'task' ? 'napr. Vyniesť smeti' : 'napr. Plávanie'} />
         </label>
+
+        {kind === 'task' && (
+          <label className="field">Popis a odkazy <span className="muted small">(nepovinné)</span>
+            <textarea rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)}
+              placeholder="napr. podrobnosti alebo odkaz https://…" />
+          </label>
+        )}
 
         {kind === 'event' && (
           <div className="field-group">
