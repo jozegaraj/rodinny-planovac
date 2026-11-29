@@ -1,6 +1,8 @@
 # Prehľad verzií
 
-## 0.11.5 – 29. 11. 2026
+## 0.12.0 – 29. 11. 2026
+- V kalendári sú štátne sviatky a dni pracovného pokoja v SR podľa platného zákona č. 241/1993 Z. z. Dni pracovného pokoja majú červené číslo v mesiaci, v týždni aj v páse dní. V detaile dňa je pri nich názov sviatku a poznámka „deň pracovného pokoja“.
+- Štátne sviatky, ktoré nie sú dňami pracovného pokoja (1. 9., 28. 10., 17. 11. a v roku 2026 aj 8. 5. a 15. 9.), majú poznámku „štátny sviatok, pracovný deň“ a červené číslo nemajú.
 - Nové poradie vo formulári udalosti: najprv dátum, potom čas.
 - „Viac dní“ je zbalený odkaz „＋ Trvá viac dní“ hneď pod dátumom. Po ťuknutí pribudne „Do dátumu“ a dá sa vrátiť cez „✕ Len jeden deň“.
 - Čas sa vyberá prepínačom „Od – do“ alebo „Celý deň“. Pri „Od – do“ sa pod ním zobrazia časy. Zmizli dva prepínače nad dátumom, takže formulár je kratší.
