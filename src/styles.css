@@ -404,11 +404,11 @@ textarea:focus { outline: none; border-color: var(--accent); }
 .agenda-icon.holiday { background: #FEE2E2; color: #B91C1C; }
 .hol-row:not(.off) .agenda-icon.holiday { background: #E3E7EF; color: #3A4252; }
 .m-cell.holiday .m-num, .day-cell.holiday .dc-date, .week-row2.holiday .wr-day strong, .week-empty.holiday span:first-child { color: #B91C1C; }
-.m-cell.holiday.on .m-num, .day-cell.holiday.on .dc-date { color: #fff; }
+.m-cell.holiday.on .m-num, .day-cell.holiday.on .dc-date { color: #FF7A7A; }
 .wr-line.hol { color: #B91C1C; font-weight: 700; }
 .hol-name { color: #B91C1C; font-weight: 700; font-size: 13px; }
 .month-legend .hol-num { color: #B91C1C; font-weight: 800; font-size: 12px; }
-.m-cell.holiday.today .m-num, .day-cell.holiday.today .dc-date { color: #fff; }
+.m-cell.holiday.today .m-num, .day-cell.holiday.today .dc-date { color: #FECACA; }
 
 /* 0.12.0: víkend */
 .month-head span.weekend { color: var(--accent-dark); }
