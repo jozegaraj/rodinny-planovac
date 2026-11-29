@@ -108,17 +108,6 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
           </div>
         )}
 
-        {kind === 'event' && (
-          <div className="stack-sm">
-            <button type="button" className="switch-row" role="switch" aria-checked={multi} onClick={() => { setMulti(!multi); setRepeat('none'); }}>
-              <span>Viac dní (napr. tábor, dovolenka)</span><span className={`switch ${multi ? 'on' : ''}`}><span /></span>
-            </button>
-            <button type="button" className="switch-row" role="switch" aria-checked={allDay} onClick={() => setAllDay(!allDay)}>
-              <span>Celý deň (bez času)</span><span className={`switch ${allDay ? 'on' : ''}`}><span /></span>
-            </button>
-          </div>
-        )}
-
         <div className="row-fields">
           <label className="field grow-field">{kind === 'task' ? 'Termín' : multi ? 'Od dátumu' : 'Dátum'}
             <input type="date" required value={date} onChange={(e) => changeDate(e.target.value)} />
@@ -129,6 +118,18 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
             </label>
           )}
         </div>
+        {kind === 'event' && (
+          <button type="button" className="note-toggle" onClick={() => { setMulti(!multi); setRepeat('none'); }}>
+            {multi ? '✕ Len jeden deň' : '＋ Trvá viac dní (napr. tábor, dovolenka)'}
+          </button>
+        )}
+
+        {kind === 'event' && (
+          <div className="field-group">
+            <span className="field-label">Čas</span>
+            <Segmented value={allDay ? 'allday' : 'time'} onChange={(v) => setAllDay(v === 'allday')} options={[['time', 'Od – do'], ['allday', 'Celý deň']]} />
+          </div>
+        )}
         {kind === 'event' && !allDay && (
         <div className="row-fields">
               <label className="field grow-field">{multi ? 'Začiatok (prvý deň)' : 'Od'}

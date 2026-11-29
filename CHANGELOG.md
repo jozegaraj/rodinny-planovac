@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.11.5 – 29. 11. 2026
+- Nové poradie vo formulári udalosti: najprv dátum, potom čas.
+- „Viac dní“ je zbalený odkaz „＋ Trvá viac dní“ hneď pod dátumom. Po ťuknutí pribudne „Do dátumu“ a dá sa vrátiť cez „✕ Len jeden deň“.
+- Čas sa vyberá prepínačom „Od – do“ alebo „Celý deň“. Pri „Od – do“ sa pod ním zobrazia časy. Zmizli dva prepínače nad dátumom, takže formulár je kratší.
+
 ## 0.11.4 – 29. 11. 2026
 - Výber „pre koho“ sa prispôsobí šírke obrazovky. Aj na užšom telefóne (napr. Samsung Galaxy XCover Pro) sa 6 členov zmestí do jedného radu bez posúvania.
 - Kolieska sú o trochu menšie, mená pod nimi drobnejšie.
