@@ -78,18 +78,25 @@ export function AvatarStack({ ids, members, size = 26 }) {
   );
 }
 
-// Výber členov: filter v kalendári a úlohách, aj výber „pre koho“ vo formulári.
-export function MemberChips({ members, selected, onToggle, compact = false }) {
+// Výber „pre koho“: kolieska s fotkou/iniciálou a menom, na začiatku „Všetci“
+export function MemberChips({ members, selected, onToggle, onSetAll }) {
+  const all = members.length > 1 && members.every((m) => selected.includes(m.id));
   return (
-    <div className="chips" role="group">
+    <div className="face-pick" role="group">
+      {onSetAll && members.length > 1 && (
+        <button type="button" className={`fp ${all ? 'on' : ''}`} aria-pressed={all} onClick={() => onSetAll(!all)}>
+          <span className="fp-ring"><span className="avatar fp-all" style={{ width: 44, height: 44 }} aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="3.2" /><circle cx="17" cy="9.5" r="2.4" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 19a4 4 0 0 1 6.5-3.1" /></svg>
+          </span>{all && <span className="fp-check"><CheckMark /></span>}</span>
+          <span className="fp-name">Všetci</span>
+        </button>
+      )}
       {members.map((m) => {
         const on = selected.includes(m.id);
-        const c = COLORS[m.colorIndex ?? 0] ?? COLORS[0];
         return (
-          <button key={m.id} type="button" aria-pressed={on} onClick={() => onToggle(m.id)}
-            className={`pick-chip ${on ? 'on' : ''}`} style={on ? { borderColor: c.fg, background: c.bg, color: c.fg } : undefined}>
-            {on ? <CheckMark /> : !compact && <Avatar member={m} size={24} />}
-            {m.name}
+          <button key={m.id} type="button" className={`fp ${on ? 'on' : ''}`} aria-pressed={on} aria-label={m.name} onClick={() => onToggle(m.id)}>
+            <span className="fp-ring"><Avatar member={m} size={44} />{on && <span className="fp-check"><CheckMark /></span>}</span>
+            <span className="fp-name">{m.name}</span>
           </button>
         );
       })}

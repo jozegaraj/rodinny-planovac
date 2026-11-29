@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.11.2 – 29. 11. 2026
+- „Pre koho“ v novej aj upravovanej udalosti či úlohe sa vyberá kolieskami s fotkou (alebo iniciálou) a menom pod nimi. Všetci členovia sú v jednom rade.
+- Vybraný člen má tyrkysový rámik a fajku, nevybraný je bledší.
+- Na začiatku radu je koliesko „Všetci“ na rýchle priradenie celej rodine, napríklad pri dovolenke. Opätovné ťuknutie výber zruší.
+
 ## 0.11.1 – 29. 11. 2026
 - Popis s klikateľnými odkazmi majú aj udalosti, napríklad adresu lekára alebo rozpis krúžku. Zobrazí sa v detaile udalosti.
 - Vo formulári je hneď pod názvom zbalený riadok „＋ Pridať popis alebo odkaz“. Pole sa rozbalí až po ťuknutí, takže sa formulár nepredĺži. Pri úprave s existujúcim popisom je pole rozbalené rovno.
