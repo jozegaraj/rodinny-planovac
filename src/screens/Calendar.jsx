@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, DAY_SHORT, fromKey, occTitle } from '../dates';
+import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, DAY_SHORT, fromKey, occTitle, weekday } from '../dates';
 import { AvatarStack, noteFlag } from '../ui.jsx';
 import { celebrationsIn } from '../celebrations.js';
 import { holidayOn } from '../sviatky.js';
@@ -46,6 +46,8 @@ const CheckIcon = () => (
 );
 
 // Program jedného dňa: Celý deň / Program / Úlohy (denný aj mesačný prehľad)
+const isWeekend = (k) => weekday(k) >= 5;
+
 const HolIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" /></svg>
 );
@@ -276,7 +278,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
           <div className="day-strip">
             {keys.map((k, i) => {
               const has = occOn(k).length > 0 || tasksOn(k).length > 0 || celsOn(k).length > 0;
-              const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', holidayOn(k)?.off ? 'holiday' : ''].join(' ');
+              const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', holidayOn(k)?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : ''].join(' ');
               return (
                 <button key={k} className={`day-cell ${cls}`} onClick={() => setDay(k)} aria-label={formatDay(k, today)} aria-pressed={k === day}>
                   <span className="dc-label">{k === today ? 'Dnes' : DAY_SHORT[i]}</span>
@@ -296,7 +298,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
         const cs = celsOn(k);
         const tc = tasksOn(k).length;
         const hol = holidayOn(k);
-        const cls = [k === today ? 'today' : k < today ? 'past' : '', hol?.off ? 'holiday' : ''].join(' ');
+        const cls = [k === today ? 'today' : k < today ? 'past' : '', hol?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : ''].join(' ');
         if (!items.length && !cs.length && !tc) {
           return (
             <button key={k} className={`week-empty ${cls}`} onClick={() => { setDay(k); setView('day'); }}>
@@ -324,18 +326,18 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
       {view === 'month' && (
         <>
           <div className="card month-card">
-            <div className="month-head">{DAY_SHORT.map((d) => <span key={d}>{d}</span>)}</div>
+            <div className="month-head">{DAY_SHORT.map((d, i) => <span key={d} className={i >= 5 ? 'weekend' : ''}>{d}</span>)}</div>
             <div className="month-grid">
               {keys.map((k) => {
                 const inMonth = k.slice(0, 7) === monthStart.slice(0, 7);
-                if (!inMonth) return <span key={k} className="m-cell blank" aria-hidden="true" />;
+                if (!inMonth) return <span key={k} className={`m-cell blank ${isWeekend(k) ? 'weekend' : ''}`} aria-hidden="true" />;
                 const os = occOn(k);
                 const multi = os.find((o) => o.span);
                 // každý typ, ktorý v ten deň je, dostane bodku; zvyšok doplníme do max. 3
                 const types = os.filter((o) => !o.span).map((o) => (TYPE_ORDER.includes(o.type) ? o.type : 'ine')).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
                 const uniq = [...new Set(types)];
                 const dots = [...uniq, ...types.filter((t, j) => types.indexOf(t) !== j)].slice(0, 3).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
-                const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', holidayOn(k)?.off ? 'holiday' : ''].join(' ');
+                const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', holidayOn(k)?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : ''].join(' ');
                 return (
                   <button key={k} className={`m-cell ${cls}`} onClick={() => setDay(k)} aria-label={formatDay(k, today)} aria-pressed={k === day}>
                     <span className="m-num">{fromKey(k).getDate()}</span>

@@ -1,6 +1,7 @@
 # Prehľad verzií
 
 ## 0.12.0 – 29. 11. 2026
+- Víkend (sobota aj nedeľa) je v kalendári jemne podfarbený v mesiaci, v týždni aj v páse dní a skratky So a Ne sú tyrkysové.
 - V kalendári sú štátne sviatky a dni pracovného pokoja v SR podľa platného zákona č. 241/1993 Z. z. Dni pracovného pokoja majú červené číslo v mesiaci, v týždni aj v páse dní. V detaile dňa je pri nich názov sviatku a poznámka „deň pracovného pokoja“.
 - Štátne sviatky, ktoré nie sú dňami pracovného pokoja (1. 9., 28. 10., 17. 11. a v roku 2026 aj 8. 5. a 15. 9.), majú poznámku „štátny sviatok, pracovný deň“ a červené číslo nemajú.
 - Nové poradie vo formulári udalosti: najprv dátum, potom čas.
