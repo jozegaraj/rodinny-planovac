@@ -1,5 +1,8 @@
 # Prehľad verzií
 
+## 0.12.2 – 29. 11. 2026
+- Nadpis vybraného dňa v kalendári obsahuje aj rok, napr. „Štvrtok 24. septembra 2026“.
+
 ## 0.12.1 – 29. 11. 2026
 - Vybraný deň pracovného pokoja má v čiernom krúžku červené číslo (v mesiaci aj v páse dní).
 - Víkend je v mesiaci podfarbený len pri dňoch daného mesiaca, prázdne políčka podfarbené nie sú.
