@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { addTask, addEvent, updateTask, updateEvent } from '../data';
 import { DAY_SHORT, weekday, addDays } from '../dates';
-import { Sheet, Segmented, MemberChips, TYPES, CheckMark, blockEnter, errorText } from '../ui.jsx';
+import { Sheet, Segmented, MemberChips, TYPES, CheckMark, blockEnter, errorText, NoteField } from '../ui.jsx';
 
 const plusHour = (t) => {
   const [h, m] = t.split(':').map(Number);
@@ -59,7 +59,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         let first = date;
         if (repeat === 'weekly') { while (!days.includes(weekday(first))) first = addDays(first, 1); }
         const data = {
-          title: title.trim(), type, assignees: who, date: first,
+          title: title.trim(), note: note.trim() || null, type, assignees: who, date: first,
           endDate: multi ? endDate : null, allDay, start: allDay ? '' : start, end: allDay ? '' : end,
           repeat: multi || repeat === 'none' ? null : {
             ...(repeat === 'daily' ? { freq: 'daily' } : { freq: 'weekly', days: [...days].sort() }),
@@ -84,12 +84,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
           <input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'task' ? 'napr. Vyniesť smeti' : 'napr. Plávanie'} />
         </label>
 
-        {kind === 'task' && (
-          <label className="field">Popis a odkazy <span className="muted small">(nepovinné)</span>
-            <textarea rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)}
-              placeholder="napr. podrobnosti alebo odkaz https://…" />
-          </label>
-        )}
+        <NoteField value={note} onChange={setNote} />
 
         {kind === 'event' && (
           <div className="field-group">

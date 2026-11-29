@@ -378,3 +378,5 @@ textarea:focus { outline: none; border-color: var(--accent); }
 .linked-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
 .linked-text a { color: var(--accent-dark); text-decoration: underline; font-weight: 600; }
 .task-note { background: var(--bg, #F4F6FA); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
+
+.note-toggle { align-self: flex-start; color: var(--accent-dark); font-weight: 700; font-size: 14px; padding: 2px 0; margin-top: -6px; background: none; }

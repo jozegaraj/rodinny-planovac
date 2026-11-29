@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.11.1 – 29. 11. 2026
+- Popis s klikateľnými odkazmi majú aj udalosti, napríklad adresu lekára alebo rozpis krúžku. Zobrazí sa v detaile udalosti.
+- Vo formulári je hneď pod názvom zbalený riadok „＋ Pridať popis alebo odkaz“. Pole sa rozbalí až po ťuknutí, takže sa formulár nepredĺži. Pri úprave s existujúcim popisom je pole rozbalené rovno.
+- V kalendári aj vo vyhľadávaní je pri udalosti s popisom značka 📝, pri udalosti s odkazom 🔗.
+
 ## 0.11.0 – 29. 11. 2026
 - Úlohy majú nové nepovinné pole „Popis a odkazy“ na dlhší text na viac riadkov.
 - Odkazy v popise (https://… aj www.…) sú klikateľné a otvoria sa v novom okne.

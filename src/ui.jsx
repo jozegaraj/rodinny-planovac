@@ -139,3 +139,22 @@ export function LinkedText({ text, className = '' }) {
   if (last < text.length) parts.push(text.slice(last));
   return <div className={`linked-text ${className}`}>{parts}</div>;
 }
+
+export const hasLink = (t) => /https?:\/\/|www\./i.test(t || '');
+export const noteFlag = (o) => (o?.note ? (hasLink(o.note) ? ' 🔗' : ' 📝') : '');
+
+// Popis a odkazy – zbalené, kým nie je potrebné
+export function NoteField({ value, onChange }) {
+  const [open, setOpen] = useStateConfirm(Boolean(value));
+  if (!open) {
+    return (
+      <button type="button" className="note-toggle" onClick={() => setOpen(true)}>＋ Pridať popis alebo odkaz</button>
+    );
+  }
+  return (
+    <label className="field">Popis a odkazy <span className="muted small">(nepovinné)</span>
+      <textarea rows={3} maxLength={2000} value={value} autoFocus={!value} onChange={(e) => onChange(e.target.value)}
+        placeholder="napr. adresa, čo priniesť, odkaz https://…" />
+    </label>
+  );
+}

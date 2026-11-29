@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { cancelOccurrence, moveOccurrence, restoreOccurrence, pauseEvent, resumeEvent, deleteEvent } from '../data';
 import { formatDay, repeatText, activePause, shortDate, todayKey, addDays, diffDays, DAY_SHORT, weekday } from '../dates';
-import { Sheet, AvatarStack, TypeTag, ConfirmButton, blockEnter, errorText } from '../ui.jsx';
+import { Sheet, AvatarStack, TypeTag, ConfirmButton, blockEnter, errorText, LinkedText } from '../ui.jsx';
 
 export default function EventSheet({ familyId, occ, isParent, members, onClose, onDone, onEdit }) {
   const [mode, setMode] = useState(null); // 'move' | 'pause'
@@ -33,6 +33,7 @@ export default function EventSheet({ familyId, occ, isParent, members, onClose, 
             : <div><strong>{formatDay(occ.date, today)}</strong>{occ.allDay ? ' · celý deň' : `, ${occ.start} – ${occ.end}`}</div>}
           {occ.repeat && <div className="muted">Opakuje sa: {repeatText(occ.repeat)}</div>}
           {pause && <div className="pause-note">Pozastavené {shortDate(pause.from)} – {shortDate(pause.to)}</div>}
+          {occ.note && <LinkedText text={occ.note} className="task-note" />}
           <div className="member-line"><AvatarStack ids={occ.assignees} members={members} /> <span className="muted small">{occ.assignees.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ')}</span></div>
         </div>
 

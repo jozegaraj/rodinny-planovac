@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, DAY_SHORT, fromKey, occTitle } from '../dates';
-import { AvatarStack } from '../ui.jsx';
+import { AvatarStack, noteFlag } from '../ui.jsx';
 import { celebrationsIn } from '../celebrations.js';
 
 const MONTHS = ['Január', 'Február', 'Marec', 'Apríl', 'Máj', 'Jún', 'Júl', 'August', 'September', 'Október', 'November', 'December'];
@@ -75,7 +75,7 @@ function DayAgenda({ day, today, now, occ, cels, tasks, members, onOpenEvent, on
             {allDay.map((o) => (
               <button key={o.key} className="agenda-row" onClick={() => onOpenEvent(o)}>
                 <span className="agenda-bar" style={{ background: TYPE_COLOR[o.type] || TYPE_COLOR.ine }} />
-                <span className="agenda-text"><b>{o.title}</b>{o.span && <span className="muted"> · deň {o.span.index} z {o.span.total}</span>}</span>
+                <span className="agenda-text"><b>{o.title}{noteFlag(o)}</b>{o.span && <span className="muted"> · deň {o.span.index} z {o.span.total}</span>}</span>
                 <AvatarStack ids={o.assignees} members={members} size={24} />
               </button>
             ))}
@@ -92,7 +92,7 @@ function DayAgenda({ day, today, now, occ, cels, tasks, members, onOpenEvent, on
               <button key={o.key} className={`agenda-row ${past(o) ? 'past' : ''}`} onClick={() => onOpenEvent(o)}>
                 <span className="agenda-bar" style={{ background: TYPE_COLOR[o.type] || TYPE_COLOR.ine }} />
                 <span className="agenda-time">{timeLabel(o)}</span>
-                <span className="agenda-text"><b>{occTitle(o)}</b>{o.moved && <span className="muted"> · presunuté</span>}</span>
+                <span className="agenda-text"><b>{occTitle(o)}{noteFlag(o)}</b>{o.moved && <span className="muted"> · presunuté</span>}</span>
                 <AvatarStack ids={o.assignees} members={members} size={24} />
               </button>,
               showNow && i === lastPast ? nowLine : null,
@@ -191,7 +191,7 @@ export function EventList({ events, selected, members, today, onOpenEvent }) {
               <button key={o.key} className={`agenda-row ${o.date < today ? 'past' : ''}`} onClick={() => onOpenEvent(o)}>
                 <span className="agenda-bar" style={{ background: TYPE_COLOR[o.type] || TYPE_COLOR.ine }} />
                 <span className="agenda-time">{o.span ? (o.allDay ? 'viac dní' : `od ${o.evStart}`) : o.allDay ? 'celý deň' : `${o.start}–${o.end}`}</span>
-                <span className="agenda-text"><b>{o.title}</b>{o.span && <span className="muted"> · {rangeText(o)}</span>}</span>
+                <span className="agenda-text"><b>{o.title}{noteFlag(o)}</b>{o.span && <span className="muted"> · {rangeText(o)}</span>}</span>
                 <AvatarStack ids={o.assignees} members={members} size={24} />
               </button>
             ))}
@@ -293,7 +293,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
                 <span key={c.key} className={`wr-line celeb ${c.kind}`}><span className="wr-text">{c.label}{c.sub ? ` (${c.sub})` : ''}</span><AvatarStack ids={[c.member.id]} members={members} size={20} /></span>
               ))}
               {items.map((o) => (
-                <span key={o.key} className="wr-line"><b>{isAllDay(o) ? 'celý deň' : timeLabel(o).replace(/–.*/, '')}</b><span className="wr-text">{occTitle(o)}</span><AvatarStack ids={o.assignees} members={members} size={20} /></span>
+                <span key={o.key} className="wr-line"><b>{isAllDay(o) ? 'celý deň' : timeLabel(o).replace(/–.*/, '')}</b><span className="wr-text">{occTitle(o)}{noteFlag(o)}</span><AvatarStack ids={o.assignees} members={members} size={20} /></span>
               ))}
               {tc > 0 && <span className="task-badge">{tc === 1 ? '1 úloha' : tc < 5 ? `${tc} úlohy` : `${tc} úloh`}</span>}
             </div>
