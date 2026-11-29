@@ -1,0 +1,168 @@
+// Cloudflare Worker: každých 5 minút pozrie do Firestore a pošle upozornenia cez Firebase Cloud Messaging.
+// Tajný kľúč FIREBASE_SERVICE_ACCOUNT (JSON servisného účtu) nastaví GitHub pri nasadení.
+import { computeMessages } from './logic.js';
+
+const MAX_GAP = 30 * 60000; // ak sa beh vynechá, dobehneme najviac 30 minút
+
+export default {
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(run(env));
+  },
+  async fetch() {
+    return new Response('Rodinný plánovač – upozornenia bežia.', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  },
+};
+
+async function run(env) {
+  const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+  const token = await googleToken(sa);
+  const fs = firestore(sa.project_id, token);
+  const now = Date.now();
+
+  const meta = await fs.get('system/push');
+  const last = meta?.lastRun ? Number(meta.lastRun) : now - 5 * 60000;
+  const from = Math.max(last, now - MAX_GAP);
+
+  // všetky nastavenia upozornení naprieč rodinami
+  const notifyDocs = await fs.query({ from: [{ collectionId: 'notify', allDescendants: true }] });
+  const byFamily = {};
+  for (const d of notifyDocs) {
+    const m = d.path.match(/families\/([^/]+)\/notify\/([^/]+)$/);
+    if (!m) continue;
+    (byFamily[m[1]] ||= []).push({ ...d.data, memberId: m[2], _path: d.path });
+  }
+
+  let sent = 0;
+  for (const [fid, notify] of Object.entries(byFamily)) {
+    if (!notify.some((n) => n.tokens && Object.keys(n.tokens).length)) continue;
+    const [members, events, tasks] = await Promise.all([
+      fs.list(`families/${fid}/members`), fs.list(`families/${fid}/events`), fs.list(`families/${fid}/tasks`),
+    ]);
+    const family = {
+      members: Object.fromEntries(members.map((d) => [d.id, d.data])),
+      events: events.map((d) => ({ ...d.data, id: d.id })),
+      tasks: tasks.map((d) => ({ ...d.data, id: d.id })),
+      notify,
+    };
+    const dead = {}; // memberId -> set neplatných tokenov
+    for (const msg of computeMessages(family, from, now)) {
+      for (const t of msg.tokens) {
+        const ok = await sendFcm(sa.project_id, token, t, msg);
+        if (ok === 'dead') (dead[msg.memberId] ||= new Set()).add(t);
+        else if (ok) sent++;
+      }
+    }
+    // odstránime tokeny zariadení, ktoré už neexistujú
+    for (const [mid, set] of Object.entries(dead)) {
+      const n = notify.find((x) => x.memberId === mid);
+      const tokens = Object.fromEntries(Object.entries(n.tokens || {}).filter(([, v]) => !set.has(v.t)));
+      await fs.patch(`families/${fid}/notify/${mid}`, { tokens }, ['tokens']);
+    }
+  }
+  await fs.patch('system/push', { lastRun: now, lastSent: sent }, ['lastRun', 'lastSent']);
+}
+
+// --- Firebase Cloud Messaging ---
+async function sendFcm(projectId, accessToken, deviceToken, msg) {
+  const res = await fetch(`https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${accessToken}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      message: {
+        token: deviceToken,
+        data: { title: msg.title, body: msg.body, tag: msg.tag, url: './' },
+        webpush: { headers: { Urgency: 'high', TTL: '7200' } },
+      },
+    }),
+  });
+  if (res.ok) return true;
+  const txt = await res.text();
+  if (res.status === 404 || /UNREGISTERED/.test(txt) || /registration token/i.test(txt)) return 'dead';
+  console.log('FCM chyba', res.status, txt.slice(0, 300));
+  return false;
+}
+
+// --- Prihlásenie servisným účtom (JWT -> OAuth token) ---
+async function googleToken(sa) {
+  const enc = (o) => b64url(new TextEncoder().encode(JSON.stringify(o)));
+  const iat = Math.floor(Date.now() / 1000);
+  const head = enc({ alg: 'RS256', typ: 'JWT' });
+  const claim = enc({
+    iss: sa.client_email, aud: 'https://oauth2.googleapis.com/token', iat, exp: iat + 3600,
+    scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging',
+  });
+  const pem = sa.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(`${head}.${claim}`)));
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${head}.${claim}.${b64url(sig)}`,
+  });
+  if (!res.ok) throw new Error(`Prihlásenie servisným účtom zlyhalo: ${res.status} ${await res.text()}`);
+  return (await res.json()).access_token;
+}
+function b64url(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// --- Firestore REST ---
+function firestore(projectId, accessToken) {
+  const root = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents`;
+  const h = { authorization: `Bearer ${accessToken}`, 'content-type': 'application/json' };
+  const doc = (d) => ({ id: d.name.split('/').pop(), path: d.name.split('/documents/')[1], data: decFields(d.fields || {}) });
+  return {
+    async get(path) {
+      const r = await fetch(`${root}/${path}`, { headers: h });
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error(`Firestore get ${path}: ${r.status}`);
+      return doc(await r.json()).data;
+    },
+    async list(path) {
+      const out = [];
+      let page = '';
+      do {
+        const r = await fetch(`${root}/${path}?pageSize=300${page ? `&pageToken=${page}` : ''}`, { headers: h });
+        if (!r.ok) throw new Error(`Firestore list ${path}: ${r.status}`);
+        const j = await r.json();
+        (j.documents || []).forEach((d) => out.push(doc(d)));
+        page = j.nextPageToken || '';
+      } while (page);
+      return out;
+    },
+    async query(structuredQuery) {
+      const r = await fetch(`${root}:runQuery`, { method: 'POST', headers: h, body: JSON.stringify({ structuredQuery }) });
+      if (!r.ok) throw new Error(`Firestore query: ${r.status} ${await r.text()}`);
+      return (await r.json()).filter((x) => x.document).map((x) => doc(x.document));
+    },
+    async patch(path, data, fields) {
+      const mask = fields.map((f) => `updateMask.fieldPaths=${encodeURIComponent(f)}`).join('&');
+      const r = await fetch(`${root}/${path}?${mask}`, { method: 'PATCH', headers: h, body: JSON.stringify({ fields: encFields(data) }) });
+      if (!r.ok) throw new Error(`Firestore patch ${path}: ${r.status} ${await r.text()}`);
+    },
+  };
+}
+function dec(v) {
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return v.doubleValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('nullValue' in v) return null;
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('mapValue' in v) return decFields(v.mapValue.fields || {});
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(dec);
+  return null;
+}
+function decFields(f) { return Object.fromEntries(Object.entries(f).map(([k, v]) => [k, dec(v)])); }
+function enc(v) {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === 'string') return { stringValue: v };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(enc) } };
+  return { mapValue: { fields: encFields(v) } };
+}
+function encFields(o) { return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, enc(v)])); }

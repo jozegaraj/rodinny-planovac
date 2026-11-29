@@ -1,0 +1,8 @@
+name = "rodinny-planovac-upozornenia"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+# každých 5 minút
+[triggers]
+crons = ["*/5 * * * *"]

@@ -6,6 +6,7 @@ import { Avatar, Sheet, Segmented, blockEnter, errorText } from '../ui.jsx';
 import PhotoCropper from '../PhotoCropper.jsx';
 import { inviteLink, toFamily } from '../invite.js';
 import { InstallSheet, isMobile, isInstalled } from '../InstallHelp.jsx';
+import NotifySheet from '../NotifySheet.jsx';
 import { namedayFor, memberNameday, mdText, namesOn, ALL_NAMES } from '../celebrations.js';
 import { fromKey } from '../dates';
 
@@ -173,6 +174,7 @@ export default function Family({ profile, family, members, me }) {
   const [toast, setToast] = useState('');
   const [profileFor, setProfileFor] = useState(null);
   const [installOpen, setInstallOpen] = useState(false);
+  const [notifyOpen, setNotifyOpen] = useState(false);
   const [childBirthday, setChildBirthday] = useState('');
 
 
@@ -239,6 +241,10 @@ export default function Family({ profile, family, members, me }) {
         </div>
       ))}
 
+      {me && (
+        <button type="button" className="btn secondary" onClick={() => setNotifyOpen(true)}>🔔 Upozornenia</button>
+      )}
+      {notifyOpen && <NotifySheet familyId={profile.familyId} me={me} onClose={() => setNotifyOpen(false)} />}
       {isMobile() && !isInstalled() && (
         <button type="button" className="btn secondary" onClick={() => setInstallOpen(true)}>📲 Pridať aplikáciu do telefónu</button>
       )}

@@ -45,6 +45,11 @@ service cloud.firestore {
         allow delete: if isParent(fid) && resource.data.role == 'child';
       }
 
+      // Nastavenia upozornení a zariadenia: každý len svoje
+      match /notify/{mid} {
+        allow read, write: if isMember(fid) && profile().memberId == mid;
+      }
+
       // Úlohy: rodič zadáva komukoľvek, dieťa s povolením len sebe.
       // Splnenie môže označiť každý, komu je úloha priradená.
       match /tasks/{tid} {
