@@ -16,9 +16,9 @@ export const weekday = (k) => (fromKey(k).getDay() + 6) % 7;
 export const weekStart = (k) => addDays(k, -weekday(k));
 export const rangeKeys = (from, count) => Array.from({ length: count }, (_, i) => addDays(from, i));
 
-export function formatDay(k, today = todayKey()) {
+export function formatDay(k, today = todayKey(), withYear = false) {
   const d = fromKey(k);
-  const base = `${DAY_LONG[weekday(k)]} ${d.getDate()}. ${MONTH_GEN[d.getMonth()]}`;
+  const base = `${DAY_LONG[weekday(k)]} ${d.getDate()}. ${MONTH_GEN[d.getMonth()]}${withYear ? ` ${d.getFullYear()}` : ''}`;
   if (k === today) return `Dnes · ${base}`;
   if (k === addDays(today, 1)) return `Zajtra · ${base}`;
   if (k === addDays(today, -1)) return `Včera · ${base}`;

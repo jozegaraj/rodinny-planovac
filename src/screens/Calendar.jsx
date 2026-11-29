@@ -288,7 +288,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
               );
             })}
           </div>
-          {day !== today && <p className="section-title">{formatDay(day, today)}</p>}
+          {day !== today && <p className="section-title">{formatDay(day, today, true)}</p>}
           {agenda}
         </>
       )}
@@ -356,7 +356,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
           <div className="month-legend">
             <span><i className="kruzok" /> krúžok</span><span><i className="lekar" /> lekár</span><span><i className="ine" /> iné</span><span><i className="celeb" /> narodeniny, meniny</span><span><i className="bar" /> viac dní (farba podľa typu)</span><span><b className="hol-num">12</b> deň pracovného pokoja</span>
           </div>
-          <p className="section-title">{formatDay(day, today)}</p>
+          <p className="section-title">{formatDay(day, today, true)}</p>
           {agenda}
         </>
       )}
