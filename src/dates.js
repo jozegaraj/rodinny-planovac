@@ -35,6 +35,7 @@ export function formatWeek(start) {
 
 function repeatBase(repeat) {
   if (repeat.freq === 'daily') return 'každý deň';
+  if (repeat.freq === 'dates') { const n = (repeat.dates || []).length; return `vo vybrané dni (${n} ${n === 1 ? 'termín' : n < 5 ? 'termíny' : 'termínov'})`; }
   const days = [...(repeat.days || [])].sort();
   if (days.length === 1) return DAY_EVERY[days[0]];
   if (days.length === 7) return 'každý deň';
@@ -82,6 +83,10 @@ export function expandEvents(events, from, to) {
     for (const [orig, e] of Object.entries(ex)) {
       if (e?.date && (orig < from || orig > to) && e.date >= from && e.date <= to && !inPause(orig, ev.pauses)) push(orig);
     }
+    if (ev.repeat.freq === 'dates') {
+      for (const d of ev.repeat.dates || []) if (d >= from && d <= to && !inPause(d, ev.pauses)) push(d);
+      continue;
+    }
     const last = ev.repeat.until && ev.repeat.until < to ? ev.repeat.until : to;
     let k = ev.date > from ? ev.date : from;
     for (; k <= last; k = addDays(k, 1)) {
@@ -125,3 +130,6 @@ export function occTime(o) {
 }
 
 export const occTitle = (o) => (o.span ? `${o.title} · deň ${o.span.index} z ${o.span.total}` : o.title);
+
+// Udalosť cez polnoc (napr. nočná služba 22:00–6:00): koniec je skôr ako začiatok
+export const overnight = (o) => Boolean(o && !o.allDay && !o.span && o.start && o.end && o.end < o.start);

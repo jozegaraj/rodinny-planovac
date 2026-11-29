@@ -1,5 +1,11 @@
 # Prehľad verzií
 
+## 0.13.0 – 29. 11. 2026
+- Nové opakovanie udalosti „Vybrané dni“ pre nepravidelné termíny, napríklad služby v práci. V mesačnom kalendári sa ťukaním označia ľubovoľné dni, aj cez viac mesiacov. Názov, čas, typ a osoby sa zadávajú raz.
+- V detaile takejto udalosti je tlačidlo „Pridať alebo odobrať dni“ na doplnenie ďalšieho rozpisu do tej istej série. Jednotlivý termín sa dá presunúť alebo zrušiť ako pri iných opakovaných udalostiach.
+- Udalosť môže končiť po polnoci (napr. nočná služba 22:00–6:00). Vo formulári sa zobrazí „Končí nasledujúci deň o …“, v kalendári je pri čase značka ⁺¹ a v detaile „nasledujúceho dňa“.
+- Možnosti opakovania udalosti majú kratšie názvy: Nie / Týždenne / Denne / Vybrané dni.
+
 ## 0.12.2 – 29. 11. 2026
 - Nadpis vybraného dňa v kalendári obsahuje aj rok, napr. „Štvrtok 24. septembra 2026“.
 

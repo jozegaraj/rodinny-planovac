@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, DAY_SHORT, fromKey, occTitle, weekday } from '../dates';
+import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, DAY_SHORT, fromKey, occTitle, weekday, overnight } from '../dates';
 import { AvatarStack, noteFlag } from '../ui.jsx';
 import { celebrationsIn } from '../celebrations.js';
 import { holidayOn } from '../sviatky.js';
@@ -25,7 +25,7 @@ const isAllDay = (o) => o.allDay || (o.span && o.span.index > 1 && o.span.index 
 const timeLabel = (o) => {
   if (o.span && o.span.index === 1) return `od ${o.start}`;
   if (o.span && o.span.index === o.span.total) return `do ${o.end}`;
-  return `${o.start}–${o.end}`;
+  return `${o.start}–${o.end}${overnight(o) ? '⁺¹' : ''}`;
 };
 const sortKey = (o) => o.start || o.end || '';
 
@@ -57,7 +57,7 @@ function DayAgenda({ day, today, now, occ, cels, tasks, members, onOpenEvent, on
   const allDay = occ.filter(isAllDay);
   const timed = occ.filter((o) => !isAllDay(o)).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
   const isToday = day === today;
-  const past = (o) => isToday && o.end && !(o.span && o.span.index === 1) && o.end <= now;
+  const past = (o) => isToday && o.end && !overnight(o) && !(o.span && o.span.index === 1) && o.end <= now;
   const lastPast = isToday ? timed.reduce((acc, o, i) => (past(o) ? i : acc), -1) : -1;
   const showNow = isToday && timed.length > 0;
 
@@ -210,7 +210,7 @@ export function EventList({ events, selected, members, today, onOpenEvent }) {
             {g.items.map((o) => (
               <button key={o.key} className={`agenda-row ${o.date < today ? 'past' : ''}`} onClick={() => onOpenEvent(o)}>
                 <span className="agenda-bar" style={{ background: TYPE_COLOR[o.type] || TYPE_COLOR.ine }} />
-                <span className="agenda-time">{o.span ? (o.allDay ? 'viac dní' : `od ${o.evStart}`) : o.allDay ? 'celý deň' : `${o.start}–${o.end}`}</span>
+                <span className="agenda-time">{o.span ? (o.allDay ? 'viac dní' : `od ${o.evStart}`) : o.allDay ? 'celý deň' : timeLabel(o)}</span>
                 <span className="agenda-text"><b>{o.title}{noteFlag(o)}</b>{o.span && <span className="muted"> · {rangeText(o)}</span>}</span>
                 <AvatarStack ids={o.assignees} members={members} size={24} />
               </button>

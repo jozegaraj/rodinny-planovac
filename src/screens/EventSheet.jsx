@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cancelOccurrence, moveOccurrence, restoreOccurrence, pauseEvent, resumeEvent, deleteEvent } from '../data';
-import { formatDay, repeatText, activePause, shortDate, todayKey, addDays, diffDays, DAY_SHORT, weekday } from '../dates';
+import { formatDay, repeatText, activePause, shortDate, todayKey, addDays, diffDays, DAY_SHORT, weekday, overnight } from '../dates';
 import { Sheet, AvatarStack, TypeTag, ConfirmButton, blockEnter, errorText, LinkedText } from '../ui.jsx';
 
 export default function EventSheet({ familyId, occ, isParent, members, onClose, onDone, onEdit }) {
@@ -30,7 +30,7 @@ export default function EventSheet({ familyId, occ, isParent, members, onClose, 
           <div><TypeTag type={occ.type} />{occ.moved && <span className="muted small"> · presunutý termín</span>}</div>
           {multi
             ? <div><strong>{dayShort(occ.origDate)} – {dayShort(occ.endDate)}</strong>{occ.allDay ? ' · celé dni' : `, začiatok ${occ.evStart}, koniec ${occ.evEnd}`}<div className="muted small">Dnes zobrazený deň {occ.span.index} z {occ.span.total}</div></div>
-            : <div><strong>{formatDay(occ.date, today)}</strong>{occ.allDay ? ' · celý deň' : `, ${occ.start} – ${occ.end}`}</div>}
+            : <div><strong>{formatDay(occ.date, today)}</strong>{occ.allDay ? ' · celý deň' : `, ${occ.start} – ${occ.end}${overnight(occ) ? ' nasledujúceho dňa' : ''}`}</div>}
           {occ.repeat && <div className="muted">Opakuje sa: {repeatText(occ.repeat)}</div>}
           {pause && <div className="pause-note">Pozastavené {shortDate(pause.from)} – {shortDate(pause.to)}</div>}
           {occ.note && <LinkedText text={occ.note} className="task-note" />}
@@ -39,6 +39,7 @@ export default function EventSheet({ familyId, occ, isParent, members, onClose, 
 
         {isParent && mode === null && (
           <div className="stack-sm">
+            {occ.repeat?.freq === 'dates' && <button className="btn secondary" onClick={() => onEdit(occ.id)}>Pridať alebo odobrať dni</button>}
             <button className="btn secondary" onClick={() => onEdit(occ.id)}>{occ.repeat ? 'Upraviť celú sériu' : 'Upraviť udalosť'}</button>
             <button className="btn secondary" onClick={() => setMode('move')}>{occ.repeat ? 'Presunúť tento termín' : 'Presunúť alebo zmeniť termín'}</button>
             {occ.moved && occ.repeat && (
@@ -60,7 +61,7 @@ export default function EventSheet({ familyId, occ, isParent, members, onClose, 
           <form className="stack" onKeyDown={blockEnter} onSubmit={(e) => {
             e.preventDefault();
             if (multi && endDate <= date) { setErr('Koniec musí byť po dátume začiatku.'); return; }
-            if (!multi && !occ.allDay && end <= start) { setErr('Koniec musí byť neskôr ako začiatok.'); return; }
+            if (!multi && !occ.allDay && end === start) { setErr('Začiatok a koniec nemôžu byť rovnaké.'); return; }
             run(() => moveOccurrence(familyId, occ, occ.origDate, { date, start, end, endDate: multi ? endDate : undefined }), 'Termín presunutý.');
           }}>
             <div className="row-fields">

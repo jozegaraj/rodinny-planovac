@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { addTask, addEvent, updateTask, updateEvent } from '../data';
 import { DAY_SHORT, weekday, addDays } from '../dates';
+import DatesPicker from '../DatesPicker.jsx';
 import { Sheet, Segmented, MemberChips, TYPES, CheckMark, blockEnter, errorText, NoteField } from '../ui.jsx';
 
 const plusHour = (t) => {
@@ -29,6 +30,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
   const [endDate, setEndDate] = useState(it.endDate || addDays(startDate, 2));
   const [days, setDays] = useState(it.repeat?.days || [weekday(startDate)]);
   const [until, setUntil] = useState(it.repeat?.until || '');
+  const [dates, setDates] = useState(it.repeat?.dates || (startDate ? [startDate] : []));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -44,9 +46,11 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
     if (!title.trim()) { setErr('Doplňte názov.'); return; }
     if (kind === 'event' && !type) { setErr('Vyberte typ udalosti: krúžok, lekár alebo iné.'); return; }
     if (!who.length) { setErr('Vyberte aspoň jedného člena rodiny.'); return; }
-    if (!date) { setErr('Vyberte dátum.'); return; }
+    const pickDates = kind === 'event' && repeat === 'dates';
+    if (pickDates && !dates.length) { setErr('Označte v kalendári aspoň jeden deň.'); return; }
+    if (!pickDates && !date) { setErr('Vyberte dátum.'); return; }
     if (kind === 'event' && multi && endDate <= date) { setErr('Koniec viacdňovej udalosti musí byť po dátume začiatku.'); return; }
-    if (kind === 'event' && !allDay && !multi && end <= start) { setErr('Koniec musí byť neskôr ako začiatok.'); return; }
+    if (kind === 'event' && !allDay && !multi && end === start) { setErr('Začiatok a koniec nemôžu byť rovnaké.'); return; }
     if (repeat === 'weekly' && kind === 'event' && !days.length) { setErr('Vyberte aspoň jeden deň v týždni.'); return; }
     if (kind === 'event' && repeat !== 'none' && until && until < date) { setErr('Koniec série musí byť po začiatku.'); return; }
     setBusy(true); setErr('');
@@ -57,12 +61,12 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         else await addTask(familyId, data, me.id);
       } else {
         // prvý výskyt opakovanej udalosti posunieme na najbližší vybraný deň
-        let first = date;
+        let first = pickDates ? dates[0] : date;
         if (repeat === 'weekly') { while (!days.includes(weekday(first))) first = addDays(first, 1); }
         const data = {
           title: title.trim(), note: note.trim() || null, type, assignees: who, date: first,
           endDate: multi ? endDate : null, allDay, start: allDay ? '' : start, end: allDay ? '' : end,
-          repeat: multi || repeat === 'none' ? null : {
+          repeat: pickDates ? { freq: 'dates', dates: [...new Set(dates)].sort() } : multi || repeat === 'none' ? null : {
             ...(repeat === 'daily' ? { freq: 'daily' } : { freq: 'weekly', days: [...days].sort() }),
             ...(until ? { until } : {}),
           },
@@ -71,7 +75,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         else await addEvent(familyId, data, me.id);
       }
       const what = kind === 'task' ? 'Úloha' : 'Udalosť';
-      onSaved(edit ? `${what} upravená.` : `${what} uložená.`, kind, date);
+      onSaved(edit ? `${what} upravená.` : `${what} uložená.`, kind, kind === 'event' && repeat === 'dates' ? dates[0] : date);
     } catch (e) { setErr(errorText(e)); setBusy(false); }
   };
 
@@ -109,6 +113,9 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
           </div>
         )}
 
+        {kind === 'event' && repeat === 'dates' ? (
+          <p className="muted small">Dni udalosti označíte nižšie v časti Opakovanie.</p>
+        ) : (<>
         <div className="row-fields">
           <label className="field grow-field">{kind === 'task' ? 'Termín' : multi ? 'Od dátumu' : 'Dátum'}
             <input type="date" required value={date} onChange={(e) => changeDate(e.target.value)} />
@@ -124,6 +131,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
             {multi ? '✕ Len jeden deň' : '＋ Trvá viac dní (napr. tábor, dovolenka)'}
           </button>
         )}
+        </>)}
 
         {kind === 'event' && (
           <div className="field-group">
@@ -141,10 +149,22 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
               </label>
         </div>
         )}
+        {kind === 'event' && !allDay && !multi && end && start && end < start && (
+          <p className="hint time-hint">Končí nasledujúci deň o {end} (napr. nočná služba).</p>
+        )}
 
         {!(kind === 'event' && multi) && <div className="field-group">
           <span className="field-label">Opakovanie</span>
-          <Segmented value={repeat} onChange={setRepeat} options={[['none', 'Neopakuje sa'], ['weekly', 'Každý týždeň'], ['daily', 'Každý deň']]} />
+          <Segmented value={repeat} onChange={(v) => { if (v === 'dates' && !dates.length && date) setDates([date]); setRepeat(v); }}
+            options={kind === 'event'
+              ? [['none', 'Nie'], ['weekly', 'Týždenne'], ['daily', 'Denne'], ['dates', 'Vybrané dni']]
+              : [['none', 'Neopakuje sa'], ['weekly', 'Každý týždeň'], ['daily', 'Každý deň']]} />
+          {kind === 'event' && repeat === 'dates' && (
+            <>
+              <DatesPicker value={dates} onChange={setDates} startMonth={dates[0] || date} />
+              <span className="hint">Napr. služby v práci: označte všetky dni z rozpisu. Ďalšie dni doplníte neskôr cez „Pridať alebo odobrať dni“.</span>
+            </>
+          )}
           {kind === 'event' && repeat === 'weekly' && (
             <div className="day-picks" role="group" aria-label="Dni v týždni">
               {DAY_SHORT.map((d, i) => (
@@ -152,7 +172,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
               ))}
             </div>
           )}
-          {kind === 'event' && repeat !== 'none' && (
+          {kind === 'event' && repeat !== 'none' && repeat !== 'dates' && (
             <label className="field">Koniec série (nepovinné)
               <input type="date" min={date} value={until} onChange={(e) => setUntil(e.target.value)} />
               <span className="hint">{until ? 'Posledný termín bude najneskôr v tento deň.' : 'Bez dátumu sa udalosť opakuje stále. Napr. krúžok do konca školského roka: 30. 6.'}</span>
