@@ -415,8 +415,8 @@ textarea:focus { outline: none; border-color: var(--accent); }
 .m-cell.weekend { background: #E7F2F0; }
 .month-grid .m-cell.weekend:nth-child(7n+6) { border-radius: 10px 0 0 10px; }
 .month-grid .m-cell.weekend:nth-child(7n) { border-radius: 0 10px 10px 0; }
-.m-cell.weekend.blank { background: #F1F8F7; }
 .day-cell.weekend:not(.on):not(.today) { background: #E7F2F0; }
 .day-cell.weekend:not(.on):not(.today) .dc-label { color: var(--accent-dark); }
 .week-row2.weekend, .week-empty.weekend { background: #E7F2F0; }
 .week-row2.weekend .wr-lbl, .week-empty.weekend:not(.holiday) span:first-child { color: var(--accent-dark); }
+.month-grid .m-cell.weekend.wk-solo { border-radius: 10px; }

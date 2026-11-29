@@ -330,14 +330,16 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
             <div className="month-grid">
               {keys.map((k) => {
                 const inMonth = k.slice(0, 7) === monthStart.slice(0, 7);
-                if (!inMonth) return <span key={k} className={`m-cell blank ${isWeekend(k) ? 'weekend' : ''}`} aria-hidden="true" />;
+                if (!inMonth) return <span key={k} className="m-cell blank" aria-hidden="true" />;
+                // víkend, ktorému chýba druhý deň v tomto mesiaci (1. je v nedeľu / posledný je v sobotu)
+                const wkSolo = isWeekend(k) && addDays(k, weekday(k) === 5 ? 1 : -1).slice(0, 7) !== k.slice(0, 7);
                 const os = occOn(k);
                 const multi = os.find((o) => o.span);
                 // každý typ, ktorý v ten deň je, dostane bodku; zvyšok doplníme do max. 3
                 const types = os.filter((o) => !o.span).map((o) => (TYPE_ORDER.includes(o.type) ? o.type : 'ine')).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
                 const uniq = [...new Set(types)];
                 const dots = [...uniq, ...types.filter((t, j) => types.indexOf(t) !== j)].slice(0, 3).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
-                const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', holidayOn(k)?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : ''].join(' ');
+                const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', holidayOn(k)?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : '', wkSolo ? 'wk-solo' : ''].join(' ');
                 return (
                   <button key={k} className={`m-cell ${cls}`} onClick={() => setDay(k)} aria-label={formatDay(k, today)} aria-pressed={k === day}>
                     <span className="m-num">{fromKey(k).getDate()}</span>
