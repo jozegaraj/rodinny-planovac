@@ -18,7 +18,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
   const [kind, setKind] = useState(edit?.kind || (isParent && !taskOnly ? defaultKind : 'task'));
   const [title, setTitle] = useState(it.title || '');
   const [note, setNote] = useState(it.note || '');
-  const [type, setType] = useState(it.type || 'kruzok');
+  const [type, setType] = useState(it.type || ''); // nová udalosť: typ nie je predvolený
   const [who, setWho] = useState(it.assignees || (isParent ? [] : [me.id]));
   const [date, setDate] = useState(startDate);
   const [start, setStart] = useState(it.start || '16:00');
@@ -42,6 +42,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
   const save = async (ev) => {
     ev.preventDefault();
     if (!title.trim()) { setErr('Doplňte názov.'); return; }
+    if (kind === 'event' && !type) { setErr('Vyberte typ udalosti: krúžok, lekár alebo iné.'); return; }
     if (!who.length) { setErr('Vyberte aspoň jedného člena rodiny.'); return; }
     if (!date) { setErr('Vyberte dátum.'); return; }
     if (kind === 'event' && multi && endDate <= date) { setErr('Koniec viacdňovej udalosti musí byť po dátume začiatku.'); return; }
