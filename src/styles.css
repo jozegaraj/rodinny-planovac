@@ -392,3 +392,5 @@ textarea:focus { outline: none; border-color: var(--accent); }
 .fp-name { font-size: 12px; font-weight: 700; color: var(--ink-2); max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fp.on .fp-name { color: var(--accent-dark); }
 .fp-all { display: inline-flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent-dark); }
+
+.face-pick.no-names .fp { width: 54px; }

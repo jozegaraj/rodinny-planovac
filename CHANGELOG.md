@@ -1,5 +1,9 @@
 # Prehľad verzií
 
+## 0.11.3 – 29. 11. 2026
+- Vo výbere „pre koho“ sú mená pod kolieskami len vtedy, keď niektorý člen nemá fotku. Keď majú fotku všetci, zobrazia sa len fotky a výber je nižší.
+- Odstránená voľba „Všetci“.
+
 ## 0.11.2 – 29. 11. 2026
 - „Pre koho“ v novej aj upravovanej udalosti či úlohe sa vyberá kolieskami s fotkou (alebo iniciálou) a menom pod nimi. Všetci členovia sú v jednom rade.
 - Vybraný člen má tyrkysový rámik a fajku, nevybraný je bledší.

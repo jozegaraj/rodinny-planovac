@@ -104,7 +104,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         {isParent && (
           <div className="field-group">
             <span className="field-label">Pre koho (aj viacerých)</span>
-            <MemberChips members={members} selected={who} onToggle={(id) => toggle(who, setWho, id)} onSetAll={(v) => setWho(v ? members.map((m) => m.id) : [])} />
+            <MemberChips members={members} selected={who} onToggle={(id) => toggle(who, setWho, id)} />
           </div>
         )}
 

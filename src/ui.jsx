@@ -81,22 +81,24 @@ export function AvatarStack({ ids, members, size = 26 }) {
 // Výber „pre koho“: kolieska s fotkou/iniciálou a menom, na začiatku „Všetci“
 export function MemberChips({ members, selected, onToggle, onSetAll }) {
   const all = members.length > 1 && members.every((m) => selected.includes(m.id));
+  // mená len vtedy, keď niekto nemá fotku (s fotkami sa všetci spoznajú)
+  const names = !members.every((m) => m.photo);
   return (
-    <div className="face-pick" role="group">
+    <div className={`face-pick ${names ? '' : 'no-names'}`} role="group">
       {onSetAll && members.length > 1 && (
-        <button type="button" className={`fp ${all ? 'on' : ''}`} aria-pressed={all} onClick={() => onSetAll(!all)}>
+        <button type="button" className={`fp ${all ? 'on' : ''}`} aria-pressed={all} aria-label="Všetci" title="Všetci" onClick={() => onSetAll(!all)}>
           <span className="fp-ring"><span className="avatar fp-all" style={{ width: 44, height: 44 }} aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="3.2" /><circle cx="17" cy="9.5" r="2.4" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 19a4 4 0 0 1 6.5-3.1" /></svg>
           </span>{all && <span className="fp-check"><CheckMark /></span>}</span>
-          <span className="fp-name">Všetci</span>
+          {names && <span className="fp-name">Všetci</span>}
         </button>
       )}
       {members.map((m) => {
         const on = selected.includes(m.id);
         return (
-          <button key={m.id} type="button" className={`fp ${on ? 'on' : ''}`} aria-pressed={on} aria-label={m.name} onClick={() => onToggle(m.id)}>
+          <button key={m.id} type="button" className={`fp ${on ? 'on' : ''}`} aria-pressed={on} aria-label={m.name} title={m.name} onClick={() => onToggle(m.id)}>
             <span className="fp-ring"><Avatar member={m} size={44} />{on && <span className="fp-check"><CheckMark /></span>}</span>
-            <span className="fp-name">{m.name}</span>
+            {names && <span className="fp-name">{m.name}</span>}
           </button>
         );
       })}
