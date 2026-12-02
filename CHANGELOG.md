@@ -1,5 +1,9 @@
 # Prehľad verzií
 
+## 0.14.2 – 2. 12. 2026
+- Ťuknutie na upozornenie otvorí správny deň (pri večernom prehľade zajtrajšok) aj vtedy, keď je aplikácia otvorená v pozadí. Aplikácia sa prepne na Kalendár → Deň.
+- Aplikácia pri spustení sama skontroluje novú verziu obsluhy upozornení.
+
 ## 0.14.1 – 2. 12. 2026
 - Čas večerného prehľadu si každý nastaví sám, po 5 minútach od 12:00 do 23:55. Prehľad sa zapína a vypína prepínačom. Po opätovnom zapnutí sa vráti naposledy zvolený čas.
 
