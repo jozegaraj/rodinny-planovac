@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, DAY_SHORT, fromKey, occTitle, weekday, overnight } from '../dates';
 import { AvatarStack, noteFlag } from '../ui.jsx';
 import { celebrationsIn } from '../celebrations.js';
@@ -253,6 +253,27 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
       setDay(`${n.getFullYear()}-${pad(n.getMonth() + 1)}-01`);
     } else setDay(addDays(day, dir * 7));
   };
+  // posun prstom: deň → o deň, týždeň → o týždeň, mesiac → o mesiac
+  const [anim, setAnim] = useState({ n: 0, dir: 0 });
+  const touch = useRef(null);
+  const swipeTo = (dir) => {
+    if (view === 'day') setDay(addDays(day, dir));
+    else step(dir);
+    setAnim((a) => ({ n: a.n + 1, dir }));
+  };
+  const onTouchStart = (e) => {
+    if (e.touches.length !== 1 || e.target.closest('input, textarea, select, .no-swipe')) { touch.current = null; return; }
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY, at: Date.now() };
+  };
+  const onTouchEnd = (e) => {
+    const s0 = touch.current; touch.current = null;
+    if (!s0) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+    if (Date.now() - s0.at < 700 && Math.abs(dx) > 60 && Math.abs(dx) > 1.8 * Math.abs(dy)) swipeTo(dx < 0 ? 1 : -1);
+  };
+
   const label = view === 'month' ? `${MONTHS[d0.getMonth()]} ${d0.getFullYear()}` : shortRange(ws, addDays(ws, 6));
 
   const agenda = (
@@ -261,7 +282,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
   );
 
   return (
-    <div className="stack-sm cal">
+    <div className="stack-sm cal" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="cal-controls">
         <button className="icon-btn" aria-label={view === 'month' ? 'Predchádzajúci mesiac' : 'Predchádzajúci týždeň'} onClick={() => step(-1)}><Chevron dir="left" /></button>
         <button className="cal-label" onClick={() => setDay(today)} title="Prejsť na dnešok">{label}</button>
@@ -273,6 +294,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
         </div>
       </div>
 
+      <div key={anim.n} className={`stack-sm ${anim.dir > 0 ? 'slide-l' : anim.dir < 0 ? 'slide-r' : ''}`}>
       {view === 'day' && (
         <>
           <div className="day-strip">
@@ -360,6 +382,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
           {agenda}
         </>
       )}
+      </div>
     </div>
   );
 }

@@ -436,3 +436,11 @@ textarea:focus { outline: none; border-color: var(--accent); }
 .dp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 24px; }
 .time-hint { margin-top: -6px; }
 .sheet .segmented button { white-space: nowrap; letter-spacing: -0.1px; }
+
+/* 0.13.1: posun prstom */
+.cal { touch-action: pan-y; }
+@keyframes slideL { from { transform: translateX(28px); opacity: .35; } to { transform: none; opacity: 1; } }
+@keyframes slideR { from { transform: translateX(-28px); opacity: .35; } to { transform: none; opacity: 1; } }
+.slide-l { animation: slideL .18s ease-out; }
+.slide-r { animation: slideR .18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .slide-l, .slide-r { animation: none; } }
