@@ -1,5 +1,9 @@
 # Prehľad verzií
 
+## 0.13.1 – 2. 12. 2026
+- Kalendár sa dá posúvať prstom: v zobrazení Deň o deň, v Týždni o týždeň, v Mesiaci o mesiac. Doľava = dopredu, doprava = späť. Šípky zostávajú.
+- Obsah sa pri posune jemne vysunie zo strany, na ktorú si sa posunul. Bežné rolovanie hore a dole funguje ďalej.
+
 ## 0.13.0 – 29. 11. 2026
 - Nové opakovanie udalosti „Vybrané dni“ pre nepravidelné termíny, napríklad služby v práci. V mesačnom kalendári sa ťukaním označia ľubovoľné dni, aj cez viac mesiacov. Názov, čas, typ a osoby sa zadávajú raz.
 - V detaile takejto udalosti je tlačidlo „Pridať alebo odobrať dni“ na doplnenie ďalšieho rozpisu do tej istej série. Jednotlivý termín sa dá presunúť alebo zrušiť ako pri iných opakovaných udalostiach.
