@@ -1,5 +1,8 @@
 # Prehľad verzií
 
+## 0.14.1 – 2. 12. 2026
+- Čas večerného prehľadu si každý nastaví sám, po 5 minútach od 12:00 do 23:55. Prehľad sa zapína a vypína prepínačom. Po opätovnom zapnutí sa vráti naposledy zvolený čas.
+
 ## 0.14.0 – 2. 12. 2026
 - Upozornenia v telefóne aj pri zavretej aplikácii. Zapínajú sa v záložke Rodina → 🔔 Upozornenia, každý na svojom zariadení.
 - Pripomienka pred udalosťou: 15 minút, 30 minút, 1 hodinu alebo 2 hodiny pred začiatkom, prípadne vypnutá.
