@@ -70,22 +70,30 @@ export function computeMessages(family, fromMs, nowMs) {
     const scope = me.role === 'child' ? 'mine' : n.scope || 'kids';
     const set = relevant(scope, n.memberId, family.members);
 
-    // 1) pripomienka pred udalosťou
-    if (n.before > 0) {
-      for (const o of occ) {
-        if (o.allDay || !o.start || !touches(o.assignees, set)) continue;
-        const start = toMs(o.date, o.start);
-        if (!inWindow(start - n.before * 60000)) continue;
-        const who = names(o.assignees, family.members);
-        const time = o.end && !o.span ? `${shortHm(o.start)}–${shortHm(o.end)}` : shortHm(o.start);
-        out.push({
-          memberId: n.memberId, tokens,
-          title: `${beforeText(n.before)}: ${o.title}`,
-          body: [time, who].filter(Boolean).join(' · ') + (o.note ? `\n${o.note.split('\n')[0].slice(0, 80)}` : ''),
-          tag: `pred-${o.key}`,
-          url: `./?den=${o.date}`,
-        });
+    // 1) pripomienka pred udalosťou (nastavenie pri udalosti má prednosť pred osobným)
+    for (const o of occ) {
+      if (!touches(o.assignees, set) || (o.span && o.span.index > 1)) continue;
+      const r = o.remind === undefined || o.remind === null ? n.before : o.remind; // číslo minút, 0 = nie, 'day' = deň vopred
+      if (!r) continue;
+      let at; let head;
+      if (r === 'day') {
+        at = toMs(addDays(o.date, -1), '18:00');
+        head = 'Zajtra';
+      } else {
+        if (o.allDay || !o.start) continue;
+        at = toMs(o.date, o.start) - Number(r) * 60000;
+        head = beforeText(Number(r));
       }
+      if (!inWindow(at)) continue;
+      const who = names(o.assignees, family.members);
+      const time = o.allDay || !o.start ? 'celý deň' : o.end && !o.span ? `${shortHm(o.start)}–${shortHm(o.end)}` : shortHm(o.start);
+      out.push({
+        memberId: n.memberId, tokens,
+        title: `${head}: ${o.title}`,
+        body: [time, who].filter(Boolean).join(' · ') + (o.note ? `\n${o.note.split('\n')[0].slice(0, 80)}` : ''),
+        tag: `pred-${o.key}`,
+        url: `./?den=${o.date}`,
+      });
     }
 
     // 2) večerný prehľad na zajtra

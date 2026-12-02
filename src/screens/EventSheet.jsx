@@ -32,6 +32,9 @@ export default function EventSheet({ familyId, occ, isParent, members, onClose, 
             ? <div><strong>{dayShort(occ.origDate)} – {dayShort(occ.endDate)}</strong>{occ.allDay ? ' · celé dni' : `, začiatok ${occ.evStart}, koniec ${occ.evEnd}`}<div className="muted small">Dnes zobrazený deň {occ.span.index} z {occ.span.total}</div></div>
             : <div><strong>{formatDay(occ.date, today)}</strong>{occ.allDay ? ' · celý deň' : `, ${occ.start} – ${occ.end}${overnight(occ) ? ' nasledujúceho dňa' : ''}`}</div>}
           {occ.repeat && <div className="muted">Opakuje sa: {repeatText(occ.repeat)}</div>}
+          {occ.remind !== undefined && occ.remind !== null && (
+            <div className="muted">🔔 {occ.remind === 0 ? 'bez pripomienky' : occ.remind === 'day' ? 'pripomienka deň vopred o 18:00' : `pripomienka ${occ.remind < 60 ? `${occ.remind} minút` : occ.remind === 60 ? '1 hodinu' : `${occ.remind / 60} hodiny`} vopred`}</div>
+          )}
           {pause && <div className="pause-note">Pozastavené {shortDate(pause.from)} – {shortDate(pause.to)}</div>}
           {occ.note && <LinkedText text={occ.note} className="task-note" />}
           <div className="member-line"><AvatarStack ids={occ.assignees} members={members} /> <span className="muted small">{occ.assignees.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ')}</span></div>

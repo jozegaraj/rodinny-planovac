@@ -19,6 +19,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
   const [kind, setKind] = useState(edit?.kind || (isParent && !taskOnly ? defaultKind : 'task'));
   const [title, setTitle] = useState(it.title || '');
   const [note, setNote] = useState(it.note || '');
+  const [remind, setRemind] = useState(it.remind === undefined || it.remind === null ? '' : String(it.remind));
   const [type, setType] = useState(it.type || ''); // nová udalosť: typ nie je predvolený
   const [who, setWho] = useState(it.assignees || (isParent ? [] : [me.id]));
   const [date, setDate] = useState(startDate);
@@ -64,7 +65,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         let first = pickDates ? dates[0] : date;
         if (repeat === 'weekly') { while (!days.includes(weekday(first))) first = addDays(first, 1); }
         const data = {
-          title: title.trim(), note: note.trim() || null, type, assignees: who, date: first,
+          title: title.trim(), note: note.trim() || null, remind: remind === '' ? null : remind === 'day' ? 'day' : Number(remind), type, assignees: who, date: first,
           endDate: multi ? endDate : null, allDay, start: allDay ? '' : start, end: allDay ? '' : end,
           repeat: pickDates ? { freq: 'dates', dates: [...new Set(dates)].sort() } : multi || repeat === 'none' ? null : {
             ...(repeat === 'daily' ? { freq: 'daily' } : { freq: 'weekly', days: [...days].sort() }),
@@ -151,6 +152,19 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         )}
         {kind === 'event' && !allDay && !multi && end && start && end < start && (
           <p className="hint time-hint">Končí nasledujúci deň o {end} (napr. nočná služba).</p>
+        )}
+        {kind === 'event' && (
+          <label className="field remind-field">🔔 Pripomienka
+            <select value={remind} onChange={(e) => setRemind(e.target.value)}>
+              <option value="">Podľa osobných nastavení</option>
+              <option value="0">Bez pripomienky</option>
+              {!allDay && <option value="15">15 minút vopred</option>}
+              {!allDay && <option value="30">30 minút vopred</option>}
+              {!allDay && <option value="60">1 hodinu vopred</option>}
+              {!allDay && <option value="120">2 hodiny vopred</option>}
+              <option value="day">Deň vopred o 18:00</option>
+            </select>
+          </label>
         )}
 
         {!(kind === 'event' && multi) && <div className="field-group">
