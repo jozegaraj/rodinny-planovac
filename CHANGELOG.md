@@ -1,5 +1,13 @@
 # Prehľad verzií
 
+## 0.14.0 – 2. 12. 2026
+- Upozornenia v telefóne aj pri zavretej aplikácii. Zapínajú sa v záložke Rodina → 🔔 Upozornenia, každý na svojom zariadení.
+- Pripomienka pred udalosťou: 15 minút, 30 minút, 1 hodinu alebo 2 hodiny pred začiatkom, prípadne vypnutá.
+- Večerný prehľad na zajtra o 18:00, 19:00, 20:00 alebo 21:00. Predvolene je to krátke vygenerované zhrnutie dňa (napr. „Zajtra skoro vstávať – prvá vec už o 7:30“) s odkazom na celý deň. Dá sa prepnúť na celý zoznam udalostí. Keď sa zajtra nič nedeje, správa nepríde.
+- Rodičia si vyberú, na čo ich upozorňovať: len moje, moje a detí alebo celej rodiny. Deti s prihlásením dostávajú len svoje.
+- Ťuknutie na upozornenie otvorí kalendár rovno na príslušnom dni.
+- Na iPhone fungujú upozornenia v aplikácii pridanej na plochu (iOS 16.4 a novší).
+
 ## 0.13.2 – 2. 12. 2026
 - Namiesto šípok je v kalendári tlačidlo „Dnes“, ktoré jedným ťuknutím vráti na dnešný deň. Keď si na dnešku, je sivé.
 - Kalendár sa posúva prstom (deň, týždeň, mesiac).
