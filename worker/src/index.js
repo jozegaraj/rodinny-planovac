@@ -70,7 +70,7 @@ async function sendFcm(projectId, accessToken, deviceToken, msg) {
     body: JSON.stringify({
       message: {
         token: deviceToken,
-        data: { title: msg.title, body: msg.body, tag: msg.tag, url: './' },
+        data: { title: msg.title, body: msg.body, tag: msg.tag, url: msg.url || './' },
         webpush: { headers: { Urgency: 'high', TTL: '7200' } },
       },
     }),

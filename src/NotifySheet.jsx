@@ -84,8 +84,19 @@ export default function NotifySheet({ familyId, me, onClose }) {
         <select value={digest} onChange={(e) => save({ digest: e.target.value || null })}>
           {DIGEST.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
-        <span className="hint">Jedna správa so zajtrajšími udalosťami a úlohami. Keď zajtra nič nie je, nepríde.</span>
+        <span className="hint">Jedna správa večer. Keď sa zajtra nič nedeje, nepríde.</span>
       </label>
+      {digest && (
+        <label className="field">Podoba prehľadu
+          <select value={n?.digestStyle || 'short'} onChange={(e) => save({ digestStyle: e.target.value })}>
+            <option value="short">Krátke zhrnutie dňa</option>
+            <option value="full">Celý zoznam udalostí</option>
+          </select>
+          <span className="hint">{(n?.digestStyle || 'short') === 'short'
+            ? 'Napr. „Zajtra skoro vstávať – prvá vec už o 7:30. Poobede tri krúžky.“ Podrobnosti po ťuknutí.'
+            : 'Všetky zajtrajšie udalosti a úlohy s časmi priamo v upozornení.'}</span>
+        </label>
+      )}
       {isParent && (
         <label className="field">Upozorňovať na udalosti
           <select value={scope} onChange={(e) => save({ scope: e.target.value })}>

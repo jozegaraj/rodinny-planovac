@@ -1,5 +1,7 @@
 // Výpočet, komu a čo poslať. Čisté funkcie bez siete – dajú sa testovať.
 import { expandEvents, addDays, weekday, diffDays, DAY_LONG } from '../../src/dates.js';
+import { celebrationsIn } from '../../src/celebrations.js';
+import { generateDigest } from './digest.js';
 
 export const TZ = 'Europe/Bratislava';
 
@@ -81,6 +83,7 @@ export function computeMessages(family, fromMs, nowMs) {
           title: `${beforeText(n.before)}: ${o.title}`,
           body: [time, who].filter(Boolean).join(' · ') + (o.note ? `\n${o.note.split('\n')[0].slice(0, 80)}` : ''),
           tag: `pred-${o.key}`,
+          url: `./?den=${o.date}`,
         });
       }
     }
@@ -90,7 +93,12 @@ export function computeMessages(family, fromMs, nowMs) {
       const ev = occ.filter((o) => o.date === tomorrow && touches(o.assignees, set))
         .sort((a, b) => (a.allDay ? '' : a.start || '').localeCompare(b.allDay ? '' : b.start || ''));
       const ts = tasksOn(family.tasks, tomorrow).filter((t) => touches(t.assignees, set));
-      if (ev.length || ts.length) {
+      if (n.digestStyle !== 'full') {
+        const cels = celebrationsIn(Object.entries(family.members).map(([id, m]) => ({ ...m, id })), [tomorrow])
+          .map((c) => ({ kind: c.kind, name: (c.member.name || '').split(' ')[0] }));
+        const g = generateDigest({ ev, tasks: ts, cels, members: family.members, readerId: n.memberId, tomorrow });
+        if (g) out.push({ memberId: n.memberId, tokens, title: g.title, body: g.body, tag: `zajtra-${tomorrow}`, url: `./?den=${tomorrow}` });
+      } else if (ev.length || ts.length) {
         const lines = [
           ...ev.map((o) => `${o.allDay || !o.start ? 'celý deň' : shortHm(o.start)} ${o.title}${set && set.size === 1 ? '' : ` – ${names(o.assignees, family.members)}`}`),
           ...ts.map((t) => `✓ ${t.title}${set && set.size === 1 ? '' : ` – ${names(t.assignees, family.members)}`}`),
@@ -101,6 +109,7 @@ export function computeMessages(family, fromMs, nowMs) {
           title: `Zajtra (${DAY_LONG[weekday(tomorrow)]} ${dd}. ${mm}.): ${ev.length ? `${ev.length} ${ev.length === 1 ? 'udalosť' : ev.length < 5 ? 'udalosti' : 'udalostí'}` : ''}${ev.length && ts.length ? ', ' : ''}${ts.length ? `${ts.length} ${ts.length === 1 ? 'úloha' : ts.length < 5 ? 'úlohy' : 'úloh'}` : ''}`,
           body: lines.join('\n'),
           tag: `zajtra-${tomorrow}`,
+          url: `./?den=${tomorrow}`,
         });
       }
     }
