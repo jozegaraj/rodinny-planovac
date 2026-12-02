@@ -28,9 +28,9 @@ export default function Home({ user, profile }) {
   const [view, setView] = useState('day');
   // ?den=YYYY-MM-DD (napr. z upozornenia) otvorí kalendár na danom dni
   const [day, setDay] = useState(() => {
-    const d = new URLSearchParams(location.search).get('den');
+    const d = new URLSearchParams(window.location.search).get('den');
     if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
-      const u = new URL(location.href); u.searchParams.delete('den'); history.replaceState(null, '', u);
+      const u = new URL(window.location.href); u.searchParams.delete('den'); window.history.replaceState(null, '', u);
       return d;
     }
     return todayKey();
