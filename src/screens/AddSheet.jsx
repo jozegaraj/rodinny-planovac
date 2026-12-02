@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { addTask, addEvent, updateTask, updateEvent } from '../data';
 import { DAY_SHORT, weekday, addDays } from '../dates';
 import DatesPicker from '../DatesPicker.jsx';
+import { ReminderField } from '../ui.jsx';
 import { Sheet, Segmented, MemberChips, TYPES, CheckMark, blockEnter, errorText, NoteField } from '../ui.jsx';
 
 const plusHour = (t) => {
@@ -19,7 +20,8 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
   const [kind, setKind] = useState(edit?.kind || (isParent && !taskOnly ? defaultKind : 'task'));
   const [title, setTitle] = useState(it.title || '');
   const [note, setNote] = useState(it.note || '');
-  const [remind, setRemind] = useState(it.remind === undefined || it.remind === null ? '' : String(it.remind));
+  const [remind, setRemind] = useState(typeof it.remind === 'number' ? it.remind : null);
+  const [taskTime, setTaskTime] = useState(it.time || '');
   const [type, setType] = useState(it.type || ''); // nová udalosť: typ nie je predvolený
   const [who, setWho] = useState(it.assignees || (isParent ? [] : [me.id]));
   const [date, setDate] = useState(startDate);
@@ -45,6 +47,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
   const save = async (ev) => {
     ev.preventDefault();
     if (!title.trim()) { setErr('Doplňte názov.'); return; }
+    if (kind === 'task' && remind !== null && !taskTime) { setErr('Pre pripomienku úlohy zadajte aj čas.'); return; }
     if (kind === 'event' && !type) { setErr('Vyberte typ udalosti: krúžok, lekár alebo iné.'); return; }
     if (!who.length) { setErr('Vyberte aspoň jedného člena rodiny.'); return; }
     const pickDates = kind === 'event' && repeat === 'dates';
@@ -57,7 +60,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
     setBusy(true); setErr('');
     try {
       if (kind === 'task') {
-        const data = { title: title.trim(), note: note.trim() || null, assignees: who, due: date, repeat: repeat === 'none' ? null : { freq: repeat } };
+        const data = { title: title.trim(), note: note.trim() || null, time: taskTime || null, remind: taskTime ? remind : null, assignees: who, due: date, repeat: repeat === 'none' ? null : { freq: repeat } };
         if (edit) await updateTask(familyId, it.id, data);
         else await addTask(familyId, data, me.id);
       } else {
@@ -65,7 +68,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         let first = pickDates ? dates[0] : date;
         if (repeat === 'weekly') { while (!days.includes(weekday(first))) first = addDays(first, 1); }
         const data = {
-          title: title.trim(), note: note.trim() || null, remind: remind === '' ? null : remind === 'day' ? 'day' : Number(remind), type, assignees: who, date: first,
+          title: title.trim(), note: note.trim() || null, remind, type, assignees: who, date: first,
           endDate: multi ? endDate : null, allDay, start: allDay ? '' : start, end: allDay ? '' : end,
           repeat: pickDates ? { freq: 'dates', dates: [...new Set(dates)].sort() } : multi || repeat === 'none' ? null : {
             ...(repeat === 'daily' ? { freq: 'daily' } : { freq: 'weekly', days: [...days].sort() }),
@@ -121,6 +124,11 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
           <label className="field grow-field">{kind === 'task' ? 'Termín' : multi ? 'Od dátumu' : 'Dátum'}
             <input type="date" required value={date} onChange={(e) => changeDate(e.target.value)} />
           </label>
+          {kind === 'task' && (
+            <label className="field grow-field">Čas <span className="muted small">(nepovinné)</span>
+              <input type="time" value={taskTime} onChange={(e) => setTaskTime(e.target.value)} />
+            </label>
+          )}
           {kind === 'event' && multi && (
             <label className="field grow-field">Do dátumu
               <input type="date" required min={addDays(date, 1)} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
@@ -153,18 +161,13 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         {kind === 'event' && !allDay && !multi && end && start && end < start && (
           <p className="hint time-hint">Končí nasledujúci deň o {end} (napr. nočná služba).</p>
         )}
+        {kind === 'task' && (
+          <ReminderField value={remind} onChange={setRemind}
+            hint={taskTime ? null : 'Pripomienka sa počíta od času úlohy – vyplňte ho vyššie.'} />
+        )}
         {kind === 'event' && (
-          <label className="field remind-field">🔔 Pripomienka
-            <select value={remind} onChange={(e) => setRemind(e.target.value)}>
-              <option value="">Podľa osobných nastavení</option>
-              <option value="0">Bez pripomienky</option>
-              {!allDay && <option value="15">15 minút vopred</option>}
-              {!allDay && <option value="30">30 minút vopred</option>}
-              {!allDay && <option value="60">1 hodinu vopred</option>}
-              {!allDay && <option value="120">2 hodiny vopred</option>}
-              <option value="day">Deň vopred o 18:00</option>
-            </select>
-          </label>
+          <ReminderField value={remind} onChange={setRemind}
+            hint={allDay ? 'Pri celodennej udalosti sa počíta od 8:00.' : multi ? 'Počíta sa od začiatku prvého dňa.' : null} />
         )}
 
         {!(kind === 'event' && multi) && <div className="field-group">

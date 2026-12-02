@@ -4,7 +4,6 @@ import {
   pushState, watchNotify, saveNotify, enablePush, disablePush, testNotification, thisDeviceToken, tokenActive,
 } from './push.js';
 
-const BEFORE = [[0, 'Vypnutá'], [15, '15 minút pred'], [30, '30 minút pred'], [60, '1 hodinu pred'], [120, '2 hodiny pred']];
 const SCOPE = [['mine', 'Len moje'], ['kids', 'Moje a detí'], ['family', 'Celej rodiny']];
 
 const ERR = {
@@ -27,7 +26,6 @@ export default function NotifySheet({ familyId, me, onClose }) {
 
   const active = tokenActive(n, token);
   const devices = Object.values(n?.tokens || {}).map((d) => d.device).filter(Boolean);
-  const before = n?.before ?? 60;
   const digest = n?.digest ?? '20:00';
   const scope = n?.scope || (isParent ? 'kids' : 'mine');
 
@@ -38,11 +36,11 @@ export default function NotifySheet({ familyId, me, onClose }) {
     setState(await pushState());
   };
   const enable = () => run(async () => {
-    const t = await enablePush(familyId, me.id, { before, digest, scope });
+    const t = await enablePush(familyId, me.id, { digest, scope });
     setToken(t);
   }, 'Upozornenia sú zapnuté.');
   const disable = () => run(async () => { await disablePush(familyId, me.id); setToken(''); }, 'Upozornenia na tomto zariadení sú vypnuté.');
-  const save = (patch) => run(() => saveNotify(familyId, me.id, { before, digest, scope, ...patch }), 'Uložené.');
+  const save = (patch) => run(() => saveNotify(familyId, me.id, { digest, scope, ...patch }), 'Uložené.');
 
   return (
     <Sheet title="Upozornenia" onClose={onClose}>
@@ -66,7 +64,7 @@ export default function NotifySheet({ familyId, me, onClose }) {
           </>
         ) : (
           <>
-            <p>Dostávajte pripomienky udalostí a večerný prehľad na zajtra, aj keď je aplikácia zavretá.</p>
+            <p>Dostávajte pripomienky udalostí a úloh a večerný prehľad na zajtra, aj keď je aplikácia zavretá. Pripomienku nastavíte priamo pri udalosti alebo úlohe.</p>
             <button type="button" className="btn primary" disabled={busy} onClick={enable}>Zapnúť upozornenia na tomto zariadení</button>
           </>
         ))}
@@ -74,11 +72,6 @@ export default function NotifySheet({ familyId, me, onClose }) {
       </div>
 
       {(state === 'ok' || devices.length > 0) && (<>
-      <label className="field">Pripomienka pred udalosťou
-        <select value={before} onChange={(e) => save({ before: Number(e.target.value) })}>
-          {BEFORE.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
-      </label>
       <div className="field-group">
         <span className="field-label">Večerný prehľad na zajtra</span>
         <Segmented value={digest ? 'on' : 'off'} onChange={(v) => save({ digest: v === 'on' ? (n?.lastDigest || '20:00') : null })}
@@ -103,7 +96,7 @@ export default function NotifySheet({ familyId, me, onClose }) {
         </label>
       )}
       {isParent && (
-        <label className="field">Upozorňovať na udalosti
+        <label className="field">Pripomienky a prehľad dostávať pre
           <select value={scope} onChange={(e) => save({ scope: e.target.value })}>
             {SCOPE.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>

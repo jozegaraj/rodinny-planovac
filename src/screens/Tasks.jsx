@@ -20,7 +20,7 @@ function TaskRow({ t, members, canToggle, onToggle, onOpen, today }) {
       <button className="grow task-body" onClick={() => onOpen(t)}>
         <span className={`task-title ${t.occ.done ? 'done' : ''}`}>{t.title}</span>
         <span className={`small ${late ? 'late' : 'muted'}`}>
-          {when}{t.repeat ? ` · ${t.repeat.freq === 'daily' ? 'každý deň' : 'každý týždeň'}` : ''}
+          {when}{t.time ? ` ${t.time.replace(/^0(\d)/, '$1')}` : ''}{t.remind !== null && t.remind !== undefined && t.time ? ' 🔔' : ''}{t.repeat ? ` · ${t.repeat.freq === 'daily' ? 'každý deň' : 'každý týždeň'}` : ''}
           {t.occ.prevDone ? ` · minulý termín splnený` : ''}
           {t.note ? <span className="note-flag" aria-label={/https?:\/\/|www\./i.test(t.note) ? 'má odkaz' : 'má popis'}> · {/https?:\/\/|www\./i.test(t.note) ? '🔗 odkaz' : '📝 popis'}</span> : null}
         </span>

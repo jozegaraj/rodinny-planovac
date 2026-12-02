@@ -464,3 +464,5 @@ select { font: inherit; font-size: 16px; width: 100%; border: 1.5px solid var(--
 .row-btns { display: flex; gap: 8px; }
 .row-btns .btn { flex: 1; }
 .success { color: var(--accent-dark); font-weight: 700; margin: 0; }
+.remind-custom input { width: 90px; flex: 0 0 auto; font: inherit; font-size: 16px; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.remind-custom select { flex: 1; }

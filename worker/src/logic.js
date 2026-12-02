@@ -37,10 +37,14 @@ function relevant(scope, memberId, members) {
 const touches = (assignees, set) => !set || (assignees || []).some((a) => set.has(a));
 
 function beforeText(min) {
+  if (min === 0) return 'Teraz';
   if (min < 60) return `Za ${min} minút`;
   if (min === 60) return 'Za hodinu';
-  return `Za ${min / 60} hodiny`;
+  if (min < 1440) { const h = Math.floor(min / 60), m = min % 60; return m ? `Za ${h} h ${m} min` : `Za ${h} ${h < 5 ? 'hodiny' : 'hodín'}`; }
+  if (min === 1440) return 'Zajtra';
+  const d = Math.round(min / 1440); return `O ${d} ${d < 5 ? 'dni' : 'dní'}`;
 }
+const hasRemind = (x) => typeof x.remind === 'number' && x.remind >= 0;
 
 // Úlohy s termínom v daný deň (nesplnené)
 function tasksOn(tasks, key) {
@@ -60,7 +64,10 @@ export function computeMessages(family, fromMs, nowMs) {
   const out = [];
   const today = local(nowMs).key;
   const tomorrow = addDays(today, 1);
-  const occ = expandEvents(family.events, addDays(today, -1), addDays(today, 2));
+  // dosah pripomienok: najdlhšia nastavená pripomienka (max. 30 dní)
+  const maxR = Math.max(0, ...family.events.filter(hasRemind).map((e) => e.remind), ...family.tasks.filter(hasRemind).map((t) => t.remind));
+  const horizon = Math.min(31, Math.ceil(maxR / 1440) + 2);
+  const occ = expandEvents(family.events, addDays(today, -1), addDays(today, horizon));
   const inWindow = (t) => t > fromMs && t <= nowMs;
 
   for (const n of family.notify) {
@@ -70,30 +77,38 @@ export function computeMessages(family, fromMs, nowMs) {
     const scope = me.role === 'child' ? 'mine' : n.scope || 'kids';
     const set = relevant(scope, n.memberId, family.members);
 
-    // 1) pripomienka pred udalosťou (nastavenie pri udalosti má prednosť pred osobným)
+    // 1) pripomienky nastavené pri udalosti
     for (const o of occ) {
-      if (!touches(o.assignees, set) || (o.span && o.span.index > 1)) continue;
-      const r = o.remind === undefined || o.remind === null ? n.before : o.remind; // číslo minút, 0 = nie, 'day' = deň vopred
-      if (!r) continue;
-      let at; let head;
-      if (r === 'day') {
-        at = toMs(addDays(o.date, -1), '18:00');
-        head = 'Zajtra';
-      } else {
-        if (o.allDay || !o.start) continue;
-        at = toMs(o.date, o.start) - Number(r) * 60000;
-        head = beforeText(Number(r));
-      }
-      if (!inWindow(at)) continue;
+      if (!hasRemind(o) || !touches(o.assignees, set) || (o.span && o.span.index > 1)) continue;
+      const base = o.allDay || !o.start ? '08:00' : o.start;
+      if (!inWindow(toMs(o.date, base) - o.remind * 60000)) continue;
       const who = names(o.assignees, family.members);
       const time = o.allDay || !o.start ? 'celý deň' : o.end && !o.span ? `${shortHm(o.start)}–${shortHm(o.end)}` : shortHm(o.start);
+      const when = o.remind >= 1440 ? `${DAY_LONG[weekday(o.date)]} ${Number(o.date.slice(8))}. ${Number(o.date.slice(5, 7))}. · ` : '';
       out.push({
         memberId: n.memberId, tokens,
-        title: `${head}: ${o.title}`,
-        body: [time, who].filter(Boolean).join(' · ') + (o.note ? `\n${o.note.split('\n')[0].slice(0, 80)}` : ''),
+        title: `${beforeText(o.remind)}: ${o.title}`,
+        body: `${when}${[time, who].filter(Boolean).join(' · ')}` + (o.note ? `\n${o.note.split('\n')[0].slice(0, 80)}` : ''),
         tag: `pred-${o.key}`,
         url: `./?den=${o.date}`,
       });
+    }
+
+    // 1b) pripomienky nastavené pri úlohe (úloha musí mať čas)
+    for (let i = 0; i <= horizon; i++) {
+      const key = addDays(today, i);
+      for (const t of tasksOn(family.tasks, key)) {
+        if (!hasRemind(t) || !t.time || !touches(t.assignees, set)) continue;
+        if (!inWindow(toMs(key, t.time) - t.remind * 60000)) continue;
+        const when = t.remind >= 1440 ? `${DAY_LONG[weekday(key)]} ${Number(key.slice(8))}. ${Number(key.slice(5, 7))}. · ` : '';
+        out.push({
+          memberId: n.memberId, tokens,
+          title: `${beforeText(t.remind)}: ✓ ${t.title}`,
+          body: `${when}úloha o ${shortHm(t.time)} · ${names(t.assignees, family.members)}` + (t.note ? `\n${t.note.split('\n')[0].slice(0, 80)}` : ''),
+          tag: `uloha-${t.id}-${key}`,
+          url: `./?den=${key}`,
+        });
+      }
     }
 
     // 2) večerný prehľad na zajtra

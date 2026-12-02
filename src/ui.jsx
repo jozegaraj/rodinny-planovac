@@ -167,3 +167,50 @@ export function NoteField({ value, onChange }) {
     </label>
   );
 }
+
+// Pripomienka: null = bez, číslo = minúty vopred (0 = v čase)
+const REMIND_PRESETS = [0, 15, 60, 1440];
+export const remindText = (m) => {
+  if (m === null || m === undefined) return '';
+  if (m === 0) return 'v čase začiatku';
+  if (m % 1440 === 0) return m === 1440 ? '1 deň vopred' : `${m / 1440} ${m / 1440 < 5 ? 'dni' : 'dní'} vopred`;
+  if (m % 60 === 0) return m === 60 ? '1 hodinu vopred' : `${m / 60} ${m / 60 < 5 ? 'hodiny' : 'hodín'} vopred`;
+  return `${m} minút vopred`;
+};
+export function ReminderField({ value, onChange, hint }) {
+  const custom = value !== null && value !== undefined && !REMIND_PRESETS.includes(value);
+  const [mode, setMode] = useStateConfirm(custom ? 'custom' : value === null || value === undefined ? '' : String(value));
+  const unitOf = (m) => (m % 1440 === 0 ? 1440 : m % 60 === 0 ? 60 : 1);
+  const [unit, setUnit] = useStateConfirm(custom ? unitOf(value) : 60);
+  const [num, setNum] = useStateConfirm(custom ? String(value / unitOf(value)) : '2');
+  const apply = (n, u) => { const x = Math.round(Number(n)); onChange(x > 0 ? Math.min(x * u, 30 * 1440) : null); };
+  return (
+    <div className="field-group">
+      <label className="field remind-field">🔔 Pripomienka
+        <select value={mode} onChange={(e) => {
+          const v = e.target.value; setMode(v);
+          if (v === '') onChange(null); else if (v === 'custom') apply(num, unit); else onChange(Number(v));
+        }}>
+          <option value="">Bez pripomienky</option>
+          <option value="0">V čase začiatku</option>
+          <option value="15">15 minút vopred</option>
+          <option value="60">1 hodinu vopred</option>
+          <option value="1440">1 deň vopred</option>
+          <option value="custom">Vlastné…</option>
+        </select>
+      </label>
+      {mode === 'custom' && (
+        <div className="row-fields remind-custom">
+          <input type="number" inputMode="numeric" min="1" max="999" value={num} aria-label="Počet"
+            onChange={(e) => { setNum(e.target.value); apply(e.target.value, unit); }} />
+          <select value={unit} aria-label="Jednotka" onChange={(e) => { const u = Number(e.target.value); setUnit(u); apply(num, u); }}>
+            <option value={1}>minút vopred</option>
+            <option value={60}>hodín vopred</option>
+            <option value={1440}>dní vopred</option>
+          </select>
+        </div>
+      )}
+      {hint && <span className="hint">{hint}</span>}
+    </div>
+  );
+}
