@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Sheet } from './ui.jsx';
+import { Sheet, Segmented } from './ui.jsx';
 import {
   pushState, watchNotify, saveNotify, enablePush, disablePush, testNotification, thisDeviceToken, tokenActive,
 } from './push.js';
 
 const BEFORE = [[0, 'Vypnutá'], [15, '15 minút pred'], [30, '30 minút pred'], [60, '1 hodinu pred'], [120, '2 hodiny pred']];
-const DIGEST = [['', 'Vypnutý'], ['18:00', 'o 18:00'], ['19:00', 'o 19:00'], ['20:00', 'o 20:00'], ['21:00', 'o 21:00']];
 const SCOPE = [['mine', 'Len moje'], ['kids', 'Moje a detí'], ['family', 'Celej rodiny']];
 
 const ERR = {
@@ -80,12 +79,18 @@ export default function NotifySheet({ familyId, me, onClose }) {
           {BEFORE.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </label>
-      <label className="field">Večerný prehľad na zajtra
-        <select value={digest} onChange={(e) => save({ digest: e.target.value || null })}>
-          {DIGEST.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
-        <span className="hint">Jedna správa večer. Keď sa zajtra nič nedeje, nepríde.</span>
-      </label>
+      <div className="field-group">
+        <span className="field-label">Večerný prehľad na zajtra</span>
+        <Segmented value={digest ? 'on' : 'off'} onChange={(v) => save({ digest: v === 'on' ? (n?.lastDigest || '20:00') : null })}
+          options={[['off', 'Vypnutý'], ['on', 'Zapnutý']]} />
+        {digest && (
+          <label className="field">Čas
+            <input type="time" min="12:00" max="23:55" step="300" value={digest}
+              onChange={(e) => { const v = e.target.value; if (v && v >= '12:00') save({ digest: v, lastDigest: v }); }} />
+          </label>
+        )}
+        <span className="hint">Ľubovoľný čas od 12:00 do 23:55. Správa môže prísť o pár minút neskôr. Keď sa zajtra nič nedeje, nepríde.</span>
+      </div>
       {digest && (
         <label className="field">Podoba prehľadu
           <select value={n?.digestStyle || 'short'} onChange={(e) => save({ digestStyle: e.target.value })}>
