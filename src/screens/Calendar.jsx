@@ -29,11 +29,6 @@ const timeLabel = (o) => {
 };
 const sortKey = (o) => o.start || o.end || '';
 
-const Chevron = ({ dir }) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={dir === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
-  </svg>
-);
 const CelebIcon = ({ kind }) => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {kind === 'birthday'
@@ -284,9 +279,10 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
   return (
     <div className="stack-sm cal" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="cal-controls">
-        <button className="icon-btn" aria-label={view === 'month' ? 'Predchádzajúci mesiac' : 'Predchádzajúci týždeň'} onClick={() => step(-1)}><Chevron dir="left" /></button>
-        <button className="cal-label" onClick={() => setDay(today)} title="Prejsť na dnešok">{label}</button>
-        <button className="icon-btn" aria-label={view === 'month' ? 'Nasledujúci mesiac' : 'Nasledujúci týždeň'} onClick={() => step(1)}><Chevron dir="right" /></button>
+        <span className="cal-label">{view === 'month'
+          ? <span className="cal-label-2"><b>{MONTHS[d0.getMonth()]}</b><small>{d0.getFullYear()}</small></span>
+          : label}</span>
+        <button type="button" className="today-btn" disabled={day === today} onClick={() => { setAnim((a) => ({ n: a.n + 1, dir: today > day ? 1 : -1 })); setDay(today); }}>Dnes</button>
         <div className="seg-small" role="tablist" aria-label="Zobrazenie">
           {[['day', 'Deň'], ['week', 'Týždeň'], ['month', 'Mesiac']].map(([v, l]) => (
             <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{l}</button>

@@ -444,3 +444,15 @@ textarea:focus { outline: none; border-color: var(--accent); }
 .slide-l { animation: slideL .18s ease-out; }
 .slide-r { animation: slideR .18s ease-out; }
 @media (prefers-reduced-motion: reduce) { .slide-l, .slide-r { animation: none; } }
+
+/* 0.13.2: Dnes namiesto šípok */
+.cal-controls .cal-label { flex: 1; min-width: 0; display: flex; align-items: center; padding-left: 2px; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+.today-btn { height: 34px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--accent); color: var(--accent-dark); font-size: 13px; font-weight: 800; background: #fff; flex: 0 0 auto; }
+.today-btn:disabled { border-color: var(--line); color: var(--muted); background: transparent; }
+.cal-controls { gap: 6px; }
+.cal-controls .cal-label { font-size: 14px; letter-spacing: -0.2px; padding-left: 0; }
+.today-btn { padding: 0 9px; font-size: 12.5px; }
+.cal-controls .seg-small { margin-left: 0; }
+.cal-controls .seg-small button { padding: 0 7px; }
+.cal-label-2 { display: flex; flex-direction: column; line-height: 1.1; }
+.cal-label-2 small { font-size: 11.5px; font-weight: 700; color: var(--muted); }
