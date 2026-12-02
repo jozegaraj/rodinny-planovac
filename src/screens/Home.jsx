@@ -35,6 +35,18 @@ export default function Home({ user, profile }) {
     }
     return todayKey();
   });
+
+  // ťuknutie na upozornenie pri otvorenej aplikácii: prejdi na daný deň
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return undefined;
+    const onMsg = (e) => {
+      const d = e.data?.type === 'otvor-den' && e.data.den;
+      if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) { setTab('cal'); setView('day'); setDay(d); }
+    };
+    navigator.serviceWorker.addEventListener('message', onMsg);
+    navigator.serviceWorker.getRegistration?.().then((r) => r?.update()).catch(() => {});
+    return () => navigator.serviceWorker.removeEventListener('message', onMsg);
+  }, []);
   const [adding, setAdding] = useState(false);
   const [searching, setSearching] = useState(false);
   const [editing, setEditing] = useState(null); // { kind, item }

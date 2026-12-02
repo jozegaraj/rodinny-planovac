@@ -17,11 +17,16 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = new URL(e.notification.data?.url || './', self.registration.scope).href;
+  const url = new URL(e.notification.data?.url || './', self.registration.scope);
+  const den = url.searchParams.get('den');
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const open = all.find((c) => c.url.startsWith(self.registration.scope));
-    if (open) return open.focus();
-    return self.clients.openWindow(url);
+    if (open) {
+      // aplikácia je otvorená: povieme jej, ktorý deň ukázať
+      if (den) open.postMessage({ type: 'otvor-den', den });
+      return open.focus();
+    }
+    return self.clients.openWindow(url.href);
   })());
 });
