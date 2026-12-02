@@ -1,5 +1,11 @@
 # Prehľad verzií
 
+## 0.15.0 – 2. 12. 2026
+- Pripomienka sa nastavuje priamo pri udalosti aj úlohe: bez pripomienky, v čase začiatku, 15 minút, 1 hodinu, 1 deň vopred alebo vlastná (minúty, hodiny, dni).
+- Úlohy majú nepovinný čas. Pripomienka úlohy sa počíta od neho. V zozname úloh sa zobrazuje čas a 🔔.
+- Celodenné udalosti sa pri pripomienke počítajú od 8:00.
+- V nastaveniach upozornení zostal večerný prehľad a voľba, pre koho dostávať pripomienky. Všeobecná osobná pripomienka pred každou udalosťou bola zrušená, existujúce udalosti sú bez pripomienky, kým ju pri nich niekto nenastaví.
+
 ## 0.14.2 – 2. 12. 2026
 - Ťuknutie na upozornenie otvorí správny deň (pri večernom prehľade zajtrajšok) aj vtedy, keď je aplikácia otvorená v pozadí. Aplikácia sa prepne na Kalendár → Deň.
 - Aplikácia pri spustení sama skontroluje novú verziu obsluhy upozornení.
