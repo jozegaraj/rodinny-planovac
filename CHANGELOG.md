@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.13.2 – 2. 12. 2026
+- Namiesto šípok je v kalendári tlačidlo „Dnes“, ktoré jedným ťuknutím vráti na dnešný deň. Keď si na dnešku, je sivé.
+- Kalendár sa posúva prstom (deň, týždeň, mesiac).
+- V zobrazení Mesiac je rok pod názvom mesiaca, aby sa riadok zmestil aj na užšom telefóne.
+
 ## 0.13.1 – 2. 12. 2026
 - Kalendár sa dá posúvať prstom: v zobrazení Deň o deň, v Týždni o týždeň, v Mesiaci o mesiac. Doľava = dopredu, doprava = späť. Šípky zostávajú.
 - Obsah sa pri posune jemne vysunie zo strany, na ktorú si sa posunul. Bežné rolovanie hore a dole funguje ďalej.
