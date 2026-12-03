@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Sheet, Segmented } from './ui.jsx';
 import {
-  pushState, watchNotify, saveNotify, enablePush, disablePush, testNotification, thisDeviceToken, tokenActive,
+  pushState, watchNotify, saveNotify, enablePush, disablePush, thisDeviceToken, tokenActive,
 } from './push.js';
 
 const SCOPE = [['mine', 'Len moje'], ['kids', 'Moje a detí'], ['family', 'Celej rodiny']];
@@ -29,6 +29,14 @@ export default function NotifySheet({ familyId, me, onClose }) {
   const digest = n?.digest ?? '20:00';
   const scope = n?.scope || (isParent ? 'kids' : 'mine');
 
+  // rozpracované nastavenia – uložia sa až tlačidlom
+  const saved = { on: Boolean(digest), time: digest || n?.lastDigest || '20:00', style: n?.digestStyle || 'short', scope };
+  const [draft, setDraft] = useState(null);
+  const d = draft || saved;
+  const set = (patch) => { setMsg(''); setDraft({ ...d, ...patch }); };
+  const dirty = Boolean(draft) && (d.on !== saved.on || (d.on && d.time !== saved.time) || d.style !== saved.style || d.scope !== saved.scope);
+  const timeOk = !d.on || (d.time && d.time >= '12:00' && d.time <= '23:55');
+
   const run = async (fn, ok) => {
     setBusy(true); setErr(''); setMsg('');
     try { await fn(); if (ok) setMsg(ok); } catch (e) { setErr(ERR[e.message] || 'Nepodarilo sa. Skúste to znova.'); }
@@ -36,14 +44,21 @@ export default function NotifySheet({ familyId, me, onClose }) {
     setState(await pushState());
   };
   const enable = () => run(async () => {
-    const t = await enablePush(familyId, me.id, { digest, scope });
+    const t = await enablePush(familyId, me.id, { digest: d.on ? d.time : null, scope: d.scope, digestStyle: d.style });
     setToken(t);
   }, 'Upozornenia sú zapnuté.');
   const disable = () => run(async () => { await disablePush(familyId, me.id); setToken(''); }, 'Upozornenia na tomto zariadení sú vypnuté.');
-  const save = (patch) => run(() => saveNotify(familyId, me.id, { digest, scope, ...patch }), 'Uložené.');
+  const save = () => {
+    if (!timeOk) { setErr('Čas prehľadu zvoľte medzi 12:00 a 23:55.'); return; }
+    run(async () => {
+      await saveNotify(familyId, me.id, { digest: d.on ? d.time : null, lastDigest: d.time, digestStyle: d.style, scope: d.scope });
+      setDraft(null);
+    }, 'Nastavenia sú uložené.');
+  };
 
   return (
     <Sheet title="Upozornenia" onClose={onClose}>
+      <div className="notify-form">
       <div className="notify-box">
         {state === 'loading' && <p className="muted">Zisťujem…</p>}
         {state === 'not-configured' && <p className="muted">Upozornenia ešte nie sú úplne nastavené. Čoskoro budú k dispozícii.</p>}
@@ -57,10 +72,7 @@ export default function NotifySheet({ familyId, me, onClose }) {
         {state === 'ok' && (active ? (
           <>
             <p className="notify-on">✓ Na tomto zariadení sú upozornenia zapnuté.</p>
-            <div className="row-btns">
-              <button type="button" className="btn secondary small" disabled={busy} onClick={() => run(testNotification, 'Skúšobné upozornenie odoslané.')}>Vyskúšať</button>
-              <button type="button" className="btn secondary small" disabled={busy} onClick={disable}>Vypnúť tu</button>
-            </div>
+            <button type="button" className="btn secondary small" disabled={busy} onClick={disable}>Vypnúť na tomto zariadení</button>
           </>
         ) : (
           <>
@@ -74,39 +86,41 @@ export default function NotifySheet({ familyId, me, onClose }) {
       {(state === 'ok' || devices.length > 0) && (<>
       <div className="field-group">
         <span className="field-label">Večerný prehľad na zajtra</span>
-        <Segmented value={digest ? 'on' : 'off'} onChange={(v) => save({ digest: v === 'on' ? (n?.lastDigest || '20:00') : null })}
-          options={[['off', 'Vypnutý'], ['on', 'Zapnutý']]} />
-        {digest && (
+        <Segmented value={d.on ? 'on' : 'off'} onChange={(v) => set({ on: v === 'on' })} options={[['off', 'Vypnutý'], ['on', 'Zapnutý']]} />
+        {d.on && (
           <label className="field">Čas
-            <input type="time" min="12:00" max="23:55" step="300" value={digest}
-              onChange={(e) => { const v = e.target.value; if (v && v >= '12:00') save({ digest: v, lastDigest: v }); }} />
+            <input type="time" min="12:00" max="23:55" step="300" value={d.time} onChange={(e) => set({ time: e.target.value })} />
           </label>
         )}
-        <span className="hint">Ľubovoľný čas od 12:00 do 23:55. Správa môže prísť o pár minút neskôr. Keď sa zajtra nič nedeje, nepríde.</span>
+        {d.on && <span className="hint">Ľubovoľný čas od 12:00 do 23:55. Keď sa zajtra nič nedeje, správa nepríde.</span>}
       </div>
-      {digest && (
+      {d.on && (
         <label className="field">Podoba prehľadu
-          <select value={n?.digestStyle || 'short'} onChange={(e) => save({ digestStyle: e.target.value })}>
+          <select value={d.style} onChange={(e) => set({ style: e.target.value })}>
             <option value="short">Krátke zhrnutie dňa</option>
             <option value="full">Celý zoznam udalostí</option>
           </select>
-          <span className="hint">{(n?.digestStyle || 'short') === 'short'
+          <span className="hint">{d.style === 'short'
             ? 'Napr. „Zajtra skoro vstávať – prvá vec už o 7:30. Poobede tri krúžky.“ Podrobnosti po ťuknutí.'
             : 'Všetky zajtrajšie udalosti a úlohy s časmi priamo v upozornení.'}</span>
         </label>
       )}
       {isParent && (
         <label className="field">Pripomienky a prehľad dostávať pre
-          <select value={scope} onChange={(e) => save({ scope: e.target.value })}>
+          <select value={d.scope} onChange={(e) => set({ scope: e.target.value })}>
             {SCOPE.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
-          <span className="hint">„Moje a detí“: vaše udalosti a udalosti všetkých detí.</span>
+          <span className="hint">Samotné pripomienky nastavíte pri každej udalosti alebo úlohe.</span>
         </label>
       )}
+      <button type="button" className="btn primary" disabled={busy || !dirty} onClick={save}>
+        {dirty ? 'Uložiť nastavenia' : 'Nastavenia sú uložené'}
+      </button>
       </>)}
 
       {err && <p className="error" role="alert">{err}</p>}
       {msg && !err && <p className="success">{msg}</p>}
+      </div>
     </Sheet>
   );
 }
