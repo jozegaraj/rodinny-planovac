@@ -4,6 +4,7 @@ import { auth } from '../firebase';
 import { useEffect } from 'react';
 import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setMemberPhoto, updateMember, setFamilyLocation, setSetup } from '../data';
 import LocationPicker from '../LocationPicker.jsx';
+import TypesCard from '../TypesCard.jsx';
 import { watchNotify, thisDeviceToken, tokenActive } from '../push.js';
 import { flagOf, countryName } from '../calendarInfo.js';
 import { KRAJE } from '../prazdniny.js';
@@ -275,6 +276,8 @@ export default function Family({ profile, family, members, me, onOpenSetup }) {
           ))}
         </div>
       )}
+
+      <TypesCard familyId={profile.familyId} family={family} isParent={isParent} flash={flash} />
 
       <div className="card region-card">
         <div className="todo-head"><b>🗺️ Krajina a región</b>

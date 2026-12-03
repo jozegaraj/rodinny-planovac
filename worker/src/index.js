@@ -66,6 +66,7 @@ async function run(env) {
       tasks: tasks.map((d) => ({ ...d.data, id: d.id })),
       notify,
       region: fam?.region || null,
+      types: fam?.eventTypes || null,
     };
     if (fam?.country && fam.country !== 'SK') {
       const d0 = new Date(now - 4 * 86400000).toISOString().slice(0, 10), d1 = new Date(now + 40 * 86400000).toISOString().slice(0, 10);

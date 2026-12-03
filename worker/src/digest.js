@@ -3,6 +3,7 @@
 import { weekday, addDays } from '../../src/dates.js';
 import { holidayOn } from '../../src/sviatky.js';
 import { schoolHolidayOn } from '../../src/prazdniny.js';
+import { DEFAULT_TYPES } from '../../src/eventTypes.js';
 
 const firstName = (m) => (m?.name || '').split(' ')[0];
 const listNames = (arr) => (arr.length <= 1 ? arr.join('') : `${arr.slice(0, -1).join(', ')} a ${arr.at(-1)}`);
@@ -35,7 +36,9 @@ const CTA_EMPTY = [
  * cels: oslavy [{name, kind:'birthday'|'nameday'}], members: {id: m}, readerId, tomorrow 'YYYY-MM-DD'
  * Vráti null, ak niet o čom písať.
  */
-export function generateDigest({ ev, tasks, cels, members, readerId, tomorrow, region, cal }) {
+export function generateDigest({ ev, tasks, cels, members, readerId, tomorrow, region, cal, types }) {
+  // špeciálne vety len pre nezmenené predvolené typy; ostatné typy všeobecne
+  const std = (id) => !types || (types.find((t) => t.id === id)?.label === DEFAULT_TYPES.find((t) => t.id === id)?.label);
   const holOf = cal?.holidayOn || ((k) => holidayOn(k));
   const offWord = !cal || cal.country === 'SK' ? 'deň pracovného pokoja' : 'deň voľna';
   const schOf = cal?.schoolOn || ((k) => schoolHolidayOn(k, region));
@@ -96,12 +99,18 @@ export function generateDigest({ ev, tasks, cels, members, readerId, tomorrow, r
   else if (total > 1) facts.push({ p: 12, t: ['Zajtra bežný deň', 'Zajtra zvládnuteľný deň'], b: [`V pláne ${numWord(total)} ${plural(total, 'vec', 'veci', 'vecí')}.`] });
 
   // typy udalostí
-  const kruzky = ev.filter((o) => o.type === 'kruzok').length;
+  const kruzky = std('kruzok') ? ev.filter((o) => o.type === 'kruzok').length : 0;
   if (kruzky >= 2) facts.push({ p: 40, t: ['Zajtra krúžkový deň', 'Zajtra je deň krúžkov'], b: [`${numWord(kruzky).replace(/^./, (c) => c.toUpperCase())} ${plural(kruzky, 'krúžok', 'krúžky', 'krúžkov')} v pláne.`, 'Pripravte tašky na krúžky.'] });
   else if (kruzky === 1) facts.push({ p: 18, t: [], b: ['Nechýba ani krúžok.', 'Ide sa aj na krúžok.'] });
-  const praca = ev.filter((o) => o.type === 'praca');
+  const praca = std('praca') ? ev.filter((o) => o.type === 'praca') : [];
   if (praca.length) { const who = [...new Set(praca.flatMap((o) => o.assignees || []).map((id) => firstName(members[id])))]; facts.push({ p: 16, t: [], b: [`${listNames(who)} ${who.length > 1 ? 'majú' : 'má'} zajtra aj prácu.`, `V pláne je aj práca (${listNames(who)}).`] }); }
-  if (ev.some((o) => o.type === 'lekar')) facts.push({ p: 50, t: ['Zajtra aj k lekárovi'], b: ['Ide sa aj k lekárovi – nezabudnite kartičku poistenca.', 'V pláne je návšteva lekára.'] });
+  if (types) {
+    const counts = {};
+    for (const o of ev) if (o.type !== 'ine' && !(std(o.type) && ['kruzok', 'lekar', 'praca'].includes(o.type))) counts[o.type] = (counts[o.type] || 0) + 1;
+    const parts = Object.entries(counts).map(([id, n]) => { const t = types.find((x) => x.id === id); return t ? `${t.label}${n > 1 ? ` (${n})` : ''}` : null; }).filter(Boolean);
+    if (parts.length) facts.push({ p: 17, t: [], b: [`V pláne aj: ${parts.join(', ')}.`] });
+  }
+  if (std('lekar') && ev.some((o) => o.type === 'lekar')) facts.push({ p: 50, t: ['Zajtra aj k lekárovi'], b: ['Ide sa aj k lekárovi – nezabudnite kartičku poistenca.', 'V pláne je návšteva lekára.'] });
 
   // nočná / viacdňové
   const night = ev.find((o) => !o.allDay && o.start && o.end && o.end < o.start);

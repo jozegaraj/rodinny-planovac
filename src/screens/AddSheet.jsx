@@ -3,7 +3,8 @@ import { addTask, addEvent, updateTask, updateEvent } from '../data';
 import { DAY_SHORT, weekday, addDays } from '../dates';
 import DatesPicker from '../DatesPicker.jsx';
 import { ReminderField } from '../ui.jsx';
-import { Sheet, Segmented, MemberChips, TYPES, CheckMark, blockEnter, errorText, NoteField } from '../ui.jsx';
+import { Sheet, Segmented, MemberChips, CheckMark, blockEnter, errorText, NoteField } from '../ui.jsx';
+import { getTypes, shade } from '../eventTypes.js';
 
 const plusHour = (t) => {
   const [h, m] = t.split(':').map(Number);
@@ -48,7 +49,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
     ev.preventDefault();
     if (!title.trim()) { setErr('Doplňte názov.'); return; }
     if (kind === 'task' && remind !== null && !taskTime) { setErr('Pre pripomienku úlohy zadajte aj čas.'); return; }
-    if (kind === 'event' && !type) { setErr('Vyberte typ udalosti: krúžok, lekár, práca alebo iné.'); return; }
+    if (kind === 'event' && !type) { setErr(`Vyberte typ udalosti: ${getTypes().map((t) => t.label.toLowerCase()).join(', ')}.`); return; }
     if (!who.length) { setErr('Vyberte aspoň jedného člena rodiny.'); return; }
     const pickDates = kind === 'event' && repeat === 'dates';
     if (pickDates && !dates.length) { setErr('Označte v kalendári aspoň jeden deň.'); return; }
@@ -99,11 +100,11 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
           <div className="field-group">
             <span className="field-label">Typ</span>
             <div className="chips type-chips">
-              {Object.entries(TYPES).map(([k, t]) => (
-                <button key={k} type="button" aria-pressed={type === k} className={`pick-chip ${type === k ? 'on' : ''}`}
-                  style={type === k ? { background: t.fg, color: '#fff', borderColor: t.fg } : undefined}
-                  onClick={() => setType(k)}>
-                  {type === k ? <CheckMark /> : <span className="type-dot" style={{ background: t.fg }} />}{t.label}
+              {getTypes().map((t) => (
+                <button key={t.id} type="button" aria-pressed={type === t.id} className={`pick-chip ${type === t.id ? 'on' : ''}`}
+                  style={type === t.id ? { background: shade(t.color, 0.15), color: '#fff', borderColor: shade(t.color, 0.15) } : undefined}
+                  onClick={() => setType(t.id)}>
+                  {type === t.id ? <CheckMark /> : <span className="type-dot" style={{ background: t.color }} />}{t.label}
                 </button>
               ))}
             </div>

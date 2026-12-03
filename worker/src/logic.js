@@ -119,7 +119,7 @@ export function computeMessages(family, fromMs, nowMs) {
       if (n.digestStyle !== 'full') {
         const cels = celebrationsIn(Object.entries(family.members).map(([id, m]) => ({ ...m, id })), [tomorrow])
           .map((c) => ({ kind: c.kind, name: (c.member.name || '').split(' ')[0] }));
-        const g = generateDigest({ ev, tasks: ts, cels, members: family.members, readerId: n.memberId, tomorrow, region: family.region, cal: family.cal });
+        const g = generateDigest({ ev, tasks: ts, cels, members: family.members, readerId: n.memberId, tomorrow, region: family.region, cal: family.cal, types: family.types });
         if (g) out.push({ memberId: n.memberId, tokens, title: g.title, body: g.body, tag: `zajtra-${tomorrow}`, url: `./?den=${tomorrow}` });
       } else if (ev.length || ts.length) {
         const lines = [

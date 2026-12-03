@@ -10,6 +10,7 @@ import Tasks from './Tasks.jsx';
 import AddSheet from './AddSheet.jsx';
 import EventSheet from './EventSheet.jsx';
 import { useCal } from '../holidaysApi.js';
+import { setActiveTypes } from '../eventTypes.js';
 import Setup from './Setup.jsx';
 import { InstallCard } from '../InstallHelp.jsx';
 
@@ -24,6 +25,7 @@ export default function Home({ user, profile }) {
   const [tab, setTab] = useState('cal');
   const [family, setFamily] = useState(null);
   const cal = useCal(family);
+  setActiveTypes(family?.eventTypes);
   const [members, setMembers] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [events, setEvents] = useState([]);

@@ -3,14 +3,13 @@ import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, format
 import { AvatarStack, noteFlag } from '../ui.jsx';
 import { celebrationsIn } from '../celebrations.js';
 import { makeCal } from '../calendarInfo.js';
+import { getTypes, typeOf, tint } from '../eventTypes.js';
 
 const MONTHS = ['Január', 'Február', 'Marec', 'Apríl', 'Máj', 'Jún', 'Júl', 'August', 'September', 'Október', 'November', 'December'];
-const TYPE_COLOR = { kruzok: '#0D9488', lekar: '#DC2626', praca: '#2563EB', ine: '#64748B' };
 
 const visible = (ids, selected) => ids.some((id) => selected.includes(id));
 const pad = (n) => String(n).padStart(2, '0');
 const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-const TYPE_ORDER = ['kruzok', 'lekar', 'praca', 'ine'];
 const shortRange = (a, b) => { const x = fromKey(a), y = fromKey(b); return `${x.getDate()}. ${x.getMonth() + 1}. – ${y.getDate()}. ${y.getMonth() + 1}.`; };
 
 export function taskOnDate(t, k) {
@@ -105,7 +104,7 @@ function DayAgenda({ day, today, now, occ, cels, tasks, members, onOpenEvent, on
             ))}
             {allDay.map((o) => (
               <button key={o.key} className="agenda-row" onClick={() => onOpenEvent(o)}>
-                <span className="agenda-bar" style={{ background: TYPE_COLOR[o.type] || TYPE_COLOR.ine }} />
+                <span className="agenda-bar" style={{ background: typeOf(o.type).color }} />
                 <span className="agenda-text"><b>{o.title}{noteFlag(o)}</b>{o.span && <span className="muted"> · deň {o.span.index} z {o.span.total}</span>}</span>
                 <AvatarStack ids={o.assignees} members={members} size={24} />
               </button>
@@ -121,7 +120,7 @@ function DayAgenda({ day, today, now, occ, cels, tasks, members, onOpenEvent, on
             {showNow && lastPast === -1 && nowLine}
             {timed.map((o, i) => [
               <button key={o.key} className={`agenda-row ${past(o) ? 'past' : ''}`} onClick={() => onOpenEvent(o)}>
-                <span className="agenda-bar" style={{ background: TYPE_COLOR[o.type] || TYPE_COLOR.ine }} />
+                <span className="agenda-bar" style={{ background: typeOf(o.type).color }} />
                 <span className="agenda-time">{timeLabel(o)}</span>
                 <span className="agenda-text"><b>{occTitle(o)}{noteFlag(o)}</b>{o.moved && <span className="muted"> · presunuté</span>}</span>
                 <AvatarStack ids={o.assignees} members={members} size={24} />
@@ -160,7 +159,6 @@ const norm = (t) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 const LIST_STEP = 60;
 
 // Zoznam udalostí s vyhľadávaním a filtrom typu (rok dopredu, voliteľne rok dozadu)
-const TYPE_LABEL = { lekar: 'Lekár', kruzok: 'Krúžok', praca: 'Práca', ine: 'Iné' };
 export const matchesMark = (e, mark) => (!mark || ((mark.type === 'all' || e.type === mark.type) && (!mark.q || norm(e.title).includes(norm(mark.q.trim())))));
 
 export function EventList({ events, selected, members, today, onOpenEvent, initial, onMark }) {
@@ -207,9 +205,9 @@ export function EventList({ events, selected, members, today, onOpenEvent, initi
         </button>
       )}
       <div className="chips">
-        {[['all', 'Všetky'], ['lekar', 'Lekár'], ['kruzok', 'Krúžok'], ['praca', 'Práca'], ['ine', 'Iné']].map(([k, l]) => (
+        {[['all', 'Všetky'], ...getTypes().map((t) => [t.id, t.label])].map(([k, l]) => (
           <button key={k} type="button" aria-pressed={type === k} className={`mini-chip ${type === k ? 'on' : ''}`} onClick={() => { setType(k); setLimit(LIST_STEP); }}>
-            {k !== 'all' && <span className="type-dot" style={{ background: TYPE_COLOR[k] }} />}{l}
+            {k !== 'all' && <span className="type-dot" style={{ background: typeOf(k).color }} />}{l}
           </button>
         ))}
       </div>
@@ -228,7 +226,7 @@ export function EventList({ events, selected, members, today, onOpenEvent, initi
           <div className="agenda-card">
             {g.items.map((o) => (
               <button key={o.key} className={`agenda-row ${o.date < today ? 'past' : ''}`} onClick={() => onOpenEvent(o)}>
-                <span className="agenda-bar" style={{ background: TYPE_COLOR[o.type] || TYPE_COLOR.ine }} />
+                <span className="agenda-bar" style={{ background: typeOf(o.type).color }} />
                 <span className="agenda-time">{o.span ? (o.allDay ? 'viac dní' : `od ${o.evStart}`) : o.allDay ? 'celý deň' : timeLabel(o)}</span>
                 <span className="agenda-text"><b>{o.title}{noteFlag(o)}</b>{o.span && <span className="muted"> · {rangeText(o)}</span>}</span>
                 <AvatarStack ids={o.assignees} members={members} size={24} />
@@ -267,7 +265,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
   const occOn = (k) => occ.filter((o) => o.date === k);
   const celsOn = (k) => cels.filter((c) => c.date === k);
   const tasksOn = (k) => (mark ? [] : tasks.filter((t) => visible(t.assignees || [], selected) && taskOnDate(t, k)));
-  const markColor = mark && mark.type !== 'all' ? TYPE_COLOR[mark.type] : 'var(--ink)';
+  const markColor = mark && mark.type !== 'all' ? typeOf(mark.type).color : 'var(--ink)';
 
   const step = (dir) => {
     if (view === 'month') {
@@ -319,7 +317,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
       {mark && (
         <div className="mark-banner" style={{ '--mark': markColor }}>
           <button type="button" className="mark-text" onClick={onEditMark}>
-            <span className="mark-dot" />Vyznačené: <b>{mark.type === 'all' ? 'všetky typy' : TYPE_LABEL[mark.type]}</b>{mark.q ? <> · „{mark.q}“</> : null}
+            <span className="mark-dot" />Vyznačené: <b>{mark.type === 'all' ? 'všetky typy' : typeOf(mark.type).label}</b>{mark.q ? <> · „{mark.q}“</> : null}
             <span className="muted"> · {occ.filter((o) => !o.span || o.span.index === 1).filter((o) => view !== 'month' || o.date.startsWith(monthStart.slice(0, 7))).length} v zobrazení</span>
           </button>
           <button type="button" className="mark-x" aria-label="Zrušiť vyznačenie" onClick={onClearMark}>✕</button>
@@ -392,25 +390,26 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
                 const os = occOn(k);
                 const multi = os.find((o) => o.span);
                 // každý typ, ktorý v ten deň je, dostane bodku; zvyšok doplníme do max. 3
-                const types = os.filter((o) => !o.span).map((o) => (TYPE_ORDER.includes(o.type) ? o.type : 'ine')).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
+                const ORDER = getTypes().map((t) => t.id);
+                const types = os.filter((o) => !o.span).map((o) => typeOf(o.type).id).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
                 const uniq = [...new Set(types)];
-                const dots = [...uniq, ...types.filter((t, j) => types.indexOf(t) !== j)].slice(0, 3).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
+                const dots = [...uniq, ...types.filter((t, j) => types.indexOf(t) !== j)].slice(0, 3).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
                 const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', cal.holidayOn(k)?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : '', wkSolo ? 'wk-solo' : '', mark ? (os.length ? 'mark-hit' : 'mark-dim') : '', ...(() => { const sc = cal.schoolOn(k); return sc ? ['school', sc.first || weekday(k) === 0 ? 'school-first' : '', sc.last || weekday(k) === 6 ? 'school-last' : ''] : []; })()].join(' ');
                 return (
                   <button key={k} className={`m-cell ${cls}`} onClick={() => setDay(k)} aria-label={formatDay(k, today)} aria-pressed={k === day}>
                     <span className="m-num">{fromKey(k).getDate()}</span>
                     <span className="m-dots">
                       {celsOn(k).length > 0 && <i className="celeb" />}
-                      {dots.map((t, j) => <i key={j} className={t} />)}
+                      {dots.map((t, j) => <i key={j} style={{ background: typeOf(t).color }} />)}
                     </span>
-                    {multi && <span className={`m-bar ${TYPE_ORDER.includes(multi.type) ? multi.type : 'ine'} ${multi.span.index === 1 ? 'first' : ''} ${multi.span.index === multi.span.total ? 'last' : ''}`} />}
+                    {multi && <span style={{ background: tint(typeOf(multi.type).color, 0.45) }} className={`m-bar ${multi.span.index === 1 ? 'first' : ''} ${multi.span.index === multi.span.total ? 'last' : ''}`} />}
                   </button>
                 );
               })}
             </div>
           </div>
           <div className="month-legend">
-            <span><i className="kruzok" /> krúžok</span><span><i className="lekar" /> lekár</span><span><i className="praca" /> práca</span><span><i className="ine" /> iné</span><span><i className="celeb" /> narodeniny, meniny</span><span><i className="bar" /> viac dní (farba podľa typu)</span><span><b className="hol-num">12</b> {cal.country === 'SK' ? 'deň pracovného pokoja' : 'deň voľna'}</span>{(cal.country !== 'SK' || cal.region) && <span><i className="school-key" /> školské prázdniny</span>}
+            {getTypes().map((t) => <span key={t.id}><i style={{ background: t.color }} /> {t.label.toLowerCase()}</span>)}<span><i className="celeb" /> narodeniny, meniny</span><span><i className="bar" /> viac dní (farba podľa typu)</span><span><b className="hol-num">12</b> {cal.country === 'SK' ? 'deň pracovného pokoja' : 'deň voľna'}</span>{(cal.country !== 'SK' || cal.region) && <span><i className="school-key" /> školské prázdniny</span>}
           </div>
           <p className="section-title">{formatDay(day, today, true)}</p>
           {agenda}

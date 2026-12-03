@@ -519,3 +519,11 @@ select { font: inherit; font-size: 16px; width: 100%; border: 1.5px solid var(--
 .todo-go { margin-left: auto; color: var(--muted); font-size: 20px; }
 .region-line { margin: 0; }
 .setup-progress-wrap { display: flex; flex-direction: column; gap: 6px; }
+/* 0.19.0: typy udalostí */
+.types-card { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.types-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.type-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: 14px; color: var(--ink); }
+.type-pill:disabled { opacity: 1; }
+.palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 280px; }
+.swatch { aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--line); }
+.swatch.on { box-shadow: 0 0 0 3px var(--ink); }

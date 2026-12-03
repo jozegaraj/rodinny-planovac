@@ -1,7 +1,7 @@
 import { initializeApp, deleteApp } from 'firebase/app';
 import { initializeAuth, inMemoryPersistence, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import {
-  getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp,
+  getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, where, getDocs, writeBatch,
   FieldPath, deleteField, arrayUnion,
 } from 'firebase/firestore';
 import { db, firebaseConfig, childEmail } from './firebase';
@@ -33,6 +33,19 @@ export const setFamilyLocation = (fid, { country, region, secondCountry }) =>
   updateDoc(doc(db, 'families', fid), { country: country || 'SK', region: region || null, secondCountry: secondCountry || null, locationSet: true });
 // sprievodca nastavením: 'pending' | 'done', preskočené kroky
 export const setSetup = (fid, mid, patch) => updateDoc(doc(db, 'families', fid, 'members', mid), patch);
+// Typy udalostí rodiny; pri zmazaní typu sa jeho udalosti presunú do „Iné“
+export const saveEventTypes = (fid, list) => updateDoc(doc(db, 'families', fid), { eventTypes: list });
+export async function deleteEventType(fid, list, id) {
+  const snap = await getDocs(query(collection(db, 'families', fid, 'events'), where('type', '==', id)));
+  const docs = snap.docs;
+  for (let i = 0; i < docs.length; i += 400) {
+    const batch = writeBatch(db);
+    docs.slice(i, i + 400).forEach((d) => batch.update(d.ref, { type: 'ine' }));
+    await batch.commit();
+  }
+  await saveEventTypes(fid, list.filter((t) => t.id !== id));
+  return docs.length;
+}
 export const watchFamily = (fid, cb) => onSnapshot(doc(db, 'families', fid), (s) => cb(s.exists() ? { id: s.id, ...s.data() } : null));
 
 export const watchMembers = (fid, cb) =>

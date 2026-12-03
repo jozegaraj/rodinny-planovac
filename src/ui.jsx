@@ -1,3 +1,4 @@
+import { typeOf, tint, shade } from './eventTypes.js';
 import { useState as useStateConfirm } from 'react';
 import { COLORS } from './data';
 
@@ -63,12 +64,6 @@ export function errorText(e) {
   return map[e?.code] || e?.message || 'Niečo sa pokazilo. Skúste to znova.';
 }
 
-export const TYPES = {
-  kruzok: { label: 'Krúžok', bg: '#CCFBF1', fg: '#115E59' },
-  lekar: { label: 'Lekár', bg: '#FEE2E2', fg: '#991B1B' },
-  praca: { label: 'Práca', bg: '#DBEAFE', fg: '#1E40AF' },
-  ine: { label: 'Iné', bg: '#E3E7EF', fg: '#3A4252' },
-};
 
 export function AvatarStack({ ids, members, size = 26 }) {
   const list = ids.map((id) => members.find((m) => m.id === id)).filter(Boolean);
@@ -112,8 +107,8 @@ export const CheckMark = () => (
 );
 
 export function TypeTag({ type }) {
-  const t = TYPES[type] || TYPES.ine;
-  return <span className="tag" style={{ background: t.bg, color: t.fg }}>{t.label}</span>;
+  const t = typeOf(type);
+  return <span className="tag" style={{ background: tint(t.color), color: shade(t.color) }}>{t.label}</span>;
 }
 
 // Tlačidlo s potvrdením na druhý klik (namiesto vyskakovacieho okna).
