@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.19.0 – 3. 12. 2026
+- Vlastné typy udalostí pre každú rodinu (Rodina → Typy udalostí): premenovanie, farba z palety 10 farieb, nové typy (najviac 8). Pri odstránení typu sa jeho udalosti presunú do „Iné“.
+- Typy sa prejavia vo formulári, v kalendári (bodky, pruhy, legenda), vo vyhľadávaní aj pri vyznačení v kalendári.
+- Večerný prehľad spomína aj vlastné typy, napr. „V pláne aj: Šport (2)“.
+
 ## 0.18.0 – 3. 12. 2026
 - Sprievodca nastavením po registrácii: rodina, krajina a región, deti, pozvánka pre druhého rodiča, upozornenia, pridanie na plochu a tipy. Nepovinné kroky sa dajú odložiť. Pripájajúci sa rodič prejde len upozornenia a plochu.
 - V Rodine je karta „Dokončite nastavenie“ so zoznamom chýbajúcich krokov a preklikom do sprievodcu.
