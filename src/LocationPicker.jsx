@@ -40,7 +40,7 @@ export default function LocationPicker({ value, onChange, disabled }) {
         </select>
         <span className="hint">{country === 'SK'
           ? 'Podľa kraja sa zobrazia školské prázdniny. Sviatky platia pre celé Slovensko.'
-          : 'Podľa regiónu sa zobrazia miestne sviatky a školské prázdniny (ak ich zdroj pozná).'}</span>
+          : 'Podľa regiónu sa zobrazia miestne sviatky a školské prázdniny (ak ich zdroj pozná). Zdroj: OpenHolidays API, ODbL.'}</span>
       </label>
       <label className="field">Druhá krajina <span className="muted small">(nepovinné)</span>
         <select value={secondCountry || ''} disabled={disabled} onChange={(e) => set({ secondCountry: e.target.value })}>

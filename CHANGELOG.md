@@ -1,5 +1,11 @@
 # Prehľad verzií
 
+## 0.18.0 – 3. 12. 2026
+- Sprievodca nastavením po registrácii: rodina, krajina a región, deti, pozvánka pre druhého rodiča, upozornenia, pridanie na plochu a tipy. Nepovinné kroky sa dajú odložiť. Pripájajúci sa rodič prejde len upozornenia a plochu.
+- V Rodine je karta „Dokončite nastavenie“ so zoznamom chýbajúcich krokov a preklikom do sprievodcu.
+- Krajina a región rodiny: Slovensko s vlastným overeným zoznamom, ďalšie krajiny (napr. Česko, Rakúsko, Švajčiarsko – kantón Zürich) zo zdroja OpenHolidays API (ODbL). Voliteľná druhá krajina, ktorej dni voľna sa zobrazia ako informácia v detaile dňa.
+- Večerný prehľad sa riadi krajinou rodiny.
+
 ## 0.17.0 – 3. 12. 2026
 - Školské prázdniny v kalendári podľa kraja, ktorý rodič nastaví v Rodina → Školské prázdniny. Termíny pochádzajú od MŠVVaM SR (2026/2027 a 2027/2028) a platia pre ZŠ a SŠ.
 - V mesiaci je nad dňami prázdnin oranžový pruh, v detaile dňa názov a termín, vyznačenie je aj v týždni a v páse dní.
