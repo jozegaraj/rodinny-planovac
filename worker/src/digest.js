@@ -86,6 +86,8 @@ export function generateDigest({ ev, tasks, cels, members, readerId, tomorrow })
   const kruzky = ev.filter((o) => o.type === 'kruzok').length;
   if (kruzky >= 2) facts.push({ p: 40, t: ['Zajtra krúžkový deň', 'Zajtra je deň krúžkov'], b: [`${numWord(kruzky).replace(/^./, (c) => c.toUpperCase())} ${plural(kruzky, 'krúžok', 'krúžky', 'krúžkov')} v pláne.`, 'Pripravte tašky na krúžky.'] });
   else if (kruzky === 1) facts.push({ p: 18, t: [], b: ['Nechýba ani krúžok.', 'Ide sa aj na krúžok.'] });
+  const praca = ev.filter((o) => o.type === 'praca');
+  if (praca.length) { const who = [...new Set(praca.flatMap((o) => o.assignees || []).map((id) => firstName(members[id])))]; facts.push({ p: 16, t: [], b: [`${listNames(who)} ${who.length > 1 ? 'majú' : 'má'} zajtra aj prácu.`, `V pláne je aj práca (${listNames(who)}).`] }); }
   if (ev.some((o) => o.type === 'lekar')) facts.push({ p: 50, t: ['Zajtra aj k lekárovi'], b: ['Ide sa aj k lekárovi – nezabudnite kartičku poistenca.', 'V pláne je návšteva lekára.'] });
 
   // nočná / viacdňové

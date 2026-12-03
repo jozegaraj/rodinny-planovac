@@ -48,7 +48,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
     ev.preventDefault();
     if (!title.trim()) { setErr('Doplňte názov.'); return; }
     if (kind === 'task' && remind !== null && !taskTime) { setErr('Pre pripomienku úlohy zadajte aj čas.'); return; }
-    if (kind === 'event' && !type) { setErr('Vyberte typ udalosti: krúžok, lekár alebo iné.'); return; }
+    if (kind === 'event' && !type) { setErr('Vyberte typ udalosti: krúžok, lekár, práca alebo iné.'); return; }
     if (!who.length) { setErr('Vyberte aspoň jedného člena rodiny.'); return; }
     const pickDates = kind === 'event' && repeat === 'dates';
     if (pickDates && !dates.length) { setErr('Označte v kalendári aspoň jeden deň.'); return; }
@@ -98,7 +98,7 @@ export default function AddSheet({ familyId, me, members, initialDate, onClose, 
         {kind === 'event' && (
           <div className="field-group">
             <span className="field-label">Typ</span>
-            <div className="chips">
+            <div className="chips type-chips">
               {Object.entries(TYPES).map(([k, t]) => (
                 <button key={k} type="button" aria-pressed={type === k} className={`pick-chip ${type === k ? 'on' : ''}`}
                   style={type === k ? { background: t.fg, color: '#fff', borderColor: t.fg } : undefined}

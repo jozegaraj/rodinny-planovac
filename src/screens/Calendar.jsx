@@ -5,12 +5,12 @@ import { celebrationsIn } from '../celebrations.js';
 import { holidayOn } from '../sviatky.js';
 
 const MONTHS = ['Január', 'Február', 'Marec', 'Apríl', 'Máj', 'Jún', 'Júl', 'August', 'September', 'Október', 'November', 'December'];
-const TYPE_COLOR = { kruzok: '#0D9488', lekar: '#DC2626', ine: '#64748B' };
+const TYPE_COLOR = { kruzok: '#0D9488', lekar: '#DC2626', praca: '#2563EB', ine: '#64748B' };
 
 const visible = (ids, selected) => ids.some((id) => selected.includes(id));
 const pad = (n) => String(n).padStart(2, '0');
 const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-const TYPE_ORDER = ['kruzok', 'lekar', 'ine'];
+const TYPE_ORDER = ['kruzok', 'lekar', 'praca', 'ine'];
 const shortRange = (a, b) => { const x = fromKey(a), y = fromKey(b); return `${x.getDate()}. ${x.getMonth() + 1}. – ${y.getDate()}. ${y.getMonth() + 1}.`; };
 
 export function taskOnDate(t, k) {
@@ -183,7 +183,7 @@ export function EventList({ events, selected, members, today, onOpenEvent }) {
         <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(LIST_STEP); }} placeholder="Hľadať, napr. zubár" aria-label="Hľadať udalosť" />
       </label>
       <div className="chips">
-        {[['all', 'Všetky'], ['lekar', 'Lekár'], ['kruzok', 'Krúžok'], ['ine', 'Iné']].map(([k, l]) => (
+        {[['all', 'Všetky'], ['lekar', 'Lekár'], ['kruzok', 'Krúžok'], ['praca', 'Práca'], ['ine', 'Iné']].map(([k, l]) => (
           <button key={k} type="button" aria-pressed={type === k} className={`mini-chip ${type === k ? 'on' : ''}`} onClick={() => { setType(k); setLimit(LIST_STEP); }}>
             {k !== 'all' && <span className="type-dot" style={{ background: TYPE_COLOR[k] }} />}{l}
           </button>
@@ -372,7 +372,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
             </div>
           </div>
           <div className="month-legend">
-            <span><i className="kruzok" /> krúžok</span><span><i className="lekar" /> lekár</span><span><i className="ine" /> iné</span><span><i className="celeb" /> narodeniny, meniny</span><span><i className="bar" /> viac dní (farba podľa typu)</span><span><b className="hol-num">12</b> deň pracovného pokoja</span>
+            <span><i className="kruzok" /> krúžok</span><span><i className="lekar" /> lekár</span><span><i className="praca" /> práca</span><span><i className="ine" /> iné</span><span><i className="celeb" /> narodeniny, meniny</span><span><i className="bar" /> viac dní (farba podľa typu)</span><span><b className="hol-num">12</b> deň pracovného pokoja</span>
           </div>
           <p className="section-title">{formatDay(day, today, true)}</p>
           {agenda}

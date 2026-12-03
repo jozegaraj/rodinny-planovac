@@ -124,7 +124,7 @@ export const updateTask = (fid, taskId, data) => updateDoc(doc(db, 'families', f
 export const deleteTask = (fid, taskId) => deleteDoc(doc(db, 'families', fid, 'tasks', taskId));
 
 // --- udalosti ------------------------------------------------------------------
-// event: { title, type: 'kruzok'|'lekar'|'ine', assignees, date, start, end,
+// event: { title, type: 'kruzok'|'lekar'|'praca'|'ine', assignees, date, start, end,
 //          repeat: null | { freq: 'weekly', days: [0..6] } | { freq: 'daily' },
 //          exceptions: { 'YYYY-MM-DD': { cancelled: true } | { date, start, end } },
 //          pauses: [{ from, to }], createdBy }

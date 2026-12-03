@@ -66,6 +66,7 @@ export function errorText(e) {
 export const TYPES = {
   kruzok: { label: 'Krúžok', bg: '#CCFBF1', fg: '#115E59' },
   lekar: { label: 'Lekár', bg: '#FEE2E2', fg: '#991B1B' },
+  praca: { label: 'Práca', bg: '#DBEAFE', fg: '#1E40AF' },
   ine: { label: 'Iné', bg: '#E3E7EF', fg: '#3A4252' },
 };
 

@@ -466,3 +466,9 @@ select { font: inherit; font-size: 16px; width: 100%; border: 1.5px solid var(--
 .success { color: var(--accent-dark); font-weight: 700; margin: 0; }
 .remind-custom input { width: 90px; flex: 0 0 auto; font: inherit; font-size: 16px; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; }
 .remind-custom select { flex: 1; }
+
+/* 0.15.1: typ Práca */
+.m-dots i.praca, .month-legend i.praca { background: #2563EB; }
+.m-bar.praca { background: #93C5FD; }
+.type-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.type-chips .pick-chip { justify-content: center; padding-left: 6px; padding-right: 6px; min-width: 0; }
