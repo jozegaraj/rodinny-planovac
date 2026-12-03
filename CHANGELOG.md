@@ -1,5 +1,9 @@
 # Prehľad verzií
 
+## 0.15.1 – 3. 12. 2026
+- Nový typ udalosti Práca (modrá): vo formulári, v kalendári (bodky, pruhy, legenda) aj vo filtri vyhľadávania. Štyri typy sa zmestia do jedného riadku.
+- Večerný prehľad spomenie aj prácu, napr. „Marek má zajtra aj prácu“.
+
 ## 0.15.0 – 2. 12. 2026
 - Pripomienka sa nastavuje priamo pri udalosti aj úlohe: bez pripomienky, v čase začiatku, 15 minút, 1 hodinu, 1 deň vopred alebo vlastná (minúty, hodiny, dni).
 - Úlohy majú nepovinný čas. Pripomienka úlohy sa počíta od neho. V zozname úloh sa zobrazuje čas a 🔔.
