@@ -1,5 +1,9 @@
 # Prehľad verzií
 
+## 0.16.0 – 3. 12. 2026
+- Vo vyhľadávaní je tlačidlo „Vyznačiť v kalendári“. Kalendár potom ukazuje len udalosti zodpovedajúce typu alebo textu. V mesiaci majú dni so zhodou krúžok vo farbe typu, ostatné dni sú bledé.
+- Pásik „Vyznačené: …“ pod ovládaním kalendára: ťuknutím sa vrátiš do vyhľadávania, krížikom sa vyznačenie zruší. Vyznačenie platí aj pri posune na ďalší mesiac a spája sa s výberom členov.
+
 ## 0.15.1 – 3. 12. 2026
 - Nový typ udalosti Práca (modrá): vo formulári, v kalendári (bodky, pruhy, legenda) aj vo filtri vyhľadávania. Štyri typy sa zmestia do jedného riadku.
 - Večerný prehľad spomenie aj prácu, napr. „Marek má zajtra aj prácu“.
