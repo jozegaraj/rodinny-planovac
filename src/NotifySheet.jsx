@@ -13,6 +13,11 @@ const ERR = {
 };
 
 export default function NotifySheet({ familyId, me, onClose }) {
+  return <Sheet title="Upozornenia" onClose={onClose}><NotifyPanel familyId={familyId} me={me} /></Sheet>;
+}
+
+// obsah nastavení upozornení (aj v sprievodcovi nastavením); onState hlási 'on' | 'off' | iný stav
+export function NotifyPanel({ familyId, me, onState, compact }) {
   const [state, setState] = useState('loading');
   const [n, setN] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -25,6 +30,7 @@ export default function NotifySheet({ familyId, me, onClose }) {
   useEffect(() => watchNotify(familyId, me.id, setN), [familyId, me.id]);
 
   const active = tokenActive(n, token);
+  useEffect(() => { onState?.(state === 'ok' ? (active ? 'on' : 'off') : state); }, [state, active]); // eslint-disable-line react-hooks/exhaustive-deps
   const devices = Object.values(n?.tokens || {}).map((d) => d.device).filter(Boolean);
   const digest = n?.digest ?? '20:00';
   const scope = n?.scope || (isParent ? 'kids' : 'mine');
@@ -57,7 +63,6 @@ export default function NotifySheet({ familyId, me, onClose }) {
   };
 
   return (
-    <Sheet title="Upozornenia" onClose={onClose}>
       <div className="notify-form">
       <div className="notify-box">
         {state === 'loading' && <p className="muted">Zisťujem…</p>}
@@ -121,6 +126,5 @@ export default function NotifySheet({ familyId, me, onClose }) {
       {err && <p className="error" role="alert">{err}</p>}
       {msg && !err && <p className="success">{msg}</p>}
       </div>
-    </Sheet>
   );
 }

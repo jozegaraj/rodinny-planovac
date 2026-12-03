@@ -24,6 +24,10 @@ function useDeferred() {
 }
 
 export function InstallSheet({ onClose }) {
+  return <Sheet title="Pridať aplikáciu do telefónu" onClose={onClose}><InstallPanel onDone={onClose} /></Sheet>;
+}
+
+export function InstallPanel({ onDone }) {
   const prompt = useDeferred();
   const ios = isIOS();
   const install = async () => {
@@ -31,10 +35,10 @@ export function InstallSheet({ onClose }) {
     prompt.prompt();
     try { await prompt.userChoice; } catch { /* nevadí */ }
     deferred = null;
-    onClose();
+    onDone?.();
   };
   return (
-    <Sheet title="Pridať aplikáciu do telefónu" onClose={onClose}>
+    <div className="stack-sm">
       <p className="muted">Aplikácia bude mať vlastnú ikonu na ploche a otvorí sa ako bežná aplikácia, bez lišty prehliadača.</p>
       {inAppBrowser() && (
         <p className="invite-note">Najprv otvorte túto stránku v prehliadači ({ios ? 'Safari' : 'Chrome'}): v menu vpravo hore zvoľte „Otvoriť v prehliadači“.</p>
@@ -58,7 +62,7 @@ export function InstallSheet({ onClose }) {
           <li>Rodinný plánovač nájdete na ploche, zostanete prihlásení.</li>
         </ol>
       )}
-    </Sheet>
+    </div>
   );
 }
 

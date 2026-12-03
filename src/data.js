@@ -29,6 +29,10 @@ export const watchProfile = (uid, cb, onErr) =>
   onSnapshot(doc(db, 'users', uid), (s) => cb(s.exists() ? s.data() : null), onErr);
 
 export const setFamilyRegion = (fid, region) => updateDoc(doc(db, 'families', fid), { region: region || null });
+export const setFamilyLocation = (fid, { country, region, secondCountry }) =>
+  updateDoc(doc(db, 'families', fid), { country: country || 'SK', region: region || null, secondCountry: secondCountry || null, locationSet: true });
+// sprievodca nastavením: 'pending' | 'done', preskočené kroky
+export const setSetup = (fid, mid, patch) => updateDoc(doc(db, 'families', fid, 'members', mid), patch);
 export const watchFamily = (fid, cb) => onSnapshot(doc(db, 'families', fid), (s) => cb(s.exists() ? { id: s.id, ...s.data() } : null));
 
 export const watchMembers = (fid, cb) =>
@@ -47,7 +51,7 @@ export async function createFamily(user, familyName, parentName) {
   // Poradie zápisov zodpovedá bezpečnostným pravidlám (firestore.rules).
   await setDoc(familyRef, { name: familyName, createdBy: user.uid, inviteCode, createdAt: serverTimestamp() });
   await setDoc(memberRef, {
-    name: parentName, role: 'parent', uid: user.uid, colorIndex: 0, canCreateTasks: true, createdAt: serverTimestamp(),
+    name: parentName, role: 'parent', uid: user.uid, colorIndex: 0, canCreateTasks: true, setup: 'pending', createdAt: serverTimestamp(),
   });
   await setDoc(doc(db, 'users', user.uid), { familyId: familyRef.id, memberId: memberRef.id, displayName: parentName });
   await setDoc(doc(db, 'invites', inviteCode), { familyId: familyRef.id });
@@ -61,7 +65,7 @@ export async function joinFamily(user, code, parentName) {
   const memberRef = doc(collection(db, 'families', familyId, 'members'));
   await setDoc(memberRef, {
     name: parentName, role: 'parent', uid: user.uid, colorIndex: Math.floor(Math.random() * COLORS.length),
-    canCreateTasks: true, joinCode: clean, createdAt: serverTimestamp(),
+    canCreateTasks: true, joinCode: clean, setup: 'pending', createdAt: serverTimestamp(),
   });
   await setDoc(doc(db, 'users', user.uid), { familyId, memberId: memberRef.id, displayName: parentName });
 }

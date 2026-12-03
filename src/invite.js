@@ -23,3 +23,13 @@ export const inviteLink = (code, familyName = '') =>
   `${location.origin}${import.meta.env.BASE_URL}?kod=${code}${familyName ? `&rodina=${encodeURIComponent(familyName)}` : ''}`;
 // „do rodiny Richterovci“ / „do rodiny“
 export const toFamily = (name) => (name ? `do rodiny ${name}` : 'do rodiny');
+
+// Odoslanie pozvánky (WhatsApp, SMS… cez menu telefónu, inak skopírovanie)
+export async function shareInvite(family, me) {
+  const who = me?.name ? `${me.name} ťa pozýva` : 'Pozývame ťa';
+  const text = `${who} ${toFamily(family.name)} v aplikácii Rodinný plánovač. Pripoj sa cez tento odkaz: ${inviteLink(family.inviteCode, family.name)} (kód rodiny: ${family.inviteCode}). Po pripojení ti aplikácia ukáže, ako si ju pridať do telefónu.`;
+  try {
+    if (navigator.share) { await navigator.share({ title: `Pozvánka ${toFamily(family.name)}`, text }); return 'shared'; }
+    await navigator.clipboard.writeText(text); return 'copied';
+  } catch { return 'cancelled'; }
+}

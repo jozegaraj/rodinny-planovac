@@ -1,7 +1,7 @@
 name = "rodinny-planovac-upozornenia"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
-workers_dev = false
+workers_dev = true
 
 # každých 5 minút
 [triggers]

@@ -9,6 +9,8 @@ import Calendar, { EventList } from './Calendar.jsx';
 import Tasks from './Tasks.jsx';
 import AddSheet from './AddSheet.jsx';
 import EventSheet from './EventSheet.jsx';
+import { useCal } from '../holidaysApi.js';
+import Setup from './Setup.jsx';
 import { InstallCard } from '../InstallHelp.jsx';
 
 const TABS = [
@@ -21,6 +23,7 @@ export default function Home({ user, profile }) {
   const fid = profile.familyId;
   const [tab, setTab] = useState('cal');
   const [family, setFamily] = useState(null);
+  const cal = useCal(family);
   const [members, setMembers] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [events, setEvents] = useState([]);
@@ -60,6 +63,7 @@ export default function Home({ user, profile }) {
   useEffect(() => watchEvents(fid, setEvents), [fid]);
 
   const me = members.find((m) => m.id === profile.memberId);
+  const [setupStep, setSetupStep] = useState(null); // otvorený zo zoznamu „Dokončite nastavenie“
   const isParent = me?.role === 'parent';
   const canCreate = isParent || Boolean(me?.canCreateTasks);
   const selected = members.map((m) => m.id).filter((id) => !hidden.includes(id));
@@ -87,6 +91,10 @@ export default function Home({ user, profile }) {
 
   const title = tab === 'cal' ? 'Rodinný kalendár' : TABS.find((t) => t[0] === tab)[1];
 
+  if (me && family && (me.setup === 'pending' || setupStep)) {
+    return <Setup family={family} me={me} members={members} profile={profile} startStep={setupStep} onFinish={() => { setSetupStep(null); setTab('cal'); }} />;
+  }
+
   return (
     <div className="app">
       <div className="top-bar">
@@ -101,12 +109,12 @@ export default function Home({ user, profile }) {
         {tab === 'cal' && <InstallCard />}
         {tab === 'cal' && (
           <Calendar events={events} tasks={tasks} members={members} selected={selected} view={view} setView={setView}
-            day={day} setDay={setDay} onOpenEvent={setOpenEvent} onToggleTask={toggleTask} canToggle={canToggle}  region={family?.region} mark={mark} onClearMark={() => setMark(null)} onEditMark={() => setSearching(true)} />
+            day={day} setDay={setDay} onOpenEvent={setOpenEvent} onToggleTask={toggleTask} canToggle={canToggle}  cal={cal} mark={mark} onClearMark={() => setMark(null)} onEditMark={() => setSearching(true)} />
         )}
         {tab === 'tasks' && me && (
           <Tasks familyId={fid} tasks={tasks} members={members} selected={selected} me={me} canToggle={canToggle} onToggle={toggleTask} flash={flash} onEdit={(t) => setEditing({ kind: 'task', item: t })} />
         )}
-        {tab === 'family' && <Family user={user} profile={profile} family={family} members={members} me={me} />}
+        {tab === 'family' && <Family user={user} profile={profile} family={family} members={members} me={me} onOpenSetup={setSetupStep} />}
       </main>
 
       {tab === 'cal' && (

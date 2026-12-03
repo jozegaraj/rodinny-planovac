@@ -30,6 +30,9 @@ export default function Onboarding({ user }) {
   return (
     <div className="center-screen">
       <form className="card narrow stack" onSubmit={submit}>
+        {mode === 'create' && (
+          <div className="setup-progress-wrap"><div className="setup-progress"><span style={{ width: `${100 / 7}%` }} /></div><span className="muted small">Krok 1 z 7 · potom nastavíme krajinu, deti, upozornenia…</span></div>
+        )}
         <h1>Vitajte!</h1>
         {invited
           ? <p className="invite-note">Máte pozvánku {toFamily(getInviteFamily())}. Kód je vyplnený, stačí zadať svoje meno a potvrdiť.</p>

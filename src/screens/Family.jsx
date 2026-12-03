@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
-import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setMemberPhoto, updateMember, setFamilyRegion } from '../data';
+import { useEffect } from 'react';
+import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setMemberPhoto, updateMember, setFamilyLocation, setSetup } from '../data';
+import LocationPicker from '../LocationPicker.jsx';
+import { watchNotify, thisDeviceToken, tokenActive } from '../push.js';
+import { flagOf, countryName } from '../calendarInfo.js';
 import { KRAJE } from '../prazdniny.js';
 import { Avatar, Sheet, Segmented, blockEnter, errorText } from '../ui.jsx';
 import PhotoCropper from '../PhotoCropper.jsx';
@@ -163,8 +167,25 @@ function validAccess(username, pin) {
   return '';
 }
 
-export default function Family({ profile, family, members, me }) {
+export default function Family({ profile, family, members, me, onOpenSetup }) {
   const isParent = me?.role === 'parent';
+  const [notify, setNotify] = useState(null);
+  useEffect(() => (me ? watchNotify(profile.familyId, me.id, setNotify) : undefined), [profile.familyId, me?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [locOpen, setLocOpen] = useState(false);
+  const [loc, setLoc] = useState(null);
+  const locLabel = () => {
+    const c = family.country || 'SK';
+    const reg = c === 'SK' ? (KRAJE.find(([k]) => k === family.region)?.[1] ? `${KRAJE.find(([k]) => k === family.region)[1]} kraj` : 'bez školských prázdnin') : (family.region || 'celoštátne sviatky');
+    return `${flagOf(c)} ${countryName(c)} · ${reg}${family.secondCountry ? ` · aj ${flagOf(family.secondCountry)} ${countryName(family.secondCountry)}` : ''}`;
+  };
+  // „Dokončite nastavenie“ – len čo chýba
+  const todo = isParent ? [
+    !me?.joinCode && !(family.locationSet || family.region) && ['miesto', 'Krajina a región pre sviatky a prázdniny'],
+    !me?.joinCode && !members.some((m) => m.role === 'child') && ['deti', 'Pridať deti'],
+    !members.some((m) => m.role === 'parent' && m.id !== me?.id) && ['partner', 'Pozvať druhého rodiča'],
+    !(notify && tokenActive(notify, thisDeviceToken())) && ['upozornenia', 'Zapnúť upozornenia na tomto zariadení'],
+    isMobile() && !isInstalled() && ['plocha', 'Pridať aplikáciu na plochu'],
+  ].filter(Boolean) : [];
   const [sheet, setSheet] = useState(null); // 'add' | member (vytvorenie prístupu)
   const [name, setName] = useState('');
   const [withAccount, setWithAccount] = useState(false);
@@ -242,15 +263,33 @@ export default function Family({ profile, family, members, me }) {
         </div>
       ))}
 
+      {todo.length > 0 && !me?.setupCardHidden && (
+        <div className="card todo-card">
+          <div className="todo-head"><b>Dokončite nastavenie</b>
+            <button type="button" className="link small" onClick={() => setSetup(profile.familyId, me.id, { setupCardHidden: true }).catch(() => {})}>Skryť</button>
+          </div>
+          {todo.map(([step, label]) => (
+            <button key={step} type="button" className="todo-row" onClick={() => onOpenSetup?.(step)}>
+              <span className="todo-box" aria-hidden="true" />{label}<span className="todo-go" aria-hidden="true">›</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="card region-card">
-        <label className="field">🎒 Školské prázdniny podľa kraja
-          <select value={family.region || ''} disabled={!isParent}
-            onChange={async (e) => { try { await setFamilyRegion(profile.familyId, e.target.value); flash(e.target.value ? 'Prázdniny sa zobrazia v kalendári.' : 'Prázdniny sa nebudú zobrazovať.'); } catch (err) { flash(errorText(err)); } }}>
-            <option value="">Nezobrazovať</option>
-            {KRAJE.map(([k, n]) => <option key={k} value={k}>{n} kraj</option>)}
-          </select>
-          <span className="hint">Podľa sídla školy. Jarné prázdniny sa v krajoch líšia, ostatné sú rovnaké. {isParent ? '' : 'Meniť ho môže rodič.'}</span>
-        </label>
+        <div className="todo-head"><b>🗺️ Krajina a región</b>
+          {isParent && !locOpen && <button type="button" className="link small" onClick={() => { setLoc({ country: family.country || 'SK', region: family.region || '', secondCountry: family.secondCountry || '' }); setLocOpen(true); }}>Zmeniť</button>}
+        </div>
+        {!locOpen && <p className="muted small region-line">{locLabel()}</p>}
+        {locOpen && (
+          <>
+            <LocationPicker value={loc} onChange={setLoc} />
+            <div className="row-btns">
+              <button type="button" className="btn secondary small" onClick={() => setLocOpen(false)}>Zrušiť</button>
+              <button type="button" className="btn primary small" onClick={async () => { try { await setFamilyLocation(profile.familyId, loc); setLocOpen(false); flash('Uložené. Kalendár sa prispôsobí.'); } catch (e) { flash(errorText(e)); } }}>Uložiť</button>
+            </div>
+          </>
+        )}
       </div>
 
       {me && (

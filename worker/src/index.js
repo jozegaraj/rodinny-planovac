@@ -1,6 +1,8 @@
 // Cloudflare Worker: každých 5 minút pozrie do Firestore a pošle upozornenia cez Firebase Cloud Messaging.
 // Tajný kľúč FIREBASE_SERVICE_ACCOUNT (JSON servisného účtu) nastaví GitHub pri nasadení.
 import { computeMessages } from './logic.js';
+import { countries, regions, holidays } from './holidays.js';
+import { makeCal } from '../../src/calendarInfo.js';
 
 const MAX_GAP = 30 * 60000; // ak sa beh vynechá, dobehneme najviac 30 minút
 
@@ -8,7 +10,27 @@ export default {
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(run(env));
   },
-  async fetch() {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET', 'content-type': 'application/json; charset=utf-8' };
+    const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, 'cache-control': 'public, max-age=21600' } });
+    const ok = (v) => /^[A-Z]{2}(-[A-Z0-9-]{1,12})?$/.test(v || '');
+    const date = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+    try {
+      if (url.pathname === '/krajiny') return json(await countries(ctx));
+      if (url.pathname === '/regiony') {
+        const c = url.searchParams.get('krajina');
+        return ok(c) ? json(await regions(c, ctx)) : json({ error: 'krajina' }, 400);
+      }
+      if (url.pathname === '/sviatky') {
+        const c = url.searchParams.get('krajina'), r = url.searchParams.get('region') || '';
+        const from = url.searchParams.get('od'), to = url.searchParams.get('do');
+        if (!ok(c) || (r && !ok(r)) || !date(from) || !date(to)) return json({ error: 'parametre' }, 400);
+        return json(await holidays(c, r, from, to, ctx));
+      }
+    } catch (e) {
+      return json({ error: String(e.message || e) }, 502);
+    }
     return new Response('Rodinný plánovač – upozornenia bežia.', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   },
 };
@@ -45,6 +67,11 @@ async function run(env) {
       notify,
       region: fam?.region || null,
     };
+    if (fam?.country && fam.country !== 'SK') {
+      const d0 = new Date(now - 4 * 86400000).toISOString().slice(0, 10), d1 = new Date(now + 40 * 86400000).toISOString().slice(0, 10);
+      const data = await holidays(fam.country, fam.region || '', d0, d1).catch(() => null);
+      family.cal = makeCal({ country: fam.country, region: fam.region, data });
+    }
     const dead = {}; // memberId -> set neplatných tokenov
     for (const msg of computeMessages(family, from, now)) {
       for (const t of msg.tokens) {

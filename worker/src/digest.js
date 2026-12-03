@@ -35,23 +35,27 @@ const CTA_EMPTY = [
  * cels: oslavy [{name, kind:'birthday'|'nameday'}], members: {id: m}, readerId, tomorrow 'YYYY-MM-DD'
  * Vráti null, ak niet o čom písať.
  */
-export function generateDigest({ ev, tasks, cels, members, readerId, tomorrow, region }) {
+export function generateDigest({ ev, tasks, cels, members, readerId, tomorrow, region, cal }) {
+  const holOf = cal?.holidayOn || ((k) => holidayOn(k));
+  const offWord = !cal || cal.country === 'SK' ? 'deň pracovného pokoja' : 'deň voľna';
+  const schOf = cal?.schoolOn || ((k) => schoolHolidayOn(k, region));
   const seed = hash(`${tomorrow}|${readerId}`);
   const facts = []; // { p: priorita, t: [nadpisy], b: [vety do textu] }
   const timed = ev.filter((o) => !o.allDay && o.start && !(o.span && o.span.index > 1));
-  const hol = holidayOn(tomorrow);
+  const hol = holOf(tomorrow);
   const wd = weekday(tomorrow);
   const total = ev.length + tasks.length;
 
   // sviatok / víkend
-  if (hol?.off) facts.push({ p: 90, t: ['Zajtra je sviatok', 'Zajtra sa oddychuje – je sviatok'], b: [`${hol.name} – deň pracovného pokoja.`, `Zajtra je ${hol.name}, deň voľna.`] });
+  if (hol?.off) facts.push({ p: 90, t: ['Zajtra je sviatok', 'Zajtra sa oddychuje – je sviatok'], b: [`${hol.name} – ${offWord}.`, `Zajtra je ${hol.name}, deň voľna.`] });
   else if (hol) facts.push({ p: 30, t: ['Zajtra je štátny sviatok'], b: [`${hol.name} (pracovný deň).`] });
 
   // školské prázdniny (podľa kraja rodiny)
-  const sch = schoolHolidayOn(tomorrow, region);
+  const sch = schOf(tomorrow);
   // koniec prázdnin: posledný deň prázdnin bol v posledných 3 dňoch (cez víkend) a zajtra je pracovný deň
-  const schEnded = [1, 2, 3].map((i) => schoolHolidayOn(addDays(tomorrow, -i), region)).find((x) => x?.last);
-  if (sch?.first) facts.push({ p: 92, t: [`Zajtra začínajú ${sch.name.toLowerCase()} 🎒`, `Od zajtra ${sch.name.toLowerCase()} 🎒`], b: [`${sch.name} potrvajú do ${Number(sch.to.slice(8))}. ${Number(sch.to.slice(5, 7))}.`, sch.from === sch.to ? 'Deti majú zajtra voľno.' : `Voľno do ${Number(sch.to.slice(8))}. ${Number(sch.to.slice(5, 7))}.`] });
+  const schEnded = [1, 2, 3].map((i) => schOf(addDays(tomorrow, -i))).find((x) => x?.last);
+  const skName = /prázdniny/i.test(sch?.name || '');
+  if (sch?.first) facts.push({ p: 92, t: skName ? [`Zajtra začínajú ${sch.name.toLowerCase()} 🎒`, `Od zajtra ${sch.name.toLowerCase()} 🎒`] : ['Od zajtra školské prázdniny 🎒', 'Zajtra začínajú prázdniny 🎒'], b: [`${sch.name}${skName ? ' potrvajú' : ':'} do ${Number(sch.to.slice(8))}. ${Number(sch.to.slice(5, 7))}.`, sch.from === sch.to ? 'Deti majú zajtra voľno.' : `Voľno do ${Number(sch.to.slice(8))}. ${Number(sch.to.slice(5, 7))}.`] });
   else if (schEnded && !sch && wd <= 4 && !hol?.off) facts.push({ p: 85, t: ['Zajtra sa ide opäť do školy', 'Koniec prázdnin, zajtra škola'], b: ['Prázdniny sa skončili – pripravte tašky do školy.', 'Zajtra je opäť vyučovanie.'] });
 
   // oslavy
