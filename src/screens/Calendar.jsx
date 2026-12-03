@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, DAY_SHORT, fromKey, occTitle, weekday, overnight } from '../dates';
+import { expandEvents, rangeKeys, weekStart, addDays, diffDays, todayKey, formatDay, DAY_SHORT, fromKey, occTitle, weekday, overnight, shortDate } from '../dates';
 import { AvatarStack, noteFlag } from '../ui.jsx';
 import { celebrationsIn } from '../celebrations.js';
 import { holidayOn } from '../sviatky.js';
+import { schoolHolidayOn } from '../prazdniny.js';
 
 const MONTHS = ['Január', 'Február', 'Marec', 'Apríl', 'Máj', 'Jún', 'Júl', 'August', 'September', 'Október', 'November', 'December'];
 const TYPE_COLOR = { kruzok: '#0D9488', lekar: '#DC2626', praca: '#2563EB', ine: '#64748B' };
@@ -47,8 +48,9 @@ const HolIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" /></svg>
 );
 
-function DayAgenda({ day, today, now, occ, cels, tasks, members, onOpenEvent, onToggleTask, canToggle }) {
+function DayAgenda({ day, today, now, occ, cels, tasks, members, onOpenEvent, onToggleTask, canToggle, region }) {
   const hol = holidayOn(day);
+  const sch = schoolHolidayOn(day, region);
   const allDay = occ.filter(isAllDay);
   const timed = occ.filter((o) => !isAllDay(o)).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
   const isToday = day === today;
@@ -62,10 +64,16 @@ function DayAgenda({ day, today, now, occ, cels, tasks, members, onOpenEvent, on
       <span className="agenda-text"><b>{hol.name}</b><span className="muted"> · {hol.off ? 'deň pracovného pokoja' : 'štátny sviatok, pracovný deň'}</span></span>
     </div>
   );
+  const schRow = sch && (
+    <div className="agenda-row">
+      <span className="agenda-icon school" aria-hidden="true">🎒</span>
+      <span className="agenda-text"><b>{sch.name}</b><span className="muted"> · {sch.from === sch.to ? 'jeden deň' : `${shortDate(sch.from)} – ${shortDate(sch.to)}`}</span></span>
+    </div>
+  );
   if (!occ.length && !cels.length && !tasks.length) {
     return (
       <>
-        {hol && <><p className="agenda-title">Celý deň</p><div className="agenda-card">{holRow}</div></>}
+        {(hol || sch) && <><p className="agenda-title">Celý deň</p><div className="agenda-card">{holRow}{schRow}</div></>}
         <div className="card empty-small">Pre vybraných členov nie je v tento deň nič naplánované.</div>
       </>
     );
@@ -75,11 +83,12 @@ function DayAgenda({ day, today, now, occ, cels, tasks, members, onOpenEvent, on
 
   return (
     <>
-      {(hol || cels.length > 0 || allDay.length > 0) && (
+      {(hol || sch || cels.length > 0 || allDay.length > 0) && (
         <>
           <p className="agenda-title">Celý deň</p>
           <div className="agenda-card">
             {holRow}
+            {schRow}
             {cels.map((c) => (
               <div key={c.key} className="agenda-row">
                 <span className={`agenda-icon ${c.kind}`}><CelebIcon kind={c.kind} /></span>
@@ -226,7 +235,7 @@ export function EventList({ events, selected, members, today, onOpenEvent, initi
   );
 }
 
-export default function Calendar({ events, tasks, members, selected, view, setView, day, setDay, onOpenEvent, onToggleTask, canToggle, mark, onClearMark, onEditMark }) {
+export default function Calendar({ events, tasks, members, selected, view, setView, day, setDay, onOpenEvent, onToggleTask, canToggle, mark, onClearMark, onEditMark, region }) {
   const today = todayKey();
   const [now, setNow] = useState(nowHM());
   useEffect(() => { const t = setInterval(() => setNow(nowHM()), 30000); return () => clearInterval(t); }, []);
@@ -282,7 +291,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
   const label = view === 'month' ? `${MONTHS[d0.getMonth()]} ${d0.getFullYear()}` : shortRange(ws, addDays(ws, 6));
 
   const agenda = (
-    <DayAgenda day={day} today={today} now={now} occ={occOn(day)} cels={celsOn(day)} tasks={tasksOn(day)}
+    <DayAgenda region={region} day={day} today={today} now={now} occ={occOn(day)} cels={celsOn(day)} tasks={tasksOn(day)}
       members={members} onOpenEvent={onOpenEvent} onToggleTask={onToggleTask} canToggle={canToggle} />
   );
 
@@ -315,7 +324,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
           <div className="day-strip">
             {keys.map((k, i) => {
               const has = occOn(k).length > 0 || tasksOn(k).length > 0 || celsOn(k).length > 0;
-              const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', holidayOn(k)?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : ''].join(' ');
+              const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', holidayOn(k)?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : '', schoolHolidayOn(k, region) ? 'school' : ''].join(' ');
               return (
                 <button key={k} className={`day-cell ${cls}`} onClick={() => setDay(k)} aria-label={formatDay(k, today)} aria-pressed={k === day}>
                   <span className="dc-label">{k === today ? 'Dnes' : DAY_SHORT[i]}</span>
@@ -335,11 +344,12 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
         const cs = celsOn(k);
         const tc = tasksOn(k).length;
         const hol = holidayOn(k);
+        const sch = schoolHolidayOn(k, region);
         const cls = [k === today ? 'today' : k < today ? 'past' : '', hol?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : ''].join(' ');
         if (!items.length && !cs.length && !tc) {
           return (
             <button key={k} className={`week-empty ${cls}`} onClick={() => { setDay(k); setView('day'); }}>
-              <span>{k === today ? 'Dnes' : DAY_SHORT[i]} {fromKey(k).getDate()}</span><span className={hol ? 'hol-name' : 'muted'}>{hol ? hol.name : 'Voľno'}</span>
+              <span>{k === today ? 'Dnes' : DAY_SHORT[i]} {fromKey(k).getDate()}</span><span className={hol ? 'hol-name' : 'muted'}>{hol ? hol.name : sch ? `🎒 ${sch.name}` : 'Voľno'}</span>
             </button>
           );
         }
@@ -347,6 +357,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
           <button key={k} className={`week-row2 ${cls}`} onClick={() => { setDay(k); setView('day'); }}>
             <div className="wr-day"><span className="wr-lbl">{k === today ? 'Dnes' : DAY_SHORT[i]}</span><strong>{fromKey(k).getDate()}</strong></div>
             <div className="wr-items">
+              {sch && <span className="wr-line school"><span className="wr-text">🎒 {sch.name}</span></span>}
               {hol && <span className="wr-line hol"><span className="wr-text">{hol.name}{hol.off ? '' : ' (pracovný deň)'}</span></span>}
               {cs.map((c) => (
                 <span key={c.key} className={`wr-line celeb ${c.kind}`}><span className="wr-text">{c.label}{c.sub ? ` (${c.sub})` : ''}</span><AvatarStack ids={[c.member.id]} members={members} size={20} /></span>
@@ -376,7 +387,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
                 const types = os.filter((o) => !o.span).map((o) => (TYPE_ORDER.includes(o.type) ? o.type : 'ine')).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
                 const uniq = [...new Set(types)];
                 const dots = [...uniq, ...types.filter((t, j) => types.indexOf(t) !== j)].slice(0, 3).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
-                const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', holidayOn(k)?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : '', wkSolo ? 'wk-solo' : '', mark ? (os.length ? 'mark-hit' : 'mark-dim') : ''].join(' ');
+                const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', holidayOn(k)?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : '', wkSolo ? 'wk-solo' : '', mark ? (os.length ? 'mark-hit' : 'mark-dim') : '', ...(() => { const sc = schoolHolidayOn(k, region); return sc ? ['school', sc.first || weekday(k) === 0 ? 'school-first' : '', sc.last || weekday(k) === 6 ? 'school-last' : ''] : []; })()].join(' ');
                 return (
                   <button key={k} className={`m-cell ${cls}`} onClick={() => setDay(k)} aria-label={formatDay(k, today)} aria-pressed={k === day}>
                     <span className="m-num">{fromKey(k).getDate()}</span>
@@ -391,7 +402,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
             </div>
           </div>
           <div className="month-legend">
-            <span><i className="kruzok" /> krúžok</span><span><i className="lekar" /> lekár</span><span><i className="praca" /> práca</span><span><i className="ine" /> iné</span><span><i className="celeb" /> narodeniny, meniny</span><span><i className="bar" /> viac dní (farba podľa typu)</span><span><b className="hol-num">12</b> deň pracovného pokoja</span>
+            <span><i className="kruzok" /> krúžok</span><span><i className="lekar" /> lekár</span><span><i className="praca" /> práca</span><span><i className="ine" /> iné</span><span><i className="celeb" /> narodeniny, meniny</span><span><i className="bar" /> viac dní (farba podľa typu)</span><span><b className="hol-num">12</b> deň pracovného pokoja</span>{region && <span><i className="school-key" /> školské prázdniny</span>}
           </div>
           <p className="section-title">{formatDay(day, today, true)}</p>
           {agenda}

@@ -35,14 +35,15 @@ async function run(env) {
   let sent = 0;
   for (const [fid, notify] of Object.entries(byFamily)) {
     if (!notify.some((n) => n.tokens && Object.keys(n.tokens).length)) continue;
-    const [members, events, tasks] = await Promise.all([
-      fs.list(`families/${fid}/members`), fs.list(`families/${fid}/events`), fs.list(`families/${fid}/tasks`),
+    const [members, events, tasks, fam] = await Promise.all([
+      fs.list(`families/${fid}/members`), fs.list(`families/${fid}/events`), fs.list(`families/${fid}/tasks`), fs.get(`families/${fid}`),
     ]);
     const family = {
       members: Object.fromEntries(members.map((d) => [d.id, d.data])),
       events: events.map((d) => ({ ...d.data, id: d.id })),
       tasks: tasks.map((d) => ({ ...d.data, id: d.id })),
       notify,
+      region: fam?.region || null,
     };
     const dead = {}; // memberId -> set neplatných tokenov
     for (const msg of computeMessages(family, from, now)) {

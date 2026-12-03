@@ -28,6 +28,7 @@ export const PIN_RE = /^\d{6}$/;
 export const watchProfile = (uid, cb, onErr) =>
   onSnapshot(doc(db, 'users', uid), (s) => cb(s.exists() ? s.data() : null), onErr);
 
+export const setFamilyRegion = (fid, region) => updateDoc(doc(db, 'families', fid), { region: region || null });
 export const watchFamily = (fid, cb) => onSnapshot(doc(db, 'families', fid), (s) => cb(s.exists() ? { id: s.id, ...s.data() } : null));
 
 export const watchMembers = (fid, cb) =>

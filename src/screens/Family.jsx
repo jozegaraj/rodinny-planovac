@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
-import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setMemberPhoto, updateMember } from '../data';
+import { COLORS, USERNAME_RE, PIN_RE, addChild, createAccessForChild, setMemberPhoto, updateMember, setFamilyRegion } from '../data';
+import { KRAJE } from '../prazdniny.js';
 import { Avatar, Sheet, Segmented, blockEnter, errorText } from '../ui.jsx';
 import PhotoCropper from '../PhotoCropper.jsx';
 import { inviteLink, toFamily } from '../invite.js';
@@ -240,6 +241,17 @@ export default function Family({ profile, family, members, me }) {
           </div>
         </div>
       ))}
+
+      <div className="card region-card">
+        <label className="field">🎒 Školské prázdniny podľa kraja
+          <select value={family.region || ''} disabled={!isParent}
+            onChange={async (e) => { try { await setFamilyRegion(profile.familyId, e.target.value); flash(e.target.value ? 'Prázdniny sa zobrazia v kalendári.' : 'Prázdniny sa nebudú zobrazovať.'); } catch (err) { flash(errorText(err)); } }}>
+            <option value="">Nezobrazovať</option>
+            {KRAJE.map(([k, n]) => <option key={k} value={k}>{n} kraj</option>)}
+          </select>
+          <span className="hint">Podľa sídla školy. Jarné prázdniny sa v krajoch líšia, ostatné sú rovnaké. {isParent ? '' : 'Meniť ho môže rodič.'}</span>
+        </label>
+      </div>
 
       {me && (
         <button type="button" className="btn secondary" onClick={() => setNotifyOpen(true)}>🔔 Upozornenia</button>

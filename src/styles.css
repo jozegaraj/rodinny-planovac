@@ -483,3 +483,13 @@ select { font: inherit; font-size: 16px; width: 100%; border: 1.5px solid var(--
 .notify-form { display: flex; flex-direction: column; gap: 18px; }
 .notify-form > .btn { width: 100%; }
 .notify-box .btn { align-self: flex-start; }
+
+/* 0.17.0: školské prázdniny */
+.region-card { padding: 14px; }
+.agenda-icon.school { background: #FEF3C7; color: #92400E; }
+.m-cell.school::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: #F59E0B; }
+.m-cell.school.school-first::before { left: 6px; border-top-left-radius: 2px; border-bottom-left-radius: 2px; }
+.m-cell.school.school-last::before { right: 6px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; }
+.day-cell.school { box-shadow: inset 0 -4px 0 #F59E0B; }
+.wr-line.school { color: #92400E; font-weight: 700; }
+.month-legend .school-key { display: inline-block; width: 14px; height: 4px; border-radius: 2px; background: #F59E0B; vertical-align: 2px; }

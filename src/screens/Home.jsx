@@ -101,7 +101,7 @@ export default function Home({ user, profile }) {
         {tab === 'cal' && <InstallCard />}
         {tab === 'cal' && (
           <Calendar events={events} tasks={tasks} members={members} selected={selected} view={view} setView={setView}
-            day={day} setDay={setDay} onOpenEvent={setOpenEvent} onToggleTask={toggleTask} canToggle={canToggle}  mark={mark} onClearMark={() => setMark(null)} onEditMark={() => setSearching(true)} />
+            day={day} setDay={setDay} onOpenEvent={setOpenEvent} onToggleTask={toggleTask} canToggle={canToggle}  region={family?.region} mark={mark} onClearMark={() => setMark(null)} onEditMark={() => setSearching(true)} />
         )}
         {tab === 'tasks' && me && (
           <Tasks familyId={fid} tasks={tasks} members={members} selected={selected} me={me} canToggle={canToggle} onToggle={toggleTask} flash={flash} onEdit={(t) => setEditing({ kind: 'task', item: t })} />
