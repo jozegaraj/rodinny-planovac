@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.17.0 – 3. 12. 2026
+- Školské prázdniny v kalendári podľa kraja, ktorý rodič nastaví v Rodina → Školské prázdniny. Termíny pochádzajú od MŠVVaM SR (2026/2027 a 2027/2028) a platia pre ZŠ a SŠ.
+- V mesiaci je nad dňami prázdnin oranžový pruh, v detaile dňa názov a termín, vyznačenie je aj v týždni a v páse dní.
+- Večerný prehľad ohlási začiatok prázdnin aj návrat do školy.
+
 ## 0.16.1 – 3. 12. 2026
 - Nastavenia upozornení sa ukladajú tlačidlom „Uložiť nastavenia“. Bez zmien je sivé, po uložení sa zobrazí potvrdenie.
 - Odstránené tlačidlo „Vyskúšať“. Vypnutie upozornení na zariadení ostalo. Prehľadnejšie rozloženie.

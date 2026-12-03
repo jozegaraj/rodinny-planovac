@@ -3,7 +3,7 @@ name: Upozornenia (Cloudflare)
 on:
   push:
     branches: [main]
-    paths: ['worker/**', 'src/dates.js', '.github/workflows/upozornenia.yml']
+    paths: ['worker/**', 'src/dates.js', 'src/sviatky.js', 'src/prazdniny.js', 'src/celebrations.js', 'src/meniny.js', '.github/workflows/upozornenia.yml']
   workflow_dispatch:
 
 jobs:
