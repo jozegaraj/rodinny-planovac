@@ -472,3 +472,11 @@ select { font: inherit; font-size: 16px; width: 100%; border: 1.5px solid var(--
 .m-bar.praca { background: #93C5FD; }
 .type-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .type-chips .pick-chip { justify-content: center; padding-left: 6px; padding-right: 6px; min-width: 0; }
+/* 0.16.0: vyznačenie hľadania v kalendári */
+.mark-btn { width: 100%; }
+.mark-banner { display: flex; align-items: center; gap: 6px; background: #fff; border: 1.5px solid var(--mark); border-radius: 12px; padding: 4px 4px 4px 10px; }
+.mark-text { flex: 1; min-width: 0; text-align: left; font-size: 13px; background: none; padding: 6px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.mark-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--mark); margin-right: 6px; vertical-align: 1px; }
+.mark-x { width: 32px; height: 32px; border-radius: 9px; background: #F1F5F9; font-size: 14px; font-weight: 800; color: var(--ink); flex: 0 0 auto; }
+.m-cell.mark-dim { opacity: .35; }
+.m-cell.mark-hit .m-num { box-shadow: 0 0 0 2px var(--mark, var(--ink)); border-radius: 50%; }

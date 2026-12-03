@@ -49,6 +49,7 @@ export default function Home({ user, profile }) {
   }, []);
   const [adding, setAdding] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [mark, setMark] = useState(null); // vyhľadávanie vyznačené v kalendári
   const [editing, setEditing] = useState(null); // { kind, item }
   const [openEvent, setOpenEvent] = useState(null);
   const [toast, setToast] = useState('');
@@ -100,7 +101,7 @@ export default function Home({ user, profile }) {
         {tab === 'cal' && <InstallCard />}
         {tab === 'cal' && (
           <Calendar events={events} tasks={tasks} members={members} selected={selected} view={view} setView={setView}
-            day={day} setDay={setDay} onOpenEvent={setOpenEvent} onToggleTask={toggleTask} canToggle={canToggle} />
+            day={day} setDay={setDay} onOpenEvent={setOpenEvent} onToggleTask={toggleTask} canToggle={canToggle}  mark={mark} onClearMark={() => setMark(null)} onEditMark={() => setSearching(true)} />
         )}
         {tab === 'tasks' && me && (
           <Tasks familyId={fid} tasks={tasks} members={members} selected={selected} me={me} canToggle={canToggle} onToggle={toggleTask} flash={flash} onEdit={(t) => setEditing({ kind: 'task', item: t })} />
@@ -143,7 +144,8 @@ export default function Home({ user, profile }) {
               <p className="muted small">Rovnaký výber ako na karte Kalendár. Zmena sa prejaví aj tam.</p>
             </div>
           )}
-          <EventList events={events} selected={selected} members={members} today={todayKey()} onOpenEvent={setOpenEvent} />
+          <EventList events={events} selected={selected} members={members} today={todayKey()} onOpenEvent={setOpenEvent}
+            initial={mark} onMark={(m) => { setMark(m); setSearching(false); setTab('cal'); }} />
         </Sheet>
       )}
       {openEvent && (

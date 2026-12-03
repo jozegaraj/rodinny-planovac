@@ -144,9 +144,12 @@ const norm = (t) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 const LIST_STEP = 60;
 
 // Zoznam udalostí s vyhľadávaním a filtrom typu (rok dopredu, voliteľne rok dozadu)
-export function EventList({ events, selected, members, today, onOpenEvent }) {
-  const [q, setQ] = useState('');
-  const [type, setType] = useState('all');
+const TYPE_LABEL = { lekar: 'Lekár', kruzok: 'Krúžok', praca: 'Práca', ine: 'Iné' };
+export const matchesMark = (e, mark) => (!mark || ((mark.type === 'all' || e.type === mark.type) && (!mark.q || norm(e.title).includes(norm(mark.q.trim())))));
+
+export function EventList({ events, selected, members, today, onOpenEvent, initial, onMark }) {
+  const [q, setQ] = useState(initial?.q || '');
+  const [type, setType] = useState(initial?.type || 'all');
   const [past, setPast] = useState(false);
   const [limit, setLimit] = useState(LIST_STEP);
 
@@ -182,6 +185,11 @@ export function EventList({ events, selected, members, today, onOpenEvent }) {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
         <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(LIST_STEP); }} placeholder="Hľadať, napr. zubár" aria-label="Hľadať udalosť" />
       </label>
+      {onMark && (type !== 'all' || q.trim()) && (
+        <button type="button" className="btn primary small mark-btn" onClick={() => onMark({ q: q.trim(), type })}>
+          📅 Vyznačiť v kalendári
+        </button>
+      )}
       <div className="chips">
         {[['all', 'Všetky'], ['lekar', 'Lekár'], ['kruzok', 'Krúžok'], ['praca', 'Práca'], ['ine', 'Iné']].map(([k, l]) => (
           <button key={k} type="button" aria-pressed={type === k} className={`mini-chip ${type === k ? 'on' : ''}`} onClick={() => { setType(k); setLimit(LIST_STEP); }}>
@@ -218,7 +226,7 @@ export function EventList({ events, selected, members, today, onOpenEvent }) {
   );
 }
 
-export default function Calendar({ events, tasks, members, selected, view, setView, day, setDay, onOpenEvent, onToggleTask, canToggle }) {
+export default function Calendar({ events, tasks, members, selected, view, setView, day, setDay, onOpenEvent, onToggleTask, canToggle, mark, onClearMark, onEditMark }) {
   const today = todayKey();
   const [now, setNow] = useState(nowHM());
   useEffect(() => { const t = setInterval(() => setNow(nowHM()), 30000); return () => clearInterval(t); }, []);
@@ -236,11 +244,13 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
   const to = keys[keys.length - 1];
 
   const selMembers = useMemo(() => members.filter((m) => selected.includes(m.id)), [members, selected]);
-  const occ = useMemo(() => expandEvents(events.filter((e) => visible(e.assignees || [], selected)), from, to), [events, selected, from, to]);
-  const cels = useMemo(() => celebrationsIn(selMembers, keys), [selMembers, keys]);
+  // „Vyznačiť v kalendári“: ukazujeme len udalosti zodpovedajúce hľadaniu
+  const occ = useMemo(() => expandEvents(events.filter((e) => visible(e.assignees || [], selected) && matchesMark(e, mark)), from, to), [events, selected, from, to, mark]);
+  const cels = useMemo(() => (mark ? [] : celebrationsIn(selMembers, keys)), [selMembers, keys, mark]);
   const occOn = (k) => occ.filter((o) => o.date === k);
   const celsOn = (k) => cels.filter((c) => c.date === k);
-  const tasksOn = (k) => tasks.filter((t) => visible(t.assignees || [], selected) && taskOnDate(t, k));
+  const tasksOn = (k) => (mark ? [] : tasks.filter((t) => visible(t.assignees || [], selected) && taskOnDate(t, k)));
+  const markColor = mark && mark.type !== 'all' ? TYPE_COLOR[mark.type] : 'var(--ink)';
 
   const step = (dir) => {
     if (view === 'month') {
@@ -277,7 +287,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
   );
 
   return (
-    <div className="stack-sm cal" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <div className="stack-sm cal" style={mark ? { "--mark": markColor } : undefined} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="cal-controls">
         <span className="cal-label">{view === 'month'
           ? <span className="cal-label-2"><b>{MONTHS[d0.getMonth()]}</b><small>{d0.getFullYear()}</small></span>
@@ -289,6 +299,15 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
           ))}
         </div>
       </div>
+      {mark && (
+        <div className="mark-banner" style={{ '--mark': markColor }}>
+          <button type="button" className="mark-text" onClick={onEditMark}>
+            <span className="mark-dot" />Vyznačené: <b>{mark.type === 'all' ? 'všetky typy' : TYPE_LABEL[mark.type]}</b>{mark.q ? <> · „{mark.q}“</> : null}
+            <span className="muted"> · {occ.filter((o) => !o.span || o.span.index === 1).filter((o) => view !== 'month' || o.date.startsWith(monthStart.slice(0, 7))).length} v zobrazení</span>
+          </button>
+          <button type="button" className="mark-x" aria-label="Zrušiť vyznačenie" onClick={onClearMark}>✕</button>
+        </div>
+      )}
 
       <div key={anim.n} className={`stack-sm ${anim.dir > 0 ? 'slide-l' : anim.dir < 0 ? 'slide-r' : ''}`}>
       {view === 'day' && (
@@ -357,7 +376,7 @@ export default function Calendar({ events, tasks, members, selected, view, setVi
                 const types = os.filter((o) => !o.span).map((o) => (TYPE_ORDER.includes(o.type) ? o.type : 'ine')).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
                 const uniq = [...new Set(types)];
                 const dots = [...uniq, ...types.filter((t, j) => types.indexOf(t) !== j)].slice(0, 3).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
-                const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', holidayOn(k)?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : '', wkSolo ? 'wk-solo' : ''].join(' ');
+                const cls = [k === today ? 'today' : '', k === day ? 'on' : '', k < today ? 'past' : '', holidayOn(k)?.off ? 'holiday' : '', isWeekend(k) ? 'weekend' : '', wkSolo ? 'wk-solo' : '', mark ? (os.length ? 'mark-hit' : 'mark-dim') : ''].join(' ');
                 return (
                   <button key={k} className={`m-cell ${cls}`} onClick={() => setDay(k)} aria-label={formatDay(k, today)} aria-pressed={k === day}>
                     <span className="m-num">{fromKey(k).getDate()}</span>
