@@ -1,5 +1,9 @@
 # Prehľad verzií
 
+## 0.16.1 – 3. 12. 2026
+- Nastavenia upozornení sa ukladajú tlačidlom „Uložiť nastavenia“. Bez zmien je sivé, po uložení sa zobrazí potvrdenie.
+- Odstránené tlačidlo „Vyskúšať“. Vypnutie upozornení na zariadení ostalo. Prehľadnejšie rozloženie.
+
 ## 0.16.0 – 3. 12. 2026
 - Vo vyhľadávaní je tlačidlo „Vyznačiť v kalendári“. Kalendár potom ukazuje len udalosti zodpovedajúce typu alebo textu. V mesiaci majú dni so zhodou krúžok vo farbe typu, ostatné dni sú bledé.
 - Pásik „Vyznačené: …“ pod ovládaním kalendára: ťuknutím sa vrátiš do vyhľadávania, krížikom sa vyznačenie zruší. Vyznačenie platí aj pri posune na ďalší mesiac a spája sa s výberom členov.
