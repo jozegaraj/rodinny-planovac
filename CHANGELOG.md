@@ -1,5 +1,12 @@
 # Prehľad verzií
 
+## 0.20.0 – 4. 12. 2026
+- Postup pre iPhone, ktorý sa zobrazí len na iPhone a iPade: pridanie na plochu krok za krokom s ikonami tlačidiel, ako sa prihlásiť v aplikácii na ploche, zapnutie upozornení a časté problémy.
+- Na prihlasovacej obrazovke v Safari na iPhone je karta „Máte iPhone?“ s odkazom na postup. V sprievodcovi, v Rodine a v kalendári sa na iPhone ukazuje tento postup namiesto všeobecného.
+- V aplikácii na ploche iPhonu upozorní obrazovka prihlásenia e-mailom, že odkaz z e-mailu sa otvorí v Safari, a ponúkne prihlásenie heslom.
+- V Upozorneniach na iPhone v prehliadači je tlačidlo „Ako pridať na plochu“.
+- Ak sa na iPhone neotvorí okno Google, aplikácia ponúkne inú cestu namiesto presmerovania, ktoré Safari blokuje.
+
 ## 0.19.0 – 3. 12. 2026
 - Vlastné typy udalostí pre každú rodinu (Rodina → Typy udalostí): premenovanie, farba z palety 10 farieb, nové typy (najviac 8). Pri odstránení typu sa jeho udalosti presunú do „Iné“.
 - Typy sa prejavia vo formulári, v kalendári (bodky, pruhy, legenda), vo vyhľadávaní aj pri vyznačení v kalendári.

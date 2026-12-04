@@ -6,6 +6,8 @@ import {
 } from 'firebase/auth';
 import { auth, childEmail } from '../firebase';
 import { VersionInfo, errorText } from '../ui.jsx';
+import { isIOS } from '../InstallHelp.jsx';
+import { IPhoneLoginCard, IPhoneEmailLinkNote } from '../IPhoneGuide.jsx';
 import { getInviteCode, getInviteFamily, toFamily } from '../invite.js';
 
 const LINK_EMAIL_KEY = 'prihlasenieOdkazomEmail';
@@ -38,7 +40,9 @@ export default function Login() {
   const run = async (fn, hint = '') => {
     setBusy(true); setErr(''); setMsg('');
     try { await fn(); } catch (e) {
-      setErr(errorText(e) + (e?.code === 'auth/invalid-credential' ? hint : ''));
+      setErr(e?.code === 'ios/popup'
+        ? 'Okno Google sa neotvorilo. Skúste to znova, prípadne sa prihláste e-mailom a heslom.'
+        : errorText(e) + (e?.code === 'auth/invalid-credential' ? hint : ''));
     } finally { setBusy(false); }
   };
 
@@ -48,6 +52,8 @@ export default function Login() {
       await signInWithPopup(auth, provider);
     } catch (e) {
       if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+        // Safari na iPhone blokuje prihlásenie presmerovaním na inú doménu, preto tam ponúkneme inú cestu.
+        if (isIOS()) throw Object.assign(new Error(), { code: 'ios/popup' });
         await signInWithRedirect(auth, provider);
       } else throw e;
     }
@@ -139,6 +145,7 @@ export default function Login() {
               ? <p className="invite-note">Máte pozvánku {toFamily(getInviteFamily())}. Prihláste sa a hneď sa k nej pripojíte.</p>
               : <p className="muted small center-text">Ak ešte nemáte účet, vytvorí sa automaticky.</p>}
             {feedback}
+            <IPhoneLoginCard />
             <div className="login-foot">
               <button className="link center" onClick={() => go('child')}>Som dieťa – prihlásiť sa menom a PIN</button>
               <VersionInfo />
@@ -150,6 +157,7 @@ export default function Login() {
           <>
             <Back />
             <h1>Pokračovať e-mailom</h1>
+            <IPhoneEmailLinkNote onPassword={() => go('password')} />
             {!sent ? (
               <form className="stack" onSubmit={sendLink}>
                 <p className="muted">Pošleme vám odkaz, ktorým sa prihlásite bez hesla. Ak účet ešte nemáte, vytvorí sa sám.</p>

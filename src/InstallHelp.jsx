@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Sheet } from './ui.jsx';
+import { IPhoneGuide } from './IPhoneGuide.jsx';
 
 // Android/Chrome: udalosť príde skoro po načítaní, odchytíme ju hneď
 let deferred = null;
@@ -24,12 +25,13 @@ function useDeferred() {
 }
 
 export function InstallSheet({ onClose }) {
-  return <Sheet title="Pridať aplikáciu do telefónu" onClose={onClose}><InstallPanel onDone={onClose} /></Sheet>;
+  return <Sheet title={isIOS() ? 'Rodinný plánovač na iPhone' : 'Pridať aplikáciu do telefónu'} onClose={onClose}><InstallPanel onDone={onClose} /></Sheet>;
 }
 
 export function InstallPanel({ onDone }) {
   const prompt = useDeferred();
   const ios = isIOS();
+  if (ios) return <IPhoneGuide />;
   const install = async () => {
     if (!prompt) return;
     prompt.prompt();
@@ -46,14 +48,7 @@ export function InstallPanel({ onDone }) {
       {!ios && prompt && (
         <button type="button" className="btn primary" onClick={install}>Nainštalovať</button>
       )}
-      {ios ? (
-        <ol className="install-steps">
-          <li>Otvorte stránku v <b>Safari</b>.</li>
-          <li>Ťuknite na tlačidlo <b>Zdieľať</b> (štvorček so šípkou nahor) dole alebo vedľa adresy.</li>
-          <li>Zvoľte <b>Pridať na plochu</b> a potvrďte <b>Pridať</b>.</li>
-          <li>Otvorte Rodinný plánovač z plochy a prihláste sa ešte raz rovnakým spôsobom.</li>
-        </ol>
-      ) : (
+      {(
         <ol className="install-steps">
           {prompt && <li className="muted">Ak tlačidlo nefunguje, postupujte takto:</li>}
           <li>Otvorte stránku v <b>Chrome</b>.</li>
@@ -77,7 +72,7 @@ export function InstallCard() {
       <div className="install-card">
         <div>
           <b>Pridajte si aplikáciu do telefónu</b>
-          <p className="small">Bude po ruke na ploche ako bežná aplikácia.</p>
+          <p className="small">{isIOS() ? 'Na iPhone fungujú upozornenia len v aplikácii pridanej na plochu.' : 'Bude po ruke na ploche ako bežná aplikácia.'}</p>
         </div>
         <div className="install-actions">
           <button type="button" className="btn primary small" onClick={() => setOpen(true)}>Ako na to</button>

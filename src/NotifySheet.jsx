@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Sheet, Segmented } from './ui.jsx';
+import { IPhoneGuide } from './IPhoneGuide.jsx';
 import {
   pushState, watchNotify, saveNotify, enablePush, disablePush, thisDeviceToken, tokenActive,
 } from './push.js';
@@ -19,6 +20,7 @@ export default function NotifySheet({ familyId, me, onClose }) {
 // obsah nastavení upozornení (aj v sprievodcovi nastavením); onState hlási 'on' | 'off' | iný stav
 export function NotifyPanel({ familyId, me, onState, compact }) {
   const [state, setState] = useState('loading');
+  const [iosHelp, setIosHelp] = useState(false);
   const [n, setN] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -68,7 +70,10 @@ export function NotifyPanel({ familyId, me, onState, compact }) {
         {state === 'loading' && <p className="muted">Zisťujem…</p>}
         {state === 'not-configured' && <p className="muted">Upozornenia ešte nie sú úplne nastavené. Čoskoro budú k dispozícii.</p>}
         {state === 'ios-install' && (
-          <p>Na iPhone fungujú upozornenia len v aplikácii pridanej na plochu (iOS 16.4 a novší). Pridajte si ju cez Zdieľať → <b>Pridať na plochu</b>, otvorte ju z plochy a vráťte sa sem.</p>
+          <>
+            <p>Na iPhone fungujú upozornenia len v aplikácii pridanej na plochu (iOS 16.4 a novší). Pridajte si ju na plochu, otvorte ju z plochy a vráťte sa sem.</p>
+            {iosHelp ? <IPhoneGuide /> : <button type="button" className="btn secondary small" onClick={() => setIosHelp(true)}>Ako pridať na plochu</button>}
+          </>
         )}
         {state === 'unsupported' && <p>Tento prehliadač upozornenia nepodporuje. Otvorte aplikáciu v Chrome (Android) alebo ju pridajte na plochu.</p>}
         {state === 'denied' && (
