@@ -6,9 +6,10 @@ import { generateDigest } from './digest.js';
 export const TZ = 'Europe/Bratislava';
 
 // Časť dátumu a času v Bratislave pre daný okamih (ms)
+// Formátovač vytvoríme raz – jeho vytváranie je drahé a Cloudflare zadarmo dáva len 10 ms výpočtu na beh.
+const FMT = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 export function local(ms) {
-  const f = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-  const p = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+  const p = Object.fromEntries(FMT.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
   return { key: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}` };
 }
 
@@ -69,6 +70,15 @@ export function computeMessages(family, fromMs, nowMs) {
   const horizon = Math.min(31, Math.ceil(maxR / 1440) + 2);
   const occ = expandEvents(family.events, addDays(today, -1), addDays(today, horizon));
   const inWindow = (t) => t > fromMs && t <= nowMs;
+  // čas pripomienky počítame raz pre každý výskyt, nie pre každého člena zvlášť (šetrí výpočet)
+  const dueOcc = occ.filter((o) => hasRemind(o) && !(o.span && o.span.index > 1)
+    && inWindow(toMs(o.date, o.allDay || !o.start ? '08:00' : o.start) - o.remind * 60000));
+  const remindTasks = family.tasks.filter((t) => hasRemind(t) && t.time);
+  const dueTasks = [];
+  if (remindTasks.length) for (let i = 0; i <= horizon; i++) {
+    const key = addDays(today, i);
+    for (const t of tasksOn(remindTasks, key)) if (inWindow(toMs(key, t.time) - t.remind * 60000)) dueTasks.push({ t, key });
+  }
 
   for (const n of family.notify) {
     const tokens = Object.values(n.tokens || {}).map((x) => x.t).filter(Boolean);
@@ -78,10 +88,8 @@ export function computeMessages(family, fromMs, nowMs) {
     const set = relevant(scope, n.memberId, family.members);
 
     // 1) pripomienky nastavené pri udalosti
-    for (const o of occ) {
-      if (!hasRemind(o) || !touches(o.assignees, set) || (o.span && o.span.index > 1)) continue;
-      const base = o.allDay || !o.start ? '08:00' : o.start;
-      if (!inWindow(toMs(o.date, base) - o.remind * 60000)) continue;
+    for (const o of dueOcc) {
+      if (!touches(o.assignees, set)) continue;
       const who = names(o.assignees, family.members);
       const time = o.allDay || !o.start ? 'celý deň' : o.end && !o.span ? `${shortHm(o.start)}–${shortHm(o.end)}` : shortHm(o.start);
       const when = o.remind >= 1440 ? `${DAY_LONG[weekday(o.date)]} ${Number(o.date.slice(8))}. ${Number(o.date.slice(5, 7))}. · ` : '';
@@ -95,11 +103,9 @@ export function computeMessages(family, fromMs, nowMs) {
     }
 
     // 1b) pripomienky nastavené pri úlohe (úloha musí mať čas)
-    for (let i = 0; i <= horizon; i++) {
-      const key = addDays(today, i);
-      for (const t of tasksOn(family.tasks, key)) {
-        if (!hasRemind(t) || !t.time || !touches(t.assignees, set)) continue;
-        if (!inWindow(toMs(key, t.time) - t.remind * 60000)) continue;
+    for (const { t, key } of dueTasks) {
+      {
+        if (!touches(t.assignees, set)) continue;
         const when = t.remind >= 1440 ? `${DAY_LONG[weekday(key)]} ${Number(key.slice(8))}. ${Number(key.slice(5, 7))}. · ` : '';
         out.push({
           memberId: n.memberId, tokens,
