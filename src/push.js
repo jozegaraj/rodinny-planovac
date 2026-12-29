@@ -98,7 +98,9 @@ export async function syncPush(fid, mid) {
   return 'ok';
 }
 
-export const tokenActive = (n, token) => Boolean(token && n?.tokens?.[hash(token)]);
+// Zapnuté = zariadenie je zaregistrované A telefón má povolenie (po novej inštalácii ho môže stratiť).
+const permissionGranted = () => typeof Notification !== 'undefined' && Notification.permission === 'granted';
+export const tokenActive = (n, token) => Boolean(token && n?.tokens?.[hash(token)] && permissionGranted());
 
 // Skúšobné upozornenie priamo v zariadení (overí povolenie, nie server)
 export async function testNotification() {
