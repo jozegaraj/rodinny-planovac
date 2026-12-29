@@ -1,5 +1,10 @@
 # Prehľad verzií
 
+## 0.19.1 – 29. 12. 2026
+- Upozornenia sa po vypnutí telefónom obnovia samy: pri otvorení aplikácie sa overí registrácia zariadenia a ak povolenie trvá, potichu sa obnoví.
+- Ak telefón alebo Chrome povolenie upozornení odobral, v kalendári sa zobrazí karta „Upozornenia na tomto telefóne sú vypnuté“ s tlačidlom Zapnúť (a návodom, ak sú v telefóne zablokované).
+- Služba upozornení (15. a 29. 12., nahraté priamo): rýchlejší výpočet a načítanie len potrebných udalostí a úloh, aby sa zmestila do limitu Cloudflare zadarmo. Chyba v jednej rodine nezastaví ostatné. Nová adresa /stav ukazuje čas posledného behu (bez rodinných dát).
+
 ## 0.19.0 – 3. 12. 2026
 - Vlastné typy udalostí pre každú rodinu (Rodina → Typy udalostí): premenovanie, farba z palety 10 farieb, nové typy (najviac 8). Pri odstránení typu sa jeho udalosti presunú do „Iné“.
 - Typy sa prejavia vo formulári, v kalendári (bodky, pruhy, legenda), vo vyhľadávaní aj pri vyznačení v kalendári.
