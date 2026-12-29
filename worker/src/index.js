@@ -5,6 +5,9 @@ import { countries, regions, holidays } from './holidays.js';
 import { makeCal } from '../../src/calendarInfo.js';
 
 const MAX_GAP = 30 * 60000; // ak sa beh vynechá, dobehneme najviac 30 minút
+const FREQS = ['weekly', 'daily', 'dates'];
+const MEMBER_FIELDS = ['name', 'role', 'birthday', 'nameday', 'namedayName']; // bez fotiek – šetrí výpočet
+let cachedToken = null; // prístupový token si pamätáme, kým platí (podpis RSA je drahý)
 
 export default {
   async scheduled(_event, env, ctx) {
@@ -17,6 +20,7 @@ export default {
     const ok = (v) => /^[A-Z]{2}(-[A-Z0-9-]{1,12})?$/.test(v || '');
     const date = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
     try {
+      if (url.pathname === '/stav') return stav(env, cors);
       if (url.pathname === '/krajiny') return json(await countries(ctx));
       if (url.pathname === '/regiony') {
         const c = url.searchParams.get('krajina');
@@ -35,7 +39,48 @@ export default {
   },
 };
 
+// Verejný stav služby: len čas posledného behu, počet odoslaných a chyba (bez rodinných dát).
+async function stav(env, cors) {
+  const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+  const meta = await firestore(sa.project_id, await googleToken(sa)).get('system/push');
+  const last = meta?.lastRun ? Number(meta.lastRun) : null;
+  const body = {
+    poslednyBeh: last ? new Date(last).toISOString() : null,
+    minutDozadu: last ? Math.round((Date.now() - last) / 60000) : null,
+    odoslane: meta?.lastSent ?? null,
+    chyba: meta?.lastError || null,
+    trvanieMs: meta?.lastMs ?? null,
+  };
+  return new Response(JSON.stringify(body), { headers: { ...cors, 'cache-control': 'no-store' } });
+}
+
+// Udalosti a úlohy načítame len tie, ktoré môžu byť dnes potrebné – nie celú históriu.
+// Keby dotaz zlyhal, použijeme celý zoznam ako predtým.
+const EVENT_FIELDS = ['title', 'type', 'date', 'endDate', 'start', 'end', 'allDay', 'assignees', 'remind', 'repeat', 'exceptions', 'pauses', 'note'];
+const TASK_FIELDS = ['title', 'assignees', 'due', 'time', 'remind', 'repeat', 'completions', 'note'];
+async function relevant(fs, fid, coll, dateField, from, to) {
+  try {
+    const parent = `families/${fid}`;
+    const select = { fields: (coll === 'events' ? EVENT_FIELDS : TASK_FIELDS).map((f) => ({ fieldPath: f })) };
+    const range = { compositeFilter: { op: 'AND', filters: [
+      { fieldFilter: { field: { fieldPath: dateField }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: from } } },
+      { fieldFilter: { field: { fieldPath: dateField }, op: 'LESS_THAN_OR_EQUAL', value: { stringValue: to } } },
+    ] } };
+    const [recent, repeating] = await Promise.all([
+      fs.query({ select, from: [{ collectionId: coll }], where: range }, parent),
+      fs.query({ select, from: [{ collectionId: coll }], where: { fieldFilter: { field: { fieldPath: 'repeat.freq' }, op: 'IN', value: { arrayValue: { values: FREQS.map((f) => ({ stringValue: f })) } } } } }, parent),
+    ]);
+    const byId = new Map();
+    for (const d of [...recent, ...repeating]) byId.set(d.id, d);
+    return [...byId.values()];
+  } catch (e) {
+    console.log('Dotaz zlyhal, načítavam všetko:', String(e.message || e).slice(0, 200));
+    return fs.list(`families/${fid}/${coll}`);
+  }
+}
+
 async function run(env) {
+  const t0 = Date.now();
   const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
   const token = await googleToken(sa);
   const fs = firestore(sa.project_id, token);
@@ -55,10 +100,13 @@ async function run(env) {
   }
 
   let sent = 0;
+  const errors = [];
+  const day = (days) => new Date(now + days * 86400000).toISOString().slice(0, 10);
   for (const [fid, notify] of Object.entries(byFamily)) {
     if (!notify.some((n) => n.tokens && Object.keys(n.tokens).length)) continue;
+    try {
     const [members, events, tasks, fam] = await Promise.all([
-      fs.list(`families/${fid}/members`), fs.list(`families/${fid}/events`), fs.list(`families/${fid}/tasks`), fs.get(`families/${fid}`),
+      fs.list(`families/${fid}/members`, MEMBER_FIELDS), relevant(fs, fid, 'events', 'date', day(-45), day(33)), relevant(fs, fid, 'tasks', 'due', day(-2), day(33)), fs.get(`families/${fid}`),
     ]);
     const family = {
       members: Object.fromEntries(members.map((d) => [d.id, d.data])),
@@ -87,8 +135,13 @@ async function run(env) {
       const tokens = Object.fromEntries(Object.entries(n.tokens || {}).filter(([, v]) => !set.has(v.t)));
       await fs.patch(`families/${fid}/notify/${mid}`, { tokens }, ['tokens']);
     }
+    } catch (e) {
+      // chyba v jednej rodine nezastaví upozornenia pre ostatné
+      errors.push(String(e.message || e).replace(/families\/[^/ ]+/g, 'families/…').slice(0, 200));
+      console.log('Chyba rodiny:', errors[errors.length - 1]);
+    }
   }
-  await fs.patch('system/push', { lastRun: now, lastSent: sent }, ['lastRun', 'lastSent']);
+  await fs.patch('system/push', { lastRun: now, lastSent: sent, lastError: errors.join(' | ') || null, lastMs: Date.now() - t0 }, ['lastRun', 'lastSent', 'lastError', 'lastMs']);
 }
 
 // --- Firebase Cloud Messaging ---
@@ -113,6 +166,7 @@ async function sendFcm(projectId, accessToken, deviceToken, msg) {
 
 // --- Prihlásenie servisným účtom (JWT -> OAuth token) ---
 async function googleToken(sa) {
+  if (cachedToken && cachedToken.exp > Date.now() + 120000) return cachedToken.value;
   const enc = (o) => b64url(new TextEncoder().encode(JSON.stringify(o)));
   const iat = Math.floor(Date.now() / 1000);
   const head = enc({ alg: 'RS256', typ: 'JWT' });
@@ -130,7 +184,9 @@ async function googleToken(sa) {
     body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${head}.${claim}.${b64url(sig)}`,
   });
   if (!res.ok) throw new Error(`Prihlásenie servisným účtom zlyhalo: ${res.status} ${await res.text()}`);
-  return (await res.json()).access_token;
+  const value = (await res.json()).access_token;
+  cachedToken = { value, exp: Date.now() + 3500000 };
+  return value;
 }
 function b64url(bytes) {
   let s = '';
@@ -150,11 +206,12 @@ function firestore(projectId, accessToken) {
       if (!r.ok) throw new Error(`Firestore get ${path}: ${r.status}`);
       return doc(await r.json()).data;
     },
-    async list(path) {
+    async list(path, fields) {
       const out = [];
       let page = '';
+      const mask = fields ? fields.map((f) => `&mask.fieldPaths=${encodeURIComponent(f)}`).join('') : '';
       do {
-        const r = await fetch(`${root}/${path}?pageSize=300${page ? `&pageToken=${page}` : ''}`, { headers: h });
+        const r = await fetch(`${root}/${path}?pageSize=300${mask}${page ? `&pageToken=${page}` : ''}`, { headers: h });
         if (!r.ok) throw new Error(`Firestore list ${path}: ${r.status}`);
         const j = await r.json();
         (j.documents || []).forEach((d) => out.push(doc(d)));
@@ -162,8 +219,8 @@ function firestore(projectId, accessToken) {
       } while (page);
       return out;
     },
-    async query(structuredQuery) {
-      const r = await fetch(`${root}:runQuery`, { method: 'POST', headers: h, body: JSON.stringify({ structuredQuery }) });
+    async query(structuredQuery, parent) {
+      const r = await fetch(`${root}${parent ? `/${parent}` : ''}:runQuery`, { method: 'POST', headers: h, body: JSON.stringify({ structuredQuery }) });
       if (!r.ok) throw new Error(`Firestore query: ${r.status} ${await r.text()}`);
       return (await r.json()).filter((x) => x.document).map((x) => doc(x.document));
     },

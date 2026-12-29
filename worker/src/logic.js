@@ -14,7 +14,14 @@ export function local(ms) {
 }
 
 // 'YYYY-MM-DD' + 'HH:MM' v Bratislave -> okamih v ms
+const toMsCache = new Map();
 export function toMs(key, hm) {
+  const k = key + hm;
+  let v = toMsCache.get(k);
+  if (v === undefined) { v = toMsRaw(key, hm); if (toMsCache.size > 5000) toMsCache.clear(); toMsCache.set(k, v); }
+  return v;
+}
+function toMsRaw(key, hm) {
   const [y, m, d] = key.split('-').map(Number);
   const [h, mi] = hm.split(':').map(Number);
   const guess = Date.UTC(y, m - 1, d, h, mi);
