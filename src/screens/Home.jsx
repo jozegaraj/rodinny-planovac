@@ -13,6 +13,34 @@ import { useCal } from '../holidaysApi.js';
 import { setActiveTypes } from '../eventTypes.js';
 import Setup from './Setup.jsx';
 import { InstallCard } from '../InstallHelp.jsx';
+import { syncPush, enablePush } from '../push.js';
+
+const PUSH_HIDE = 'upozorneniaKartaSkryta';
+// Karta, keď telefón upozornenia sám vypol. „Teraz nie“ ju skryje na 3 dni.
+function PushLostCard({ fid, mid, onFixed }) {
+  const [hint, setHint] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [hidden, setHidden] = useState(() => { try { return Date.now() < Number(localStorage.getItem(PUSH_HIDE) || 0); } catch { return false; } });
+  if (hidden) return null;
+  const hide = () => { try { localStorage.setItem(PUSH_HIDE, String(Date.now() + 3 * 86400000)); } catch { /* nevadí */ } setHidden(true); };
+  const turnOn = async () => {
+    setBusy(true);
+    try { await enablePush(fid, mid); onFixed(); } catch { setHint(true); } finally { setBusy(false); }
+  };
+  return (
+    <div className="install-card" role="status">
+      <div>
+        <b>Upozornenia na tomto telefóne sú vypnuté</b>
+        <p className="small">Telefón im odobral povolenie, takže vám teraz nechodia pripomienky ani večerný prehľad.</p>
+        {hint && <p className="small">Upozornenia sú v telefóne zablokované. Podržte prst na ikone aplikácie → Informácie o aplikácii → Upozornenia → zapnúť. Potom aplikáciu otvorte znova.</p>}
+      </div>
+      <div className="install-actions">
+        <button type="button" className="btn primary small" onClick={turnOn} disabled={busy}>{busy ? 'Zapínam…' : 'Zapnúť'}</button>
+        <button type="button" className="btn secondary small" onClick={hide}>Teraz nie</button>
+      </div>
+    </div>
+  );
+}
 
 const TABS = [
   ['cal', 'Kalendár', <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>],
@@ -65,6 +93,20 @@ export default function Home({ user, profile }) {
   useEffect(() => watchEvents(fid, setEvents), [fid]);
 
   const me = members.find((m) => m.id === profile.memberId);
+  // pri otvorení (a návrate do aplikácie, najviac raz za hodinu) overíme registráciu upozornení
+  const [pushLost, setPushLost] = useState(false);
+  useEffect(() => {
+    if (!me?.id) return undefined;
+    let last = 0;
+    const check = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 3600000) return;
+      last = Date.now();
+      syncPush(fid, me.id).then((r) => setPushLost(r === 'lost')).catch(() => {});
+    };
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+  }, [fid, me?.id]);
   const [setupStep, setSetupStep] = useState(null); // otvorený zo zoznamu „Dokončite nastavenie“
   const isParent = me?.role === 'parent';
   const canCreate = isParent || Boolean(me?.canCreateTasks);
@@ -108,6 +150,7 @@ export default function Home({ user, profile }) {
       </div>
 
       <main className="app-main">
+        {tab === 'cal' && pushLost && me && <PushLostCard fid={fid} mid={me.id} onFixed={() => { setPushLost(false); flash('Upozornenia sú opäť zapnuté'); }} />}
         {tab === 'cal' && <InstallCard />}
         {tab === 'cal' && (
           <Calendar events={events} tasks={tasks} members={members} selected={selected} view={view} setView={setView}
