@@ -1,10 +1,11 @@
 // Upozornenia (web push cez Firebase Cloud Messaging)
-import { doc, onSnapshot, setDoc, deleteField, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot, setDoc, deleteField, serverTimestamp } from 'firebase/firestore';
 import { getMessaging, getToken, deleteToken, isSupported } from 'firebase/messaging';
 import { app, db } from './firebase';
 
 const VAPID = import.meta.env.VITE_FB_VAPID_KEY;
 const LS = 'upozorneniaToken';
+const WANT = 'upozorneniaChcem'; // na tomto zariadení boli upozornenia zapnuté
 
 export const pushConfigured = Boolean(VAPID);
 export const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -53,7 +54,7 @@ export async function enablePush(fid, mid, defaults = {}) {
   const token = await getToken(getMessaging(app), { vapidKey: VAPID, serviceWorkerRegistration: reg });
   if (!token) throw new Error('push/no-token');
   await saveNotify(fid, mid, { ...defaults, tokens: { [hash(token)]: { t: token, device: device(), at: Date.now() } } });
-  try { localStorage.setItem(LS, token); } catch { /* nevadí */ }
+  try { localStorage.setItem(LS, token); localStorage.setItem(WANT, '1'); } catch { /* nevadí */ }
   return token;
 }
 
@@ -61,7 +62,40 @@ export async function disablePush(fid, mid) {
   const token = thisDeviceToken();
   if (token) await setDoc(ref(fid, mid), { tokens: { [hash(token)]: deleteField() } }, { merge: true });
   try { await deleteToken(getMessaging(app)); } catch { /* nevadí */ }
-  try { localStorage.removeItem(LS); } catch { /* nevadí */ }
+  try { localStorage.removeItem(LS); localStorage.removeItem(WANT); } catch { /* nevadí */ }
+}
+
+const wantsPush = () => { try { return Boolean(localStorage.getItem(WANT) || localStorage.getItem(LS)); } catch { return false; } };
+
+// Pri otvorení aplikácie: ak tu boli upozornenia zapnuté, overí registráciu a potichu ju obnoví.
+// Telefón alebo Chrome ju vedia zrušiť bez vedomia používateľa (napr. automatické odobratie povolení).
+// Vráti 'ok' | 'lost' (povolenie zmizlo – treba ho znova dať) | 'off' (tu neboli zapnuté alebo nejde to).
+export async function syncPush(fid, mid) {
+  if (!fid || !mid || !wantsPush()) return 'off';
+  const st = await pushState();
+  if (st === 'denied') return 'lost';
+  if (st !== 'ok') return 'off';
+  if (Notification.permission !== 'granted') return 'lost';
+  const reg = await registration();
+  const messaging = getMessaging(app);
+  const old = thisDeviceToken();
+  const snap = await getDoc(ref(fid, mid));
+  const stored = (snap.exists() && snap.data().tokens) || {};
+  const opts = { vapidKey: VAPID, serviceWorkerRegistration: reg };
+  let token = await getToken(messaging, opts);
+  if (token && token === old && !stored[hash(token)]) {
+    // služba token vyradila ako neplatný: vypýtame si nový
+    try { await deleteToken(messaging); } catch { /* nevadí */ }
+    token = await getToken(messaging, opts);
+  }
+  if (!token) return 'lost';
+  if (!stored[hash(token)]) {
+    const tokens = { [hash(token)]: { t: token, device: device(), at: Date.now() } };
+    if (old && old !== token) tokens[hash(old)] = deleteField();
+    await setDoc(ref(fid, mid), { tokens, updatedAt: serverTimestamp() }, { merge: true });
+  }
+  try { localStorage.setItem(LS, token); localStorage.setItem(WANT, '1'); } catch { /* nevadí */ }
+  return 'ok';
 }
 
 export const tokenActive = (n, token) => Boolean(token && n?.tokens?.[hash(token)]);
