@@ -1,5 +1,8 @@
 # Prehľad verzií
 
+## 0.19.2 – 29. 12. 2026
+- Oprava: okno Upozornenia v Rodine ukazovalo „zapnuté“ aj vtedy, keď telefón nemal povolenie (napr. po novej inštalácii aplikácie). Teraz ukazuje to isté ako karta v kalendári a ponúkne zapnutie.
+
 ## 0.19.1 – 29. 12. 2026
 - Upozornenia sa po vypnutí telefónom obnovia samy: pri otvorení aplikácie sa overí registrácia zariadenia a ak povolenie trvá, potichu sa obnoví.
 - Ak telefón alebo Chrome povolenie upozornení odobral, v kalendári sa zobrazí karta „Upozornenia na tomto telefóne sú vypnuté“ s tlačidlom Zapnúť (a návodom, ak sú v telefóne zablokované).
